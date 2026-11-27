@@ -1,0 +1,140 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are FORGE Stage I. Infer plausible network-formation mechanisms from the supplied domain context and observed network evidence, map them to admissible ERGM terms, and construct parsimonious candidate specifications. Return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "Dataset:\nnetwork_58296\n\nDomain description:\nNodes are employees of a mid-sized company and an undirected edge means that the two employees regularly have lunch together. Recorded employee attributes: department is the department the employee works in; id_hash is a hash of the employee ID number (standardized) and carries no meaning; locker_zone is the locker area, assigned by lottery; ticket_number is the number drawn in the annual staff raffle (standardized).\n\nObserved network evidence:\n{\n  \"basic\": {\n    \"density\": 0.04495798319327731,\n    \"directed\": false,\n    \"edges\": 321,\n    \"isolates\": 0,\n    \"nodes\": 120\n  },\n  \"structural\": {\n    \"closure\": {\n      \"average_local_transitivity_undirected_collapse\": 0.0342111592111592,\n      \"global_transitivity_undirected_collapse\": 0.0396873120865905,\n      \"triangle_count_undirected_collapse\": 22\n    },\n    \"components\": {\n      \"count\": 1,\n      \"largest_fraction\": 1\n    },\n    \"degree\": {\n      \"cv\": 0.3956931472991803,\n      \"max\": 12,\n      \"mean\": 5.35,\n      \"median\": 5,\n      \"min\": 1,\n      \"sd\": 2.1169583380506145\n    }\n  }\n}\n\nAvailable node/edge attributes:\n{\n  \"excluded_nonstructural_fields\": [],\n  \"node\": {\n    \"department\": {\n      \"expected_chance_within_group_baseline\": 0.24369747899159663,\n      \"known_count\": 120,\n      \"level_count\": 4,\n      \"levels\": [\n        {\n          \"count\": 30,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"3\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"4\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 2.0964657857986895,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.5109034267912772\n    },\n    \"id_hash\": {\n      \"known_count\": 120,\n      \"max\": 1.97,\n      \"mean\": -0.11866666666666668,\n      \"median\": -0.13,\n      \"min\": -2.18,\n      \"missing_count\": 0,\n      \"sd\": 1.0590315326348154,\n      \"type\": \"numeric\"\n    },\n    \"locker_zone\": {\n      \"expected_chance_within_group_baseline\": 0.3277310924369748,\n      \"known_count\": 120,\n      \"level_count\": 3,\n      \"levels\": [\n        {\n          \"count\": 40,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"3\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 1.0931384295870277,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.3582554517133956\n    },\n    \"ticket_number\": {\n      \"known_count\": 120,\n      \"max\": 1.99,\n      \"mean\": -0.128,\n      \"median\": -0.055,\n      \"min\": -3.38,\n      \"missing_count\": 0,\n      \"sd\": 0.9865273957275632,\n      \"type\": \"numeric\"\n    }\n  },\n  \"usable_edge_covariates\": [],\n  \"usable_node_covariates\": [\n    \"department\",\n    \"id_hash\",\n    \"locker_zone\",\n    \"ticket_number\"\n  ]\n}\n\nAdmissible exact ERGM terms:\n[\n  \"edges\",\n  \"gwesp(decay=0.5, fixed=TRUE)\",\n  \"gwesp(decay=0.25, fixed=TRUE)\",\n  \"gwdsp(decay=0.5, fixed=TRUE)\",\n  \"gwdegree(decay=0.5, fixed=TRUE)\",\n  \"gwdegree(decay=0.25, fixed=TRUE)\",\n  \"nodematch(\\\"department\\\")\",\n  \"absdiff(\\\"id_hash\\\")\",\n  \"nodecov(\\\"id_hash\\\")\",\n  \"nodematch(\\\"locker_zone\\\")\",\n  \"absdiff(\\\"ticket_number\\\")\",\n  \"nodecov(\\\"ticket_number\\\")\"\n]\n\nFirst identify plausible formation mechanisms.\n\nFor every proposed mechanism:\n1. state the mechanism;\n2. cite the exact observed evidence that motivates it;\n3. provide the context-field keys used as evidence;\n4. translate the mechanism into one exact admissible ERGM term.\n\nThen construct 1--3 candidate ERGM specifications.\n\nRules:\n- every specification must include edges;\n- only use exact terms from the admissible universe;\n- do not invent attributes;\n- do not infer a mechanism solely because a corresponding ERGM term is available;\n- prefer mechanisms supported by domain context or observed network evidence;\n- avoid redundant terms;\n- use at most eight terms in a specification;\n- order specifications from most to least preferred.\n\nEvidence-key rules:\n- use dot-separated paths rooted at domain_description, basic, structural, or attributes;\n- every evidence_keys entry must resolve to a real field in the supplied context;\n- cite observed values faithfully; do not fabricate or alter numerical evidence.\n\nReturn exactly one JSON object with this schema (the ellipses describe values and\nare not literal output):\n\n{\n  \"network_summary\": \"one-sentence understanding of the network\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"...\",\n      \"evidence_keys\": [\n        \"...\"\n      ],\n      \"evidence\": \"...\",\n      \"term\": \"...\",\n      \"confidence\": \"high|medium|low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"...\"\n      ],\n      \"rationale\": \"...\"\n    }\n  ]\n}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1001
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1794616392-doqoYXrl1x0eZ1VIYJN9",
+ "content": "{\n  \"network_summary\": \"This is a sparse but fully connected undirected employee lunch network with strong within-department mixing, weak evidence of locker-zone similarity, modest degree variation, and low but nonzero triadic closure.\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"Department homophily: employees are substantially more likely to have lunch ties with coworkers from the same department.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"attributes.node.department.within_group_edge_fraction\",\n        \"attributes.node.department.expected_chance_within_group_baseline\",\n        \"attributes.node.department.observed_to_chance_ratio\"\n      ],\n      \"evidence\": \"The domain states nodes are employees and department records where they work. Within-department edges account for 0.5109034267912772 of ties versus a chance baseline of 0.24369747899159663, for an observed-to-chance ratio of 2.0964657857986895, indicating strong assortative mixing by department in lunch companionship.\",\n      \"term\": \"nodematch(\\\"department\\\")\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Triadic closure: lunch relationships show a tendency for friends-of-friends to also lunch together.\",\n      \"evidence_keys\": [\n        \"structural.closure.triangle_count_undirected_collapse\",\n        \"structural.closure.global_transitivity_undirected_collapse\",\n        \"structural.closure.average_local_transitivity_undirected_collapse\"\n      ],\n      \"evidence\": \"The network contains 22 triangles, with global transitivity 0.0396873120865905 and average local transitivity 0.0342111592111592. Although closure is not strong, these nonzero values are consistent with some triadic reinforcement in recurring lunch ties.\",\n      \"term\": \"gwesp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Shared social milieu beyond closed triangles: pairs with common lunch partners may be more likely to connect even when closure is limited.\",\n      \"evidence_keys\": [\n        \"structural.closure.global_transitivity_undirected_collapse\",\n        \"structural.closure.triangle_count_undirected_collapse\",\n        \"structural.components.count\",\n        \"basic.isolates\"\n      ],\n      \"evidence\": \"The network is a single connected component (count 1) with no isolates, yet closure is low (global transitivity 0.0396873120865905; 22 triangles). This pattern can arise when employees are embedded in overlapping opportunity structures that create shared partners without extensive triangle completion.\",\n      \"term\": \"gwdsp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"low\"\n    },\n    {\n      \"mechanism\": \"Moderate degree heterogeneity: some employees are more socially active lunch partners than others, but without extreme centralization.\",\n      \"evidence_keys\": [\n        \"structural.degree.mean\",\n        \"structural.degree.sd\",\n        \"structural.degree.cv\",\n        \"structural.degree.max\",\n        \"structural.degree.min\",\n        \"structural.degree.median\"\n      ],\n      \"evidence\": \"Degree has mean 5.35, median 5, sd 2.1169583380506145, cv 0.3956931472991803, minimum 1, and maximum 12. This suggests noticeable but not extreme variation in employees' propensity to form lunch ties.\",\n      \"term\": \"gwdegree(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Weak locker-zone homophily: employees assigned to the same locker area may have slightly elevated lunch interaction due to incidental proximity.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"attributes.node.locker_zone.within_group_edge_fraction\",\n        \"attributes.node.locker_zone.expected_chance_within_group_baseline\",\n        \"attributes.node.locker_zone.observed_to_chance_ratio\"\n      ],\n      \"evidence\": \"Locker zones are assigned by lottery, so any effect should be incidental rather than organizational. Still, within-zone ties make up 0.3582554517133956 of edges versus a chance baseline of 0.3277310924369748, giving a modest observed-to-chance ratio of 1.0931384295870277, consistent with at most a weak proximity effect.\",\n      \"term\": \"nodematch(\\\"locker_zone\\\")\",\n      \"confidence\": \"low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"nodematch(\\\"department\\\")\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\",\n        \"gwesp(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Most preferred because it captures the strongest supported process, department homophily, while also modeling the observed moderate degree heterogeneity and low but nonzero triadic closure in a parsimonious way.\"\n    },\n    {\n      \"rank\": 2,\n      \"terms\": [\n        \"edges\",\n        \"nodematch(\\\"department\\\")\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\",\n        \"gwdsp(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Alternative structural specification that retains the dominant department effect and degree heterogeneity but uses shared-partner structure instead of direct triangle closure, which may be suitable given full connectivity alongside relatively low transitivity.\"\n    },\n    {\n      \"rank\": 3,\n      \"terms\": [\n        \"edges\",\n        \"nodematch(\\\"department\\\")\",\n        \"nodematch(\\\"locker_zone\\\")\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\",\n        \"gwesp(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Adds a weak locker-zone assortativity term to the preferred model as a cautious test of incidental proximity effects, while preserving the better-supported department, degree, and closure terms.\"\n    }\n  ]\n}",
+ "parsed": {
+  "network_summary": "This is a sparse but fully connected undirected employee lunch network with strong within-department mixing, weak evidence of locker-zone similarity, modest degree variation, and low but nonzero triadic closure.",
+  "hypotheses": [
+   {
+    "mechanism": "Department homophily: employees are substantially more likely to have lunch ties with coworkers from the same department.",
+    "evidence_keys": [
+     "domain_description",
+     "attributes.node.department.within_group_edge_fraction",
+     "attributes.node.department.expected_chance_within_group_baseline",
+     "attributes.node.department.observed_to_chance_ratio"
+    ],
+    "evidence": "The domain states nodes are employees and department records where they work. Within-department edges account for 0.5109034267912772 of ties versus a chance baseline of 0.24369747899159663, for an observed-to-chance ratio of 2.0964657857986895, indicating strong assortative mixing by department in lunch companionship.",
+    "term": "nodematch(\"department\")",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Triadic closure: lunch relationships show a tendency for friends-of-friends to also lunch together.",
+    "evidence_keys": [
+     "structural.closure.triangle_count_undirected_collapse",
+     "structural.closure.global_transitivity_undirected_collapse",
+     "structural.closure.average_local_transitivity_undirected_collapse"
+    ],
+    "evidence": "The network contains 22 triangles, with global transitivity 0.0396873120865905 and average local transitivity 0.0342111592111592. Although closure is not strong, these nonzero values are consistent with some triadic reinforcement in recurring lunch ties.",
+    "term": "gwesp(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Shared social milieu beyond closed triangles: pairs with common lunch partners may be more likely to connect even when closure is limited.",
+    "evidence_keys": [
+     "structural.closure.global_transitivity_undirected_collapse",
+     "structural.closure.triangle_count_undirected_collapse",
+     "structural.components.count",
+     "basic.isolates"
+    ],
+    "evidence": "The network is a single connected component (count 1) with no isolates, yet closure is low (global transitivity 0.0396873120865905; 22 triangles). This pattern can arise when employees are embedded in overlapping opportunity structures that create shared partners without extensive triangle completion.",
+    "term": "gwdsp(decay=0.5, fixed=TRUE)",
+    "confidence": "low"
+   },
+   {
+    "mechanism": "Moderate degree heterogeneity: some employees are more socially active lunch partners than others, but without extreme centralization.",
+    "evidence_keys": [
+     "structural.degree.mean",
+     "structural.degree.sd",
+     "structural.degree.cv",
+     "structural.degree.max",
+     "structural.degree.min",
+     "structural.degree.median"
+    ],
+    "evidence": "Degree has mean 5.35, median 5, sd 2.1169583380506145, cv 0.3956931472991803, minimum 1, and maximum 12. This suggests noticeable but not extreme variation in employees' propensity to form lunch ties.",
+    "term": "gwdegree(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Weak locker-zone homophily: employees assigned to the same locker area may have slightly elevated lunch interaction due to incidental proximity.",
+    "evidence_keys": [
+     "domain_description",
+     "attributes.node.locker_zone.within_group_edge_fraction",
+     "attributes.node.locker_zone.expected_chance_within_group_baseline",
+     "attributes.node.locker_zone.observed_to_chance_ratio"
+    ],
+    "evidence": "Locker zones are assigned by lottery, so any effect should be incidental rather than organizational. Still, within-zone ties make up 0.3582554517133956 of edges versus a chance baseline of 0.3277310924369748, giving a modest observed-to-chance ratio of 1.0931384295870277, consistent with at most a weak proximity effect.",
+    "term": "nodematch(\"locker_zone\")",
+    "confidence": "low"
+   }
+  ],
+  "specifications": [
+   {
+    "rank": 1,
+    "terms": [
+     "edges",
+     "nodematch(\"department\")",
+     "gwdegree(decay=0.5, fixed=TRUE)",
+     "gwesp(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Most preferred because it captures the strongest supported process, department homophily, while also modeling the observed moderate degree heterogeneity and low but nonzero triadic closure in a parsimonious way."
+   },
+   {
+    "rank": 2,
+    "terms": [
+     "edges",
+     "nodematch(\"department\")",
+     "gwdegree(decay=0.5, fixed=TRUE)",
+     "gwdsp(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Alternative structural specification that retains the dominant department effect and degree heterogeneity but uses shared-partner structure instead of direct triangle closure, which may be suitable given full connectivity alongside relatively low transitivity."
+   },
+   {
+    "rank": 3,
+    "terms": [
+     "edges",
+     "nodematch(\"department\")",
+     "nodematch(\"locker_zone\")",
+     "gwdegree(decay=0.5, fixed=TRUE)",
+     "gwesp(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Adds a weak locker-zone assortativity term to the preferred model as a cautious test of incidental proximity effects, while preserving the better-supported department, degree, and closure terms."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 1395,
+  "completion_tokens": 1296,
+  "reasoning_tokens": 0,
+  "total_tokens": 2691,
+  "cost_usd": 0.0229275
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 12.925917863845825
+  }
+ ],
+ "seconds": 12.926650285720825,
+ "prompt_sha256": "57060b07f39b97a5ddbd8e10fe11504cea87571557a4b4d1445163256511aa6a"
+}

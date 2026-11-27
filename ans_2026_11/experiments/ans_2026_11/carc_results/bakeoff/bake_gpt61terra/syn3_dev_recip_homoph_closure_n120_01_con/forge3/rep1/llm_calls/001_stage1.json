@@ -1,0 +1,146 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are FORGE Stage I. Infer plausible network-formation mechanisms from the supplied domain context and observed network evidence, map them to admissible ERGM terms, and construct parsimonious candidate specifications. Return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "Dataset:\nnetwork_06648\n\nDomain description:\nNodes are employees of a mid-sized company and a directed edge i->j means that employee i regularly asks employee j for work advice. Recorded employee attributes: department is the department the employee works in; id_hash is a hash of the employee ID number (standardized) and carries no meaning; locker_zone is the locker area, assigned by lottery; ticket_number is the number drawn in the annual staff raffle (standardized).\n\nObserved network evidence:\n{\n  \"basic\": {\n    \"density\": 0.02857142857142857,\n    \"directed\": true,\n    \"edges\": 408,\n    \"isolates\": 1,\n    \"nodes\": 120\n  },\n  \"structural\": {\n    \"closure\": {\n      \"average_local_transitivity_undirected_collapse\": 0.11467809967809968,\n      \"global_transitivity_undirected_collapse\": 0.12639405204460966,\n      \"triangle_count_undirected_collapse\": 102\n    },\n    \"components\": {\n      \"count\": 2,\n      \"largest_fraction\": 0.9916666666666667\n    },\n    \"degree\": {\n      \"cv\": 0.523363039874885,\n      \"max\": 17,\n      \"mean\": 6.8,\n      \"median\": 6,\n      \"min\": 0,\n      \"sd\": 3.558868671149218\n    },\n    \"directed\": {\n      \"indegree\": {\n        \"cv\": 0.6846366067490574,\n        \"max\": 9,\n        \"mean\": 3.4,\n        \"sd\": 2.327764462946795\n      },\n      \"outdegree\": {\n        \"cv\": 0.6316182261095993,\n        \"max\": 9,\n        \"mean\": 3.4,\n        \"sd\": 2.1475019687726373\n      },\n      \"reciprocity_edge_fraction\": 0.20098039215686275\n    }\n  }\n}\n\nAvailable node/edge attributes:\n{\n  \"excluded_nonstructural_fields\": [],\n  \"node\": {\n    \"department\": {\n      \"expected_chance_within_group_baseline\": 0.24369747899159663,\n      \"known_count\": 120,\n      \"level_count\": 4,\n      \"levels\": [\n        {\n          \"count\": 30,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"3\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"4\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 2.2830459770114944,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.5563725490196079\n    },\n    \"id_hash\": {\n      \"known_count\": 120,\n      \"max\": 2.07,\n      \"mean\": 0.09233333333333328,\n      \"median\": 0.07,\n      \"min\": -1.93,\n      \"missing_count\": 0,\n      \"sd\": 0.8875854635932661,\n      \"type\": \"numeric\"\n    },\n    \"locker_zone\": {\n      \"expected_chance_within_group_baseline\": 0.3277310924369748,\n      \"known_count\": 120,\n      \"level_count\": 3,\n      \"levels\": [\n        {\n          \"count\": 40,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"3\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 0.9871794871794872,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.3235294117647059\n    },\n    \"ticket_number\": {\n      \"known_count\": 120,\n      \"max\": 2.57,\n      \"mean\": -0.0313333333333333,\n      \"median\": -0.01,\n      \"min\": -2.81,\n      \"missing_count\": 0,\n      \"sd\": 1.0231562087242496,\n      \"type\": \"numeric\"\n    }\n  },\n  \"usable_edge_covariates\": [],\n  \"usable_node_covariates\": [\n    \"department\",\n    \"id_hash\",\n    \"locker_zone\",\n    \"ticket_number\"\n  ]\n}\n\nAdmissible exact ERGM terms:\n[\n  \"edges\",\n  \"mutual\",\n  \"gwesp(decay=0.5, fixed=TRUE)\",\n  \"gwesp(decay=0.25, fixed=TRUE)\",\n  \"gwdsp(decay=0.5, fixed=TRUE)\",\n  \"gwidegree(decay=0.5, fixed=TRUE)\",\n  \"gwodegree(decay=0.5, fixed=TRUE)\",\n  \"nodematch(\\\"department\\\")\",\n  \"absdiff(\\\"id_hash\\\")\",\n  \"nodecov(\\\"id_hash\\\")\",\n  \"nodematch(\\\"locker_zone\\\")\",\n  \"absdiff(\\\"ticket_number\\\")\",\n  \"nodecov(\\\"ticket_number\\\")\"\n]\n\nFirst identify plausible formation mechanisms.\n\nFor every proposed mechanism:\n1. state the mechanism;\n2. cite the exact observed evidence that motivates it;\n3. provide the context-field keys used as evidence;\n4. translate the mechanism into one exact admissible ERGM term.\n\nThen construct 1--3 candidate ERGM specifications.\n\nRules:\n- every specification must include edges;\n- only use exact terms from the admissible universe;\n- do not invent attributes;\n- do not infer a mechanism solely because a corresponding ERGM term is available;\n- prefer mechanisms supported by domain context or observed network evidence;\n- avoid redundant terms;\n- use at most eight terms in a specification;\n- order specifications from most to least preferred.\n\nEvidence-key rules:\n- use dot-separated paths rooted at domain_description, basic, structural, or attributes;\n- every evidence_keys entry must resolve to a real field in the supplied context;\n- cite observed values faithfully; do not fabricate or alter numerical evidence.\n\nReturn exactly one JSON object with this schema (the ellipses describe values and\nare not literal output):\n\n{\n  \"network_summary\": \"one-sentence understanding of the network\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"...\",\n      \"evidence_keys\": [\n        \"...\"\n      ],\n      \"evidence\": \"...\",\n      \"term\": \"...\",\n      \"confidence\": \"high|medium|low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"...\"\n      ],\n      \"rationale\": \"...\"\n    }\n  ]\n}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-6.1-terra",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1001
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-6.1-terra",
+ "provider": "OpenAI",
+ "response_id": "gen-1794531477-PWDZRGcFuJAtDu1EgiTh",
+ "content": "{\n  \"network_summary\": \"This is a sparse directed employee advice network with substantial within-department ties, some reciprocity, and clustering in its undirected collapse.\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"Advice ties are relatively uncommon across the employee population.\",\n      \"evidence_keys\": [\"basic.nodes\", \"basic.edges\", \"basic.density\", \"domain_description\"],\n      \"evidence\": \"The network has 120 employees and 408 directed advice ties, with density 0.02857142857142857.\",\n      \"term\": \"edges\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Employees preferentially seek advice within their department.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"attributes.node.department.within_group_edge_fraction\",\n        \"attributes.node.department.expected_chance_within_group_baseline\"\n      ],\n      \"evidence\": \"Department is the employee's work department; 0.5563725490196079 of edges are within departments, compared with a chance baseline of 0.24369747899159663.\",\n      \"term\": \"nodematch(\\\"department\\\")\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Advice-seeking relationships may be reciprocated.\",\n      \"evidence_keys\": [\"domain_description\", \"structural.directed.reciprocity_edge_fraction\"],\n      \"evidence\": \"The fraction of directed edges that are reciprocated is 0.20098039215686275.\",\n      \"term\": \"mutual\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Advice ties may cluster around shared contacts.\",\n      \"evidence_keys\": [\n        \"structural.closure.global_transitivity_undirected_collapse\",\n        \"structural.closure.triangle_count_undirected_collapse\"\n      ],\n      \"evidence\": \"The undirected collapse has global transitivity 0.12639405204460966 and 102 triangles. These summaries do not establish the direction of closure.\",\n      \"term\": \"gwesp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Employees may differ in how often they are sought out for advice.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"structural.directed.indegree.mean\",\n        \"structural.directed.indegree.sd\",\n        \"structural.directed.indegree.max\"\n      ],\n      \"evidence\": \"Indegree has mean 3.4, standard deviation 2.327764462946795, and maximum 9; this variation is consistent with differences in advice-seeking popularity but does not establish their cause.\",\n      \"term\": \"gwidegree(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"low\"\n    },\n    {\n      \"mechanism\": \"Employees may differ in how actively they seek advice.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"structural.directed.outdegree.mean\",\n        \"structural.directed.outdegree.sd\",\n        \"structural.directed.outdegree.max\"\n      ],\n      \"evidence\": \"Outdegree has mean 3.4, standard deviation 2.1475019687726373, and maximum 9; this variation is consistent with differences in advice-seeking activity but does not establish their cause.\",\n      \"term\": \"gwodegree(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"mutual\",\n        \"nodematch(\\\"department\\\")\",\n        \"gwesp(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Models sparsity, reciprocity, department affinity, and possible closure; the directed closure effect should be checked because the supplied triangle evidence is undirected.\"\n    },\n    {\n      \"rank\": 2,\n      \"terms\": [\n        \"edges\",\n        \"mutual\",\n        \"nodematch(\\\"department\\\")\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"gwidegree(decay=0.5, fixed=TRUE)\",\n        \"gwodegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Adds separate controls for indegree and outdegree distributions, at the cost of greater complexity.\"\n    },\n    {\n      \"rank\": 3,\n      \"terms\": [\n        \"edges\",\n        \"mutual\",\n        \"nodematch(\\\"department\\\")\"\n      ],\n      \"rationale\": \"A simpler baseline that avoids assuming a directed closure pattern from undirected clustering evidence.\"\n    }\n  ]\n}",
+ "parsed": {
+  "network_summary": "This is a sparse directed employee advice network with substantial within-department ties, some reciprocity, and clustering in its undirected collapse.",
+  "hypotheses": [
+   {
+    "mechanism": "Advice ties are relatively uncommon across the employee population.",
+    "evidence_keys": [
+     "basic.nodes",
+     "basic.edges",
+     "basic.density",
+     "domain_description"
+    ],
+    "evidence": "The network has 120 employees and 408 directed advice ties, with density 0.02857142857142857.",
+    "term": "edges",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Employees preferentially seek advice within their department.",
+    "evidence_keys": [
+     "domain_description",
+     "attributes.node.department.within_group_edge_fraction",
+     "attributes.node.department.expected_chance_within_group_baseline"
+    ],
+    "evidence": "Department is the employee's work department; 0.5563725490196079 of edges are within departments, compared with a chance baseline of 0.24369747899159663.",
+    "term": "nodematch(\"department\")",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Advice-seeking relationships may be reciprocated.",
+    "evidence_keys": [
+     "domain_description",
+     "structural.directed.reciprocity_edge_fraction"
+    ],
+    "evidence": "The fraction of directed edges that are reciprocated is 0.20098039215686275.",
+    "term": "mutual",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Advice ties may cluster around shared contacts.",
+    "evidence_keys": [
+     "structural.closure.global_transitivity_undirected_collapse",
+     "structural.closure.triangle_count_undirected_collapse"
+    ],
+    "evidence": "The undirected collapse has global transitivity 0.12639405204460966 and 102 triangles. These summaries do not establish the direction of closure.",
+    "term": "gwesp(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Employees may differ in how often they are sought out for advice.",
+    "evidence_keys": [
+     "domain_description",
+     "structural.directed.indegree.mean",
+     "structural.directed.indegree.sd",
+     "structural.directed.indegree.max"
+    ],
+    "evidence": "Indegree has mean 3.4, standard deviation 2.327764462946795, and maximum 9; this variation is consistent with differences in advice-seeking popularity but does not establish their cause.",
+    "term": "gwidegree(decay=0.5, fixed=TRUE)",
+    "confidence": "low"
+   },
+   {
+    "mechanism": "Employees may differ in how actively they seek advice.",
+    "evidence_keys": [
+     "domain_description",
+     "structural.directed.outdegree.mean",
+     "structural.directed.outdegree.sd",
+     "structural.directed.outdegree.max"
+    ],
+    "evidence": "Outdegree has mean 3.4, standard deviation 2.1475019687726373, and maximum 9; this variation is consistent with differences in advice-seeking activity but does not establish their cause.",
+    "term": "gwodegree(decay=0.5, fixed=TRUE)",
+    "confidence": "low"
+   }
+  ],
+  "specifications": [
+   {
+    "rank": 1,
+    "terms": [
+     "edges",
+     "mutual",
+     "nodematch(\"department\")",
+     "gwesp(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Models sparsity, reciprocity, department affinity, and possible closure; the directed closure effect should be checked because the supplied triangle evidence is undirected."
+   },
+   {
+    "rank": 2,
+    "terms": [
+     "edges",
+     "mutual",
+     "nodematch(\"department\")",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "gwidegree(decay=0.5, fixed=TRUE)",
+     "gwodegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Adds separate controls for indegree and outdegree distributions, at the cost of greater complexity."
+   },
+   {
+    "rank": 3,
+    "terms": [
+     "edges",
+     "mutual",
+     "nodematch(\"department\")"
+    ],
+    "rationale": "A simpler baseline that avoids assuming a directed closure pattern from undirected clustering evidence."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 1545,
+  "completion_tokens": 1430,
+  "reasoning_tokens": 423,
+  "total_tokens": 2975,
+  "cost_usd": 0.0090805
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 16.76269817352295
+  }
+ ],
+ "seconds": 16.76373028755188,
+ "prompt_sha256": "06a9fd1c2e7d946ad01c68a17d9f1965a3947a2126e59bd6a4cdc3766b5d01a4"
+}

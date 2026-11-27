@@ -1,0 +1,64 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "Propose guarded ERGM edits and return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "You are the Stage-III refinement component of FORGE. The aim is a network formation theory for this system, written as an ERGM: a set of mechanisms that reproduces the observed network and is the best-supported such account, with no unsupported mechanisms.\n\nHow models are judged (by statistical tools, never by you):\n1. A model must be estimable, its estimation must converge, and its simulated density must be within 25% of the observed density; otherwise it is discarded.\n2. Adequacy: a simulation-based goodness-of-fit test on the degree, shared-partner and geodesic-distance distributions. The model is adequate when the test does not reject it (GOF p >= 0.05).\n3. An adequate model always beats an inadequate one. Of two inadequate models, the one with the smaller worst standardized residual (max |z|) wins. Of two adequate models, the one with the lower BIC wins.\nThe current model is replaced only by a model that wins under these rules.\n\nDataset: network_14048\n\nDomain description: Nodes are employees of a mid-sized company and a directed edge i->j means that employee i regularly asks employee j for work advice. Recorded employee attributes: department is the department the employee works in; locker_zone is the locker area, assigned by lottery; tenure is the number of years with the company (standardized); ticket_number is the number drawn in the annual staff raffle (standardized).\n\nObserved network evidence:\n{\"basic\": {\"density\": 0.016946778711484593, \"directed\": true, \"edges\": 242, \"isolates\": 2, \"nodes\": 120}, \"structural\": {\"closure\": {\"average_local_transitivity_undirected_collapse\": 0.055940957190957194, \"global_transitivity_undirected_collapse\": 0.060470324748040316, \"triangle_count_undirected_collapse\": 18}, \"components\": {\"count\": 3, \"largest_fraction\": 0.9833333333333333}, \"degree\": {\"cv\": 0.562199947684841, \"max\": 12, \"mean\": 4.033333333333333, \"median\": 4, \"min\": 0, \"sd\": 2.2675397889955256}, \"directed\": {\"indegree\": {\"cv\": 0.6711003119522487, \"max\": 8, \"mean\": 2.016666666666667, \"sd\": 1.3533856291037019}, \"outdegree\": {\"cv\": 0.7523869639312372, \"max\": 6, \"mean\": 2.0166666666666666, \"sd\": 1.5173137105946615}, \"reciprocity_edge_fraction\": 0.12396694214876033}}}\n\nAvailable attributes and dyadic covariates:\n{\"excluded_nonstructural_fields\": [], \"node\": {\"department\": {\"expected_chance_within_group_baseline\": 0.24369747899159663, \"known_count\": 120, \"level_count\": 4, \"levels\": [{\"count\": 30, \"level\": \"1\"}, {\"count\": 30, \"level\": \"2\"}, {\"count\": 30, \"level\": \"3\"}, {\"count\": 30, \"level\": \"4\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 1.94998575092619, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.47520661157024796}, \"locker_zone\": {\"expected_chance_within_group_baseline\": 0.3277310924369748, \"known_count\": 120, \"level_count\": 3, \"levels\": [{\"count\": 40, \"level\": \"1\"}, {\"count\": 40, \"level\": \"2\"}, {\"count\": 40, \"level\": \"3\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 1.0086882814155542, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.3305785123966942}, \"tenure\": {\"known_count\": 120, \"max\": 2.58, \"mean\": -0.0218333333333333, \"median\": -0.015, \"min\": -1.88, \"missing_count\": 0, \"sd\": 0.9796389176444478, \"type\": \"numeric\"}, \"ticket_number\": {\"known_count\": 120, \"max\": 3.42, \"mean\": 0.08383333333333332, \"median\": 0.08, \"min\": -3.18, \"missing_count\": 0, \"sd\": 1.1122497326532002, \"type\": \"numeric\"}}, \"usable_edge_covariates\": [], \"usable_node_covariates\": [\"department\", \"locker_zone\", \"tenure\", \"ticket_number\"]}\n\nFormation mechanisms hypothesised in Stage I:\n- Employees maintain relatively few regular advice ties.: edges\n- Employees may preferentially seek advice from colleagues in the same department.: nodematch(\"department\")\n- Advice seeking may be reciprocated between pairs of employees.: mutual\n- Employees connected through advice contacts may form additional ties, producing local closure.: gwesp(decay=0.5, fixed=TRUE)\n\nCURRENT MODEL (5 terms, limit 8): edges + mutual + gwesp(decay=0.5, fixed=TRUE) + gwidegree(decay=0.5, fixed=TRUE) + nodematch(\"department\")\nStatus: [ADEQUATE; GOF p=0.31; max|z|=2.49; BIC=2388.4]\n\nFitted coefficients of the current model:\nedges: estimate=-4.9417, se=0.1568, estimate/se=-31.52\nmutual: estimate=+1.8828, se=0.3135, estimate/se=+6.01\ngwesp.OTP.fixed.0.5: estimate=+0.8030, se=0.1759, estimate/se=+4.57\ngwideg.fixed.0.5: estimate=+1.1752, se=0.4001, estimate/se=+2.94\nnodematch.department: estimate=+0.8971, se=0.1217, estimate/se=+7.37\n\nGoodness-of-fit residuals of the current model, by statistic family (positive z: the observed network has more of this than the model simulates):\n[ideg] largest |z| = 1.84\n  8: observed=1, simulated_mean=0.03, z=+1.84\n  1: observed=44, simulated_mean=37.2, z=+1.27\n  7: observed=1, simulated_mean=0.17, z=+1.21\n  0: observed=6, simulated_mean=8.73, z=-0.94\n[odeg] largest |z| = 2.49\n  1: observed=21, simulated_mean=32.2, z=-2.49\n  0: observed=25, simulated_mean=17.8, z=+1.80\n  7: observed=0, simulated_mean=0.61, z=-0.72\n  4: observed=13, simulated_mean=10.9, z=+0.66\n[espart] largest |z| = 0.14\n  .OTP0: observed=221, simulated_mean=219, z=+0.14\n  .OTP2: observed=1, simulated_mean=0.8, z=+0.14\n  .OTP1: observed=20, simulated_mean=20.6, z=-0.10\n  .OTP3: observed=0, simulated_mean=0.04, z=-0.07\n[dist] largest |z| = 1.03\n  8: observed=822, simulated_mean=995, z=-1.03\n  4: observed=1435, simulated_mean=1.2e+03, z=+0.93\n  3: observed=910, simulated_mean=785, z=+0.89\n  9: observed=522, simulated_mean=648, z=-0.88\n\nEvery model evaluated so far in this search (never propose any of these again):\n#1 [ADEQUATE; GOF p=0.06; max|z|=3.22; BIC=2390.4] edges + mutual + nodematch(\"department\")\n#2 [ADEQUATE; GOF p=0.28; max|z|=2.61; BIC=2389.8] edges + mutual + gwesp(decay=0.5, fixed=TRUE) + nodematch(\"department\")\n#3 [ADEQUATE; GOF p=0.26; max|z|=2.67; BIC=2396.7] edges + mutual + gwesp(decay=0.5, fixed=TRUE) + nodematch(\"department\") + nodecov(\"tenure\")\n#4 [ADEQUATE; GOF p=0.31; max|z|=2.49; BIC=2388.4] edges + mutual + gwesp(decay=0.5, fixed=TRUE) + gwidegree(decay=0.5, fixed=TRUE) + nodematch(\"department\")   <-- CURRENT MODEL\n\nThe current model IS adequate, so the task is now support and parsimony (lower BIC):\n- add a substantively plausible mechanism that the domain description or the attribute and dyadic-covariate evidence points to and that the model does not yet represent; such effects can carry large likelihood gains that the structural goodness-of-fit statistics cannot see; or\n- remove or replace a term whose |estimate/se| is small, since BIC charges for every term that is not pulling its weight.\n\nAlso: learn from the evaluated models above (which terms helped, which made estimation fail); when the model is at the term limit use replace or remove; prefer mechanisms that are substantively plausible for this domain and do not add a term only because it is available.\n\nAdmissible exact terms:\nedges\nmutual\ngwesp(decay=0.5, fixed=TRUE)\ngwesp(decay=0.25, fixed=TRUE)\ngwdsp(decay=0.5, fixed=TRUE)\ngwidegree(decay=0.5, fixed=TRUE)\ngwodegree(decay=0.5, fixed=TRUE)\nnodematch(\"department\")\nnodematch(\"locker_zone\")\nabsdiff(\"tenure\")\nnodecov(\"tenure\")\nabsdiff(\"ticket_number\")\nnodecov(\"ticket_number\")\n\nPropose three different single edits of the CURRENT MODEL, ordered from most to least promising. Each edit adds one term, removes one term, or replaces one term. Never remove edges. Never include two decay settings from the same geometrically weighted family, or two nodematch variants of the same attribute.\n\nReturn JSON only: {\"diagnosis\":\"one or two sentences on what the current theory fails to explain or which part of it is unsupported\",\"edits\":[{\"edit_type\":\"add|remove|replace\",\"term_removed\":null,\"term_added\":null,\"rationale\":\"brief reason\"}]}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-6.1-terra",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1004
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-6.1-terra",
+ "provider": "OpenAI",
+ "response_id": "gen-1794531751-pqTsTy9ZQBJSkG5UB75n",
+ "content": "{\n  \"diagnosis\": \"The model is adequate, but it underpredicts employees with no outgoing advice ties and overpredicts those with one. Tenure-based similarity remains untested, though there is no direct evidence for it in the supplied summaries.\",\n  \"edits\": [\n    {\n      \"edit_type\": \"add\",\n      \"term_removed\": null,\n      \"term_added\": \"gwodegree(decay=0.5, fixed=TRUE)\",\n      \"rationale\": \"Test whether heterogeneity in employees' advice-seeking activity improves fit enough to offset the BIC penalty.\"\n    },\n    {\n      \"edit_type\": \"add\",\n      \"term_removed\": null,\n      \"term_added\": \"absdiff(\\\"tenure\\\")\",\n      \"rationale\": \"Test whether employees of similar tenure seek advice from each other; the previously tested nodecov term represents a different effect.\"\n    },\n    {\n      \"edit_type\": \"replace\",\n      \"term_removed\": \"gwidegree(decay=0.5, fixed=TRUE)\",\n      \"term_added\": \"gwodegree(decay=0.5, fixed=TRUE)\",\n      \"rationale\": \"Test whether outgoing-degree heterogeneity explains the network more parsimoniously than the current incoming-degree adjustment.\"\n    }\n  ]\n}",
+ "parsed": {
+  "diagnosis": "The model is adequate, but it underpredicts employees with no outgoing advice ties and overpredicts those with one. Tenure-based similarity remains untested, though there is no direct evidence for it in the supplied summaries.",
+  "edits": [
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "gwodegree(decay=0.5, fixed=TRUE)",
+    "rationale": "Test whether heterogeneity in employees' advice-seeking activity improves fit enough to offset the BIC penalty."
+   },
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "absdiff(\"tenure\")",
+    "rationale": "Test whether employees of similar tenure seek advice from each other; the previously tested nodecov term represents a different effect."
+   },
+   {
+    "edit_type": "replace",
+    "term_removed": "gwidegree(decay=0.5, fixed=TRUE)",
+    "term_added": "gwodegree(decay=0.5, fixed=TRUE)",
+    "rationale": "Test whether outgoing-degree heterogeneity explains the network more parsimoniously than the current incoming-degree adjustment."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 2472,
+  "completion_tokens": 612,
+  "reasoning_tokens": 337,
+  "total_tokens": 3084,
+  "cost_usd": 0.00614925
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 9.002373933792114
+  }
+ ],
+ "seconds": 9.003078937530518,
+ "prompt_sha256": "828fd5378b4cfd75bbc9213147b5da5c05c6d2febe4eac38c1a9c53d3140967a"
+}

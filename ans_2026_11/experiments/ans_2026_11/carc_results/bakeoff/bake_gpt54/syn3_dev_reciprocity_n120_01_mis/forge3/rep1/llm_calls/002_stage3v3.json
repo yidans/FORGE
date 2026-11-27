@@ -1,0 +1,64 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "Propose guarded ERGM edits and return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "You are the Stage-III refinement component of FORGE. The aim is a network formation theory for this system, written as an ERGM: a set of mechanisms that reproduces the observed network and is the best-supported such account, with no unsupported mechanisms.\n\nHow models are judged (by statistical tools, never by you):\n1. A model must be estimable, its estimation must converge, and its simulated density must be within 25% of the observed density; otherwise it is discarded.\n2. Adequacy: a simulation-based goodness-of-fit test on the degree, shared-partner and geodesic-distance distributions. The model is adequate when the test does not reject it (GOF p >= 0.05).\n3. An adequate model always beats an inadequate one. Of two inadequate models, the one with the smaller worst standardized residual (max |z|) wins. Of two adequate models, the one with the lower BIC wins.\nThe current model is replaced only by a model that wins under these rules.\n\nDataset: network_84448\n\nDomain description: Nodes are employees of a mid-sized company and a directed edge i->j means that employee i regularly asks employee j for work advice. Recorded employee attributes: badge_color is the colour of the ID badge, assigned at random when the card is printed; department is the department the employee works in; id_hash is a hash of the employee ID number (standardized) and carries no meaning; tenure is the number of years with the company (standardized).\n\nObserved network evidence:\n{\"basic\": {\"density\": 0.03277310924369748, \"directed\": true, \"edges\": 468, \"isolates\": 0, \"nodes\": 120}, \"structural\": {\"closure\": {\"average_local_transitivity_undirected_collapse\": 0.074003034003034, \"global_transitivity_undirected_collapse\": 0.060894386298763085, \"triangle_count_undirected_collapse\": 64}, \"components\": {\"count\": 1, \"largest_fraction\": 1}, \"degree\": {\"cv\": 0.39211956794797975, \"max\": 15, \"mean\": 7.8, \"median\": 8, \"min\": 2, \"sd\": 3.058532629994242}, \"directed\": {\"indegree\": {\"cv\": 0.4764058982671776, \"max\": 10, \"mean\": 3.9, \"sd\": 1.8579830032419926}, \"outdegree\": {\"cv\": 0.5164705269454818, \"max\": 11, \"mean\": 3.8999999999999995, \"sd\": 2.014235055087379}, \"reciprocity_edge_fraction\": 0.15384615384615385}}}\n\nAvailable attributes and dyadic covariates:\n{\"excluded_nonstructural_fields\": [], \"node\": {\"badge_color\": {\"expected_chance_within_group_baseline\": 0.24369747899159663, \"known_count\": 120, \"level_count\": 4, \"levels\": [{\"count\": 30, \"level\": \"1\"}, {\"count\": 30, \"level\": \"2\"}, {\"count\": 30, \"level\": \"3\"}, {\"count\": 30, \"level\": \"4\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 0.8943412908930151, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.21794871794871795}, \"department\": {\"expected_chance_within_group_baseline\": 0.3277310924369748, \"known_count\": 120, \"level_count\": 3, \"levels\": [{\"count\": 40, \"level\": \"1\"}, {\"count\": 40, \"level\": \"2\"}, {\"count\": 40, \"level\": \"3\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 0.9127766820074512, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.29914529914529914}, \"id_hash\": {\"known_count\": 120, \"max\": 2.1, \"mean\": -0.018499999999999992, \"median\": -0.1, \"min\": -3.04, \"missing_count\": 0, \"sd\": 1.0326979025751883, \"type\": \"numeric\"}, \"tenure\": {\"known_count\": 120, \"max\": 2.31, \"mean\": -0.005333333333333336, \"median\": 0.07, \"min\": -2.77, \"missing_count\": 0, \"sd\": 0.946911772427561, \"type\": \"numeric\"}}, \"usable_edge_covariates\": [], \"usable_node_covariates\": [\"badge_color\", \"department\", \"id_hash\", \"tenure\"]}\n\nFormation mechanisms hypothesised in Stage I:\n- Advice ties tend to be reciprocated: if one employee regularly asks another for work advice, the reverse tie is somewhat more likely than by chance because advice relationships can become mutually consultative.: mutual\n- Triadic closure is plausible: employees may ask advice from colleagues connected through shared contacts, creating locally clustered advice structures.: gwesp(decay=0.5, fixed=TRUE)\n- Open two-path structure may matter beyond closed triangles: employees can share common advice partners or intermediaries even when ties do not fully close.: gwdsp(decay=0.5, fixed=TRUE)\n- Some employees may attract advice requests from many others, implying heterogeneity in popularity as advice sources.: gwidegree(decay=0.5, fixed=TRUE)\n- Some employees may seek advice from more colleagues than others, implying heterogeneity in advice-seeking activity.: gwodegree(decay=0.5, fixed=TRUE)\n- Tenure similarity may shape advice ties if employees prefer consulting colleagues at similar career stages.: absdiff(\"tenure\")\n- Employees with greater tenure may receive more advice requests because they are perceived as more experienced.: nodecov(\"tenure\")\n\nCURRENT MODEL (5 terms, limit 8): edges + mutual + gwesp(decay=0.5, fixed=TRUE) + gwidegree(decay=0.5, fixed=TRUE) + gwodegree(decay=0.5, fixed=TRUE)\nStatus: [ADEQUATE; GOF p=0.99; max|z|=1.43; BIC=4101.4]\n\nFitted coefficients of the current model:\nedges: estimate=-3.6703, se=0.1022, estimate/se=-35.91\nmutual: estimate=+1.8213, se=0.1961, estimate/se=+9.29\ngwesp.OTP.fixed.0.5: estimate=+0.1498, se=0.1189, estimate/se=+1.26\ngwideg.fixed.0.5: estimate=+1.0469, se=0.6181, estimate/se=+1.69\ngwodeg.fixed.0.5: estimate=+0.0101, se=0.4603, estimate/se=+0.02\n\nGoodness-of-fit residuals of the current model, by statistic family (positive z: the observed network has more of this than the model simulates):\n[ideg] largest |z| = 1.24\n  8: observed=4, simulated_mean=2.17, z=+1.24\n  10: observed=1, simulated_mean=0.27, z=+1.02\n  3: observed=31, simulated_mean=27.6, z=+0.63\n  1: observed=6, simulated_mean=7.34, z=-0.49\n[odeg] largest |z| = 1.43\n  5: observed=12, simulated_mean=17.8, z=-1.43\n  6: observed=15, simulated_mean=11.1, z=+1.32\n  11: observed=1, simulated_mean=0.15, z=+1.31\n  7: observed=9, simulated_mean=6.75, z=+0.93\n[espart] largest |z| = 0.74\n  .OTP1: observed=62, simulated_mean=55, z=+0.74\n  .OTP2: observed=2, simulated_mean=3.49, z=-0.57\n  .OTP0: observed=404, simulated_mean=399, z=+0.31\n  .OTP3: observed=0, simulated_mean=0.16, z=-0.23\n[dist] largest |z| = 0.95\n  3: observed=4320, simulated_mean=3.99e+03, z=+0.95\n  5: observed=2043, simulated_mean=2.29e+03, z=-0.78\n  2: observed=1674, simulated_mean=1.58e+03, z=+0.72\n  6: observed=385, simulated_mean=504, z=-0.65\n\nEvery model evaluated so far in this search (never propose any of these again):\n#1 [ADEQUATE; GOF p=0.99; max|z|=1.43; BIC=4101.4] edges + mutual + gwesp(decay=0.5, fixed=TRUE) + gwidegree(decay=0.5, fixed=TRUE) + gwodegree(decay=0.5, fixed=TRUE)   <-- CURRENT MODEL\n#2 [ADEQUATE; GOF p=0.98; max|z|=1.52; BIC=4111.5] edges + mutual + gwesp(decay=0.5, fixed=TRUE) + gwidegree(decay=0.5, fixed=TRUE) + gwodegree(decay=0.5, fixed=TRUE) + nodecov(\"tenure\")\n#3 [ADEQUATE; GOF p=1; max|z|=1.48; BIC=4102.0] edges + mutual + gwdsp(decay=0.5, fixed=TRUE) + gwidegree(decay=0.5, fixed=TRUE) + gwodegree(decay=0.5, fixed=TRUE)\n\nThe current model IS adequate, so the task is now support and parsimony (lower BIC):\n- add a substantively plausible mechanism that the domain description or the attribute and dyadic-covariate evidence points to and that the model does not yet represent; such effects can carry large likelihood gains that the structural goodness-of-fit statistics cannot see; or\n- remove or replace a term whose |estimate/se| is small, since BIC charges for every term that is not pulling its weight.\n\nAlso: learn from the evaluated models above (which terms helped, which made estimation fail); when the model is at the term limit use replace or remove; prefer mechanisms that are substantively plausible for this domain and do not add a term only because it is available.\n\nAdmissible exact terms:\nedges\nmutual\ngwesp(decay=0.5, fixed=TRUE)\ngwesp(decay=0.25, fixed=TRUE)\ngwdsp(decay=0.5, fixed=TRUE)\ngwidegree(decay=0.5, fixed=TRUE)\ngwodegree(decay=0.5, fixed=TRUE)\nnodematch(\"badge_color\")\nnodematch(\"department\")\nabsdiff(\"id_hash\")\nnodecov(\"id_hash\")\nabsdiff(\"tenure\")\nnodecov(\"tenure\")\n\nPropose three different single edits of the CURRENT MODEL, ordered from most to least promising. Each edit adds one term, removes one term, or replaces one term. Never remove edges. Never include two decay settings from the same geometrically weighted family, or two nodematch variants of the same attribute.\n\nReturn JSON only: {\"diagnosis\":\"one or two sentences on what the current theory fails to explain or which part of it is unsupported\",\"edits\":[{\"edit_type\":\"add|remove|replace\",\"term_removed\":null,\"term_added\":null,\"rationale\":\"brief reason\"}]}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1002
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1794522653-JGdecSsEBZHa2oGHYss8",
+ "content": "{\"diagnosis\":\"The current model is already very adequate, so the main opportunity is parsimony: gwodegree appears essentially unsupported, while no attribute effect evaluated so far has shown clear added value. The attribute evidence also gives little support for homophily, so guarded simplification should be preferred over speculative additions.\",\"edits\":[{\"edit_type\":\"remove\",\"term_removed\":\"gwodegree(decay=0.5, fixed=TRUE)\",\"term_added\":null,\"rationale\":\"This is the weakest-supported current term by far (estimate/se \u2248 0.02), so dropping it has the best chance to improve BIC while retaining the strongly supported reciprocity, closure, and indegree-heterogeneity mechanisms.\"},{\"edit_type\":\"replace\",\"term_removed\":\"gwodegree(decay=0.5, fixed=TRUE)\",\"term_added\":\"absdiff(\\\"tenure\\\")\",\"rationale\":\"Outdegree heterogeneity looks unsupported, and tenure similarity is one of the few substantively plausible untested advice mechanisms; replacing rather than adding keeps complexity flat while checking whether advice is structured by career-stage proximity.\"},{\"edit_type\":\"replace\",\"term_removed\":\"gwesp(decay=0.5, fixed=TRUE)\",\"term_added\":\"gwesp(decay=0.25, fixed=TRUE)\",\"rationale\":\"Closure is plausible but only weakly supported at the current decay, so a more local decay may capture the modest observed clustering more efficiently and possibly lower BIC without increasing term count.\"}]}",
+ "parsed": {
+  "diagnosis": "The current model is already very adequate, so the main opportunity is parsimony: gwodegree appears essentially unsupported, while no attribute effect evaluated so far has shown clear added value. The attribute evidence also gives little support for homophily, so guarded simplification should be preferred over speculative additions.",
+  "edits": [
+   {
+    "edit_type": "remove",
+    "term_removed": "gwodegree(decay=0.5, fixed=TRUE)",
+    "term_added": null,
+    "rationale": "This is the weakest-supported current term by far (estimate/se \u2248 0.02), so dropping it has the best chance to improve BIC while retaining the strongly supported reciprocity, closure, and indegree-heterogeneity mechanisms."
+   },
+   {
+    "edit_type": "replace",
+    "term_removed": "gwodegree(decay=0.5, fixed=TRUE)",
+    "term_added": "absdiff(\"tenure\")",
+    "rationale": "Outdegree heterogeneity looks unsupported, and tenure similarity is one of the few substantively plausible untested advice mechanisms; replacing rather than adding keeps complexity flat while checking whether advice is structured by career-stage proximity."
+   },
+   {
+    "edit_type": "replace",
+    "term_removed": "gwesp(decay=0.5, fixed=TRUE)",
+    "term_added": "gwesp(decay=0.25, fixed=TRUE)",
+    "rationale": "Closure is plausible but only weakly supported at the current decay, so a more local decay may capture the modest observed clustering more efficiently and possibly lower BIC without increasing term count."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 2664,
+  "completion_tokens": 313,
+  "reasoning_tokens": 0,
+  "total_tokens": 2977,
+  "cost_usd": 0.011355
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 7.42389440536499
+  }
+ ],
+ "seconds": 7.4240171909332275,
+ "prompt_sha256": "5dff8eac65b494314737e3b2729f715b9de4690197220a68041c964a335299fa"
+}

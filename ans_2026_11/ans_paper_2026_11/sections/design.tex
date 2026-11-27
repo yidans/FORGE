@@ -1,0 +1,70 @@
+\section{Experimental design}\label{sec:design}
+
+Our experiments examine what hypotheses can emerge from observed networks, how domain knowledge and statistical evidence influence their identification, and under what conditions language-model-guided exploration is effective. We use both networks with known generating models and networks whose formation processes are unknown, and evaluate the selected models as well as their interpretations.
+
+\subsection{Networks and experimental settings}\label{sec:data}
+
+We use four groups of networks for different purposes: development networks to configure the specification procedure, simulated networks to assess recovery of known generating effects, 17 test networks to examine network formation across application domains, and five large networks to assess the feasibility of the approach at scale. Table~\ref{tab:networks} summarizes the development, test and large networks.
+
+\input{tables/tab_networks}
+
+\subsubsection{Development data and experimental settings}\label{sec:freezing}
+
+To establish the specification procedure before testing, we use four observed networks and a separate set of simulated networks as development data. Among four language models evaluated on these data, GPT-5.4 \citep{openai2026gpt54} identified the most adequate models on the observed development networks and produced no invalid responses. We therefore use GPT-5.4 for the main experiments and Claude Sonnet~5.5 to examine robustness across language models. Both models use the same prompts and workflow, and the specification procedure remains fixed throughout the test experiments. ERGM estimation and simulation are performed using the \texttt{ergm} package \citep{hunter2008ergm}. Section~S2 of the Supplementary Material reports the development results and language-model settings.
+
+\subsubsection{Simulated networks}\label{sec:simulated}
+
+Networks with known generating models allow us to assess whether the effects identified by \textsc{Forge} correspond to those that generated the data. We simulate networks from ten ERGMs, ranging from models with a single formation effect, such as reciprocity, homophily or closure, to models combining several structural and attribute effects. Each network has 120 actors and four attributes. One categorical and one numeric attribute enter some of the generating models, while the other two remain unrelated to tie formation. The main comparison uses six networks per generating model, giving 60 networks in total. Methods without language-model guidance are also evaluated on 40 additional networks (Section~S6.8 of the Supplementary Material), and a separate set of 50 networks with 500 actors examines recovery at a larger scale. Section~S3.1 of the Supplementary Material provides the generating specifications and simulation settings.
+
+To isolate the influence of prior knowledge on model specification, we present each of the 60 networks to \textsc{Forge} under three descriptions. Under the \emph{neutral} description, attribute names carry no substantive meaning. Under the \emph{consistent} description, relevant attributes have names suggesting substantive relevance, such as department, while unrelated attributes have names suggesting arbitrary assignment, such as locker zone. Under the \emph{misleading} description, these names are exchanged. Only the descriptions change across the three conditions; the networks, attribute values and generating models remain identical. The networks with 500 actors use the neutral description.
+
+\subsubsection{Test networks}\label{sec:testnets}
+
+The test networks examine how \textsc{Forge} performs across different research settings, including friendship, professional and scientific collaboration, advice, communication and online interactions (Table~\ref{tab:networks}). Thirteen are observed networks, and four are Faux networks simulated from ERGMs fitted to school friendship data. In the Zachary karate club network, the available attribute identifies the faction each member joined after the club split and therefore represents an outcome of the network. An \emph{extended set} of ten networks is used to examine the effects of larger fitting budgets, the contribution of guided revisions and robustness across language models.
+
+For five test networks, we can also compare the selected specifications with existing reference models: the published model of \citet{caimo2022bergm} for the Lazega partners network and the generating models documented in the \texttt{ergm} package for the four Faux networks. Agreement with these reference models raises the question of whether the language model draws on the supplied information or recognizes networks encountered during training. To examine this possibility, we repeat the experiments after removing or replacing identifying information, such as data set names, attribute names and category labels, while keeping the networks and their numerical summaries unchanged. Sections~S3.3 and S3.4 of the Supplementary Material describe the reference specifications and label replacements.
+
+\subsubsection{Large networks}\label{sec:large}
+
+To examine how the approach performs when model estimation becomes more computationally demanding, we use five additional networks with 769 to 4385 actors, for which individual fits are considerably more expensive (Section~\ref{sec:budgets}). All network data are publicly available; Section~S3.2 of the Supplementary Material describes their sources and preprocessing.
+
+\subsection{Comparison methods and fitting budgets}\label{sec:methods}
+
+To assess whether language-model guidance improves the exploration of ERGM specifications, we compare \textsc{Forge} with five search methods. All methods explore the same specification space $\Omega(G,x)$ and use the same statistical evaluation and ranking criteria (Section~\ref{sec:evaluation}), differing in their starting models and how they choose subsequent specifications (Table~\ref{tab:methods}). The tree-structured Parzen estimator (TPE) is implemented using Optuna \citep{akiba2019optuna}. Section~S4 of the Supplementary Material describes each search procedure and its implementation. To distinguish the contribution of the initial proposals from that of diagnostic-guided refinement, we also evaluate a variant of \textsc{Forge} that retains the language-model proposals but uses random single-term revisions.
+
+\begin{table}[t]
+\caption{Comparison methods and their search strategies}\label{tab:methods}
+\small
+\begin{tabular}{>{\raggedright}p{0.24\textwidth}>{\raggedright}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.37\textwidth}}
+\toprule
+Method & Starting point & Next specification \\
+\midrule
+\textsc{Forge} & Language model, 1 to 3 specifications & Language-model-guided revision based on diagnostics \\
+Forward selection & Edge count only & Best of all one-term additions \\
+Hill climbing & Edge count only & Random one-term change \\
+Random local search & Three random specifications & Random one-term change \\
+Random sampling & None & Random specification \\
+TPE & Five random specifications & Sampled from the fitted density model \\
+\textsc{Forge} proposals, random revisions & Language model, 1 to 3 specifications & Random one-term change \\
+\botrule
+\end{tabular}
+\footnotetext{All methods use the same specification space, statistical evaluation and model-ranking criteria. Unsuccessful fits also count toward the fitting budget.}
+\end{table}
+
+\paragraph{Budgets and repetitions.}\label{sec:budgets}
+Because ERGM estimation can be expensive, we measure search effort by the number of model fits, counting unsuccessful fits toward the budget. The main comparisons use budgets of 7 and 12 fits. At each budget, every method returns the highest-ranked model evaluated so far (Section~\ref{sec:stage3}), including models fitted during an incomplete round of forward selection. To examine performance when more fits are available, we also evaluate the five comparison methods with up to 50 fits on the simulated networks and the extended set. On the five large networks, where individual fits are more expensive, we compare \textsc{Forge} with random sampling and TPE using seven fits. Each method is run five times per test network and three times per large network with different search seeds. On the simulated networks, each comparison method is run once per network, and \textsc{Forge} once per network and description.
+
+\subsection{Evaluation protocol}\label{sec:analysis}
+
+\paragraph{Final evaluation of reported models.}\label{sec:final-eval}
+During the search, all methods follow the criteria of Section~\ref{sec:evaluation} using common random seeds for each network. To reduce the influence of estimation and simulation variability on the comparison, we re-estimate each reported specification using longer Markov chains and separate random seeds. Goodness of fit is assessed using five sets of 100 simulated networks, and a model is considered adequate when the median Monte Carlo $p$-value is at least 0.05. We repeat the final evaluation under two independent sets of random seeds. A model is classified as usable or adequate only if it meets the corresponding criteria in both evaluations, and the less favorable discrepancy and BIC are retained. Section~S5.1 of the Supplementary Material provides the numerical settings.
+
+\paragraph{Specification outcomes.}
+For networks with known generating models, we assess whether the selected specifications recover the effects that generated the data. Exact recovery requires identifying all and only the generating effects, where an effect is defined by its term family and associated attribute, if any. We also report precision, recall and the number of selected models containing attributes unrelated to tie formation.
+
+For the test networks, we assess how often each method finds adequate models and how its models compare with those found by other methods. We rank all reported models on each network jointly using the rule of Section~\ref{sec:ranking} and report the mean rank for each method. Differences in mean rank across networks are assessed using exact two-sided Wilcoxon signed-rank tests with Holm's correction for the five comparisons, both across all 17 test networks and on the subset where at least one method finds an adequate model. For the five networks with reference specifications, we measure agreement using the Jaccard index, defined as the proportion of effects in either model that appear in both. This comparison does not assume that the reference specifications are the only valid models. Section~S5.2 of the Supplementary Material describes the rules for matching effects.
+
+\paragraph{Interpretation outcomes.}
+Because Stage~IV does not modify the selected models, we develop and evaluate the interpretation procedure separately from model specification. We use distinct models reported after 12 fits that are usable under the final evaluation and contain at least one term other than the edge count. The interpretation prompt is developed using ten models from the development networks and 52 models selected by \textsc{Forge} on 16 test networks. To assess whether the procedure generalizes beyond these models, we evaluate it on 311 \emph{independent} models selected on the same test networks by the comparison methods but not by \textsc{Forge}. None of these models is used in prompt development. GPT-5.4 and Claude Sonnet~5.5 interpret both sets using the same final prompt.
+
+We assess whether each interpretation correctly identifies the effects, term names and coefficient directions, and whether the statistical reading of each effect agrees with its term type, attribute coding and coefficient direction. Predefined keyword lists screen for causal statements, claims of statistical significance and mentions of attributes outside the fitted model. We also check whether inadequate fit is disclosed and whether the plain-language summaries avoid statistical vocabulary. These checks assess the fidelity of the interpretations to the fitted models and the prescribed statistical readings, without making broader judgments about the quality of the explanations. Section~S5.3 of the Supplementary Material provides the scoring rules and keyword lists, and Table~\ref{tab:interp} and Sections~S6.1 and S6.7 reproduce examples verbatim.

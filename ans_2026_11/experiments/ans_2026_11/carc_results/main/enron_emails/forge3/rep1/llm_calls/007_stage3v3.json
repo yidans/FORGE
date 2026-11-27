@@ -1,0 +1,64 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "Propose guarded ERGM edits and return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "You are the Stage-III refinement component of FORGE. The aim is a network formation theory for this system, written as an ERGM: a set of mechanisms that reproduces the observed network and is the best-supported such account, with no unsupported mechanisms.\n\nHow models are judged (by statistical tools, never by you):\n1. A model must be estimable, its estimation must converge, and its simulated density must be within 25% of the observed density; otherwise it is discarded.\n2. Adequacy: a simulation-based goodness-of-fit test on the degree, shared-partner and geodesic-distance distributions. The model is adequate when the test does not reject it (GOF p >= 0.05).\n3. An adequate model always beats an inadequate one. Of two inadequate models, the one with the smaller worst standardized residual (max |z|) wins. Of two adequate models, the one with the lower BIC wins.\nThe current model is replaced only by a model that wins under these rules.\n\nDataset: enron_emails\n\nDomain description: Nodes are Enron employees and a directed edge records aggregated email communication. Organizational role is available as a categorical node attribute; names and email identifiers are excluded.\n\nObserved network evidence:\n{\"basic\": {\"density\": 0.08939177952007603, \"directed\": true, \"edges\": 3010, \"isolates\": 2, \"nodes\": 184}, \"structural\": {\"closure\": {\"average_local_transitivity_undirected_collapse\": 0.4917929705538406, \"global_transitivity_undirected_collapse\": 0.3725138241510089, \"triangle_count_undirected_collapse\": 8578}, \"components\": {\"count\": 3, \"largest_fraction\": 0.9891304347826086}, \"degree\": {\"cv\": 0.7171256567954394, \"max\": 160, \"mean\": 32.71739130434783, \"median\": 29, \"min\": 0, \"sd\": 23.462480727763833}, \"directed\": {\"indegree\": {\"cv\": 0.605157351541213, \"max\": 60, \"mean\": 16.358695652173914, \"sd\": 9.899584935538321}, \"outdegree\": {\"cv\": 0.9252494331142985, \"max\": 100, \"mean\": 16.358695652173918, \"sd\": 15.135873878663258}, \"reciprocity_edge_fraction\": 0.6066445182724253}}}\n\nAvailable attributes and dyadic covariates:\n{\"excluded_nonstructural_fields\": [\"email_id (identifier)\", \"person_name (identifier)\", \"dept (high-cardinality label excluded by term guardrail)\"], \"node\": {\"role\": {\"expected_chance_within_group_baseline\": 0.17836778332145403, \"known_count\": 184, \"level_count\": 10, \"levels\": [{\"count\": 54, \"level\": \"Missing\"}, {\"count\": 41, \"level\": \"Employee\"}, {\"count\": 30, \"level\": \"Vice President\"}, {\"count\": 17, \"level\": \"Manager\"}, {\"count\": 14, \"level\": \"Director\"}, {\"count\": 11, \"level\": \"Trader\"}, {\"count\": 6, \"level\": \"Managing Director\"}, {\"count\": 5, \"level\": \"CEO\"}, {\"count\": 5, \"level\": \"President\"}, {\"count\": 1, \"level\": \"In House Lawyer\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 1.0355996163305135, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.18471760797342193}}, \"usable_edge_covariates\": [], \"usable_node_covariates\": [\"role\"]}\n\nFormation mechanisms hypothesised in Stage I:\n- Baseline propensity for email ties is sparse relative to the number of possible directed employee pairs.: edges\n- Email communication tends to be reciprocated between employees.: mutual\n- Communication links cluster in closed triads, consistent with triadic closure in organizational interaction.: gwesp(decay=0.5, fixed=TRUE)\n- Employees who share communication partners may also become connected even when ties are not fully closed, indicating partner-sharing or open-triad tendencies beyond strict closure.: gwdsp(decay=0.5, fixed=TRUE)\n- Some employees send email to many others while many send to fewer, indicating heterogeneity in outgoing activity.: gwodegree(decay=0.5, fixed=TRUE)\n- Some employees receive email from many others while many receive from fewer, indicating heterogeneity in incoming popularity or visibility.: gwidegree(decay=0.5, fixed=TRUE)\n- A small number of employees are disconnected from sending and receiving, so zero-degree states may need explicit handling.: isolates\n- Employees may communicate somewhat more within the same organizational role, but the effect appears weak.: nodematch(\"role\")\n\nCURRENT MODEL (2 terms, limit 8): edges + gwdsp(decay=0.5, fixed=TRUE)\nStatus: [not adequate; GOF p=0.01; max|z|=192.83; BIC=19347.9]\n\nFitted coefficients of the current model:\nedges: estimate=-1.2397, se=0.0243, estimate/se=-51.07\ngwdsp.OTP.fixed.0.5: estimate=-0.0845, se=0.0023, estimate/se=-36.83\n\nGoodness-of-fit residuals of the current model, by statistic family (positive z: the observed network has more of this than the model simulates):\n[ideg] largest |z| = 4.63\n  0: observed=3, simulated_mean=0.13, z=+4.63\n  1: observed=3, simulated_mean=0.39, z=+3.52\n  48: observed=1, simulated_mean=0, z=+2.00\n  57: observed=1, simulated_mean=0, z=+2.00\n[odeg] largest |z| = 16.67\n  0: observed=9, simulated_mean=0.04, z=+16.67\n  1: observed=3, simulated_mean=0.2, z=+3.99\n  2: observed=5, simulated_mean=1.21, z=+3.48\n  5: observed=13, simulated_mean=4.95, z=+3.38\n[espart] largest |z| = 192.83\n  .OTP13: observed=125, simulated_mean=0.15, z=+192.83\n  .OTP14: observed=90, simulated_mean=0.06, z=+162.33\n  .OTP12: observed=147, simulated_mean=0.33, z=+160.32\n  .OTP11: observed=166, simulated_mean=0.77, z=+141.78\n[dist] largest |z| = 24.78\n  Inf: observed=2171, simulated_mean=31.1, z=+24.78\n  4: observed=1949, simulated_mean=836, z=+6.29\n  2: observed=15317, simulated_mean=1.76e+04, z=-5.39\n  5: observed=92, simulated_mean=14.2, z=+3.63\n\nEvery model evaluated so far in this search (never propose any of these again):\n#1 [DENSITY_REJECT] edges + gwesp(decay=0.5, fixed=TRUE) + mutual + gwidegree(decay=0.5, fixed=TRUE) + gwodegree(decay=0.5, fixed=TRUE)\n#2 [DENSITY_REJECT] edges + gwesp(decay=0.5, fixed=TRUE) + gwdsp(decay=0.5, fixed=TRUE) + mutual + gwodegree(decay=0.5, fixed=TRUE)\n#3 [DENSITY_REJECT] edges + gwesp(decay=0.5, fixed=TRUE) + mutual + gwidegree(decay=0.5, fixed=TRUE) + gwodegree(decay=0.5, fixed=TRUE) + nodematch(\"role\")\n#4 [not adequate; GOF p=0.01; max|z|=4342.00; BIC=20289.6] edges\n#5 [not adequate; GOF p=0.01; max|z|=4342.00; BIC=17190.7] edges + mutual\n#6 [not adequate; GOF p=0.01; max|z|=192.83; BIC=19347.9] edges + gwdsp(decay=0.5, fixed=TRUE)   <-- CURRENT MODEL\n#7 [DENSITY_REJECT] edges + gwesp(decay=0.5, fixed=TRUE)\n#8 [not adequate; GOF p=0.01; max|z|=254.69; BIC=19265.4] edges + gwdsp(decay=0.5, fixed=TRUE) + gwodegree(decay=0.5, fixed=TRUE)\n#9 [DENSITY_REJECT] edges + gwdsp(decay=0.5, fixed=TRUE) + mutual\n\nFeedback on your previous response:\nedit 1 was unusable: it reproduces an already evaluated model\n\nThe current model is NOT adequate, so the task is to explain the structural misfit:\n- find the statistic family with the largest residuals and ask which formation mechanism would generate the structure the model fails to reproduce (for example popularity or activity differences for degree tails, closure or brokerage for shared partners, reach for distances);\n- add a term for that mechanism, or replace a term that represents the wrong version of it;\n- attribute and covariate terms rarely repair a structural misfit on their own.\n\nAlso: learn from the evaluated models above (which terms helped, which made estimation fail); when the model is at the term limit use replace or remove; prefer mechanisms that are substantively plausible for this domain and do not add a term only because it is available.\n\nAdmissible exact terms:\nedges\ngwesp(decay=0.25, fixed=TRUE)\ngwdsp(decay=0.25, fixed=TRUE)\ngwesp(decay=0.5, fixed=TRUE)\ngwdsp(decay=0.5, fixed=TRUE)\nmutual\ngwidegree(decay=0.25, fixed=TRUE)\ngwodegree(decay=0.25, fixed=TRUE)\ngwidegree(decay=0.5, fixed=TRUE)\ngwodegree(decay=0.5, fixed=TRUE)\nttriple\nctriple\nnodematch(\"role\")\nnodeifactor(\"role\")\nnodeofactor(\"role\")\ngwesp(decay=1, fixed=TRUE)\ngwdsp(decay=1, fixed=TRUE)\ngwidegree(decay=1, fixed=TRUE)\ngwodegree(decay=1, fixed=TRUE)\nisolates\nidegree(0)\nodegree(0)\ntwopath\ndgwesp(decay=0.5, fixed=TRUE, type=\"ITP\")\ndgwesp(decay=0.5, fixed=TRUE, type=\"OSP\")\ndgwesp(decay=0.5, fixed=TRUE, type=\"ISP\")\n\nPropose three different single edits of the CURRENT MODEL, ordered from most to least promising. Each edit adds one term, removes one term, or replaces one term. Never remove edges. Never include two decay settings from the same geometrically weighted family, or two nodematch variants of the same attribute.\n\nReturn JSON only: {\"diagnosis\":\"one or two sentences on what the current theory fails to explain or which part of it is unsupported\",\"edits\":[{\"edit_type\":\"add|remove|replace\",\"term_removed\":null,\"term_added\":null,\"rationale\":\"brief reason\"}]}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1007
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1794537246-gsTQMgp3oRfbvQeReuYz",
+ "content": "{\"diagnosis\":\"The dominant misfit is in the edgewise shared-partner distribution: the current model with only open-partner sharing badly underproduces edges embedded in many shared-partner relations, indicating it captures the wrong triadic mechanism. Secondary misfit in outdegree zeros and tails suggests sender-activity heterogeneity, but structural closure should be repaired first because attribute terms are unlikely to fix such extreme espart residuals.\",\"edits\":[{\"edit_type\":\"replace\",\"term_removed\":\"gwdsp(decay=0.5, fixed=TRUE)\",\"term_added\":\"gwesp(decay=0.5, fixed=TRUE)\",\"rationale\":\"The largest residuals are for edgewise shared partners at high counts, which is classic evidence for closed-triad clustering rather than open two-path brokerage; replacing DSP with ESP targets the specific structure the model fails to generate.\"},{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"gwodegree(decay=0.25, fixed=TRUE)\",\"rationale\":\"Observed outdegree GOF shows many more zero and low senders than simulated, so adding sender-activity heterogeneity is a plausible structural repair that may improve degree and distance fit without relying on weak role effects.\"},{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"odegree(0)\",\"rationale\":\"The model strongly underproduces employees with no outgoing ties, and an explicit zero-outdegree term directly targets the largest degree-tail discrepancy in a guarded way if broader activity heterogeneity is unnecessary or unstable.\"}]}",
+ "parsed": {
+  "diagnosis": "The dominant misfit is in the edgewise shared-partner distribution: the current model with only open-partner sharing badly underproduces edges embedded in many shared-partner relations, indicating it captures the wrong triadic mechanism. Secondary misfit in outdegree zeros and tails suggests sender-activity heterogeneity, but structural closure should be repaired first because attribute terms are unlikely to fix such extreme espart residuals.",
+  "edits": [
+   {
+    "edit_type": "replace",
+    "term_removed": "gwdsp(decay=0.5, fixed=TRUE)",
+    "term_added": "gwesp(decay=0.5, fixed=TRUE)",
+    "rationale": "The largest residuals are for edgewise shared partners at high counts, which is classic evidence for closed-triad clustering rather than open two-path brokerage; replacing DSP with ESP targets the specific structure the model fails to generate."
+   },
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "gwodegree(decay=0.25, fixed=TRUE)",
+    "rationale": "Observed outdegree GOF shows many more zero and low senders than simulated, so adding sender-activity heterogeneity is a plausible structural repair that may improve degree and distance fit without relying on weak role effects."
+   },
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "odegree(0)",
+    "rationale": "The model strongly underproduces employees with no outgoing ties, and an explicit zero-outdegree term directly targets the largest degree-tail discrepancy in a guarded way if broader activity heterogeneity is unnecessary or unstable."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 2634,
+  "completion_tokens": 323,
+  "reasoning_tokens": 0,
+  "total_tokens": 2957,
+  "cost_usd": 0.01143
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 6.444230556488037
+  }
+ ],
+ "seconds": 6.444997072219849,
+ "prompt_sha256": "4d9fc12288a200351fea1325d15dca006885d366febd55a38fd58a6137dc3a0a"
+}

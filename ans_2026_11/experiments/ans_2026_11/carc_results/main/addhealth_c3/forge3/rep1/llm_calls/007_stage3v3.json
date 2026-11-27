@@ -1,0 +1,64 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "Propose guarded ERGM edits and return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "You are the Stage-III refinement component of FORGE. The aim is a network formation theory for this system, written as an ERGM: a set of mechanisms that reproduces the observed network and is the best-supported such account, with no unsupported mechanisms.\n\nHow models are judged (by statistical tools, never by you):\n1. A model must be estimable, its estimation must converge, and its simulated density must be within 25% of the observed density; otherwise it is discarded.\n2. Adequacy: a simulation-based goodness-of-fit test on the degree, shared-partner and geodesic-distance distributions. The model is adequate when the test does not reject it (GOF p >= 0.05).\n3. An adequate model always beats an inadequate one. Of two inadequate models, the one with the smaller worst standardized residual (max |z|) wins. Of two adequate models, the one with the lower BIC wins.\nThe current model is replaced only by a model that wins under these rules.\n\nDataset: addhealth_c3\n\nDomain description: Nodes are students in one school community of a United States adolescent health survey and a directed edge i->j records that student i nominates student j as a friend. Sex, race, and grade are observed student attributes.\n\nObserved network evidence:\n{\"basic\": {\"density\": 0.1280241935483871, \"directed\": true, \"edges\": 127, \"isolates\": 0, \"nodes\": 32}, \"structural\": {\"closure\": {\"average_local_transitivity_undirected_collapse\": 0.43055781024531026, \"global_transitivity_undirected_collapse\": 0.45993031358885017, \"triangle_count_undirected_collapse\": 88}, \"components\": {\"count\": 1, \"largest_fraction\": 1}, \"degree\": {\"cv\": 0.6229227689413449, \"max\": 19, \"mean\": 7.9375, \"median\": 6.5, \"min\": 1, \"sd\": 4.944449478471925}, \"directed\": {\"indegree\": {\"cv\": 0.7083057273480194, \"max\": 11, \"mean\": 3.96875, \"sd\": 2.811088355412452}, \"outdegree\": {\"cv\": 0.7449463805470966, \"max\": 10, \"mean\": 3.96875, \"sd\": 2.95650594779629}, \"reciprocity_edge_fraction\": 0.5669291338582677}}}\n\nAvailable attributes and dyadic covariates:\n{\"excluded_nonstructural_fields\": [], \"node\": {\"female\": {\"expected_chance_within_group_baseline\": 0.4838709677419355, \"known_count\": 32, \"level_count\": 2, \"levels\": [{\"count\": 16, \"level\": \"0\"}, {\"count\": 16, \"level\": \"1\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 1.1553805774278214, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.5590551181102362}, \"grade\": {\"expected_chance_within_group_baseline\": 0.13306451612903225, \"known_count\": 32, \"level_count\": 7, \"levels\": [{\"count\": 6, \"level\": \"12\"}, {\"count\": 6, \"level\": \"7\"}, {\"count\": 5, \"level\": \"10\"}, {\"count\": 5, \"level\": \"11\"}, {\"count\": 5, \"level\": \"9\"}, {\"count\": 4, \"level\": \"8\"}, {\"count\": 1, \"level\": \"Missing\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 2.8995466475781435, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.3858267716535433}, \"race\": {\"expected_chance_within_group_baseline\": 0.6149193548387096, \"known_count\": 32, \"level_count\": 4, \"levels\": [{\"count\": 25, \"level\": \"1\"}, {\"count\": 3, \"level\": \"3\"}, {\"count\": 2, \"level\": \"5\"}, {\"count\": 2, \"level\": \"Missing\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 0.9987866270814509, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.6141732283464567}}, \"ordinal_attributes\": [\"grade\"], \"usable_edge_covariates\": [], \"usable_node_covariates\": [\"female\", \"grade\", \"race\"]}\n\nFormation mechanisms hypothesised in Stage I:\n- Baseline propensity to form directed friendship nominations is needed to account for the overall tie prevalence in the school network.: edges\n- Friendship nominations are often reciprocated, consistent with mutual friendship processes among adolescents.: mutual\n- Friends of friends tend to become friends, producing strong triadic closure in the school network.: gwesp(decay=0.5, fixed=TRUE)\n- Students preferentially nominate peers in the same grade, reflecting cohort-based opportunity structure and age proximity.: nodematch(\"grade\")\n- Students show a modest tendency to nominate same-sex peers.: nodematch(\"female\")\n- Popularity and activity vary across students, so degree heterogeneity should be represented parsimoniously.: gwidegree(decay=0.5, fixed=TRUE)\n- Students differ in how many nominations they send, implying heterogeneity in outgoing activity.: gwodegree(decay=0.5, fixed=TRUE)\n\nCURRENT MODEL (3 terms, limit 8): edges + gwdsp(decay=0.5, fixed=TRUE) + mutual\nStatus: [not adequate; GOF p=0.01; max|z|=23.02; BIC=661.9]\n\nFitted coefficients of the current model:\nedges: estimate=-0.4627, se=0.3581, estimate/se=-1.29\ngwdsp.OTP.fixed.0.5: estimate=-0.4253, se=0.074, estimate/se=-5.75\nmutual: estimate=+3.2256, se=0.3072, estimate/se=+10.50\n\nGoodness-of-fit residuals of the current model, by statistic family (positive z: the observed network has more of this than the model simulates):\n[ideg] largest |z| = 5.15\n  0: observed=4, simulated_mean=0.29, z=+5.15\n  11: observed=1, simulated_mean=0.02, z=+1.89\n  10: observed=1, simulated_mean=0.12, z=+1.47\n  5: observed=2, simulated_mean=5.29, z=-1.37\n[odeg] largest |z| = 4.62\n  8: observed=5, simulated_mean=0.71, z=+4.62\n  1: observed=7, simulated_mean=1.7, z=+4.12\n  0: observed=3, simulated_mean=0.27, z=+3.75\n  3: observed=1, simulated_mean=7.31, z=-2.88\n[espart] largest |z| = 23.02\n  .OTP4: observed=16, simulated_mean=0.23, z=+23.02\n  .OTP6: observed=9, simulated_mean=0, z=+18.00\n  .OTP3: observed=16, simulated_mean=1.23, z=+10.33\n  .OTP0: observed=29, simulated_mean=90, z=-6.10\n[dist] largest |z| = 9.03\n  Inf: observed=307, simulated_mean=21.8, z=+9.03\n  3: observed=148, simulated_mean=320, z=-4.80\n  4: observed=79, simulated_mean=171, z=-3.92\n  2: observed=186, simulated_mean=279, z=-3.18\n\nEvery model evaluated so far in this search (never propose any of these again):\n#1 [not adequate; GOF p=0.01; max|z|=26.02; BIC=766.0] edges\n#2 [DENSITY_REJECT] edges + gwesp(decay=0.5, fixed=TRUE)\n#3 [not adequate; GOF p=0.01; max|z|=25.20; BIC=685.7] edges + mutual\n#4 [DENSITY_REJECT] edges + gwesp(decay=0.5, fixed=TRUE) + mutual\n#5 [not adequate; GOF p=0.01; max|z|=23.02; BIC=661.9] edges + gwdsp(decay=0.5, fixed=TRUE) + mutual   <-- CURRENT MODEL\n#6 [DENSITY_REJECT] edges + gwesp(decay=0.25, fixed=TRUE) + mutual\n\nThe current model is NOT adequate, so the task is to explain the structural misfit:\n- find the statistic family with the largest residuals and ask which formation mechanism would generate the structure the model fails to reproduce (for example popularity or activity differences for degree tails, closure or brokerage for shared partners, reach for distances);\n- add a term for that mechanism, or replace a term that represents the wrong version of it;\n- attribute and covariate terms rarely repair a structural misfit on their own.\n\nAlso: learn from the evaluated models above (which terms helped, which made estimation fail); when the model is at the term limit use replace or remove; prefer mechanisms that are substantively plausible for this domain and do not add a term only because it is available.\n\nAdmissible exact terms:\nedges\ngwesp(decay=0.25, fixed=TRUE)\ngwdsp(decay=0.25, fixed=TRUE)\ngwesp(decay=0.5, fixed=TRUE)\ngwdsp(decay=0.5, fixed=TRUE)\nmutual\ngwidegree(decay=0.25, fixed=TRUE)\ngwodegree(decay=0.25, fixed=TRUE)\ngwidegree(decay=0.5, fixed=TRUE)\ngwodegree(decay=0.5, fixed=TRUE)\nttriple\nctriple\nnodematch(\"female\")\nnodeifactor(\"female\")\nnodeofactor(\"female\")\nnodemix(\"female\")\nnodematch(\"race\")\nnodeifactor(\"race\")\nnodeofactor(\"race\")\ngwesp(decay=1, fixed=TRUE)\ngwdsp(decay=1, fixed=TRUE)\ngwidegree(decay=1, fixed=TRUE)\ngwodegree(decay=1, fixed=TRUE)\nisolates\nidegree(0)\nodegree(0)\ntwopath\ndgwesp(decay=0.5, fixed=TRUE, type=\"ITP\")\ndgwesp(decay=0.5, fixed=TRUE, type=\"OSP\")\ndgwesp(decay=0.5, fixed=TRUE, type=\"ISP\")\nnodematch(\"female\", diff=TRUE)\nnodematch(\"race\", diff=TRUE)\n\nPropose three different single edits of the CURRENT MODEL, ordered from most to least promising. Each edit adds one term, removes one term, or replaces one term. Never remove edges. Never include two decay settings from the same geometrically weighted family, or two nodematch variants of the same attribute.\n\nReturn JSON only: {\"diagnosis\":\"one or two sentences on what the current theory fails to explain or which part of it is unsupported\",\"edits\":[{\"edit_type\":\"add|remove|replace\",\"term_removed\":null,\"term_added\":null,\"rationale\":\"brief reason\"}]}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1007
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1794955789-bksnEpJKkpkOjBOxcPNE",
+ "content": "{\"diagnosis\":\"The largest misfit is in the edgewise shared-partner distribution: the current model with negative gwdsp reproduces anti-brokerage/dispersion rather than the strong clustered closure actually observed, and it also leaves substantial degree-tail misfit. The theory is therefore missing a direct triadic-closure mechanism and may need heterogeneity in nomination activity/popularity more than dyadwise shared-partner suppression.\",\"edits\":[{\"edit_type\":\"replace\",\"term_removed\":\"gwdsp(decay=0.5, fixed=TRUE)\",\"term_added\":\"gwesp(decay=1, fixed=TRUE)\",\"rationale\":\"Most promising because the worst residuals are in shared partners, with many edges having 3-6 shared partners that the current negative DSP term cannot generate; replacing DSP with a more conservative ESP closure term targets that failure while avoiding the denser low-decay gwesp specifications already rejected.\"},{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"gwodegree(decay=0.5, fixed=TRUE)\",\"rationale\":\"Outdegree residuals are large, with too many observed low- and high-senders relative to simulation, so adding activity heterogeneity is a guarded way to improve degree and distance fit without discarding the reciprocity term that is strongly supported.\"},{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"gwidegree(decay=0.5, fixed=TRUE)\",\"rationale\":\"Indegree residuals also show missing popularity variation, and a popularity-heterogeneity term could help create the observed mix of isolated-incoming and highly nominated students while preserving the current reciprocity account.\"}]}",
+ "parsed": {
+  "diagnosis": "The largest misfit is in the edgewise shared-partner distribution: the current model with negative gwdsp reproduces anti-brokerage/dispersion rather than the strong clustered closure actually observed, and it also leaves substantial degree-tail misfit. The theory is therefore missing a direct triadic-closure mechanism and may need heterogeneity in nomination activity/popularity more than dyadwise shared-partner suppression.",
+  "edits": [
+   {
+    "edit_type": "replace",
+    "term_removed": "gwdsp(decay=0.5, fixed=TRUE)",
+    "term_added": "gwesp(decay=1, fixed=TRUE)",
+    "rationale": "Most promising because the worst residuals are in shared partners, with many edges having 3-6 shared partners that the current negative DSP term cannot generate; replacing DSP with a more conservative ESP closure term targets that failure while avoiding the denser low-decay gwesp specifications already rejected."
+   },
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "gwodegree(decay=0.5, fixed=TRUE)",
+    "rationale": "Outdegree residuals are large, with too many observed low- and high-senders relative to simulation, so adding activity heterogeneity is a guarded way to improve degree and distance fit without discarding the reciprocity term that is strongly supported."
+   },
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "gwidegree(decay=0.5, fixed=TRUE)",
+    "rationale": "Indegree residuals also show missing popularity variation, and a popularity-heterogeneity term could help create the observed mix of isolated-incoming and highly nominated students while preserving the current reciprocity account."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 2606,
+  "completion_tokens": 348,
+  "reasoning_tokens": 0,
+  "total_tokens": 2954,
+  "cost_usd": 0.007703
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 7.458191394805908
+  }
+ ],
+ "seconds": 7.4588000774383545,
+ "prompt_sha256": "63b0544ca4cf613dc34e4ba86558bb01abc3d32d3b89406080d7789c455d1e4a"
+}

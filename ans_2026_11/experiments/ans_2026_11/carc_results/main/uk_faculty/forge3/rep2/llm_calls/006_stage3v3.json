@@ -1,0 +1,64 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "Propose guarded ERGM edits and return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "You are the Stage-III refinement component of FORGE. The aim is a network formation theory for this system, written as an ERGM: a set of mechanisms that reproduces the observed network and is the best-supported such account, with no unsupported mechanisms.\n\nHow models are judged (by statistical tools, never by you):\n1. A model must be estimable, its estimation must converge, and its simulated density must be within 25% of the observed density; otherwise it is discarded.\n2. Adequacy: a simulation-based goodness-of-fit test on the degree, shared-partner and geodesic-distance distributions. The model is adequate when the test does not reject it (GOF p >= 0.05).\n3. An adequate model always beats an inadequate one. Of two inadequate models, the one with the smaller worst standardized residual (max |z|) wins. Of two adequate models, the one with the lower BIC wins.\nThe current model is replaced only by a model that wins under these rules.\n\nDataset: uk_faculty\n\nDomain description: Nodes are academic staff of one faculty of a UK university and a directed edge i->j records a personal friendship tie reported from staff member i to staff member j. The school within the faculty that each staff member belongs to is the observed attribute.\n\nObserved network evidence:\n{\"basic\": {\"density\": 0.12608024691358025, \"directed\": true, \"edges\": 817, \"isolates\": 0, \"nodes\": 81}, \"structural\": {\"closure\": {\"average_local_transitivity_undirected_collapse\": 0.5737132568494326, \"global_transitivity_undirected_collapse\": 0.4734083850931677, \"triangle_count_undirected_collapse\": 1626}, \"components\": {\"count\": 1, \"largest_fraction\": 1}, \"degree\": {\"cv\": 0.5832721190182071, \"max\": 62, \"mean\": 20.172839506172842, \"median\": 18, \"min\": 2, \"sd\": 11.766254845379635}, \"directed\": {\"indegree\": {\"cv\": 0.5373885413932891, \"max\": 24, \"mean\": 10.086419753086421, \"sd\": 5.420326398991571}, \"outdegree\": {\"cv\": 0.8051682135221657, \"max\": 41, \"mean\": 10.086419753086421, \"sd\": 8.121264573427277}, \"reciprocity_edge_fraction\": 0.587515299877601}}}\n\nAvailable attributes and dyadic covariates:\n{\"excluded_nonstructural_fields\": [], \"node\": {\"school\": {\"expected_chance_within_group_baseline\": 0.32438271604938274, \"known_count\": 81, \"level_count\": 4, \"levels\": [{\"count\": 33, \"level\": \"1\"}, {\"count\": 27, \"level\": \"2\"}, {\"count\": 19, \"level\": \"3\"}, {\"count\": 2, \"level\": \"4\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 2.509238156351647, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.813953488372093}}, \"usable_edge_covariates\": [], \"usable_node_covariates\": [\"school\"]}\n\nFormation mechanisms hypothesised in Stage I:\n- Baseline propensity for friendship nominations is needed to capture the overall density of reported ties.: edges\n- Friendships are strongly assortative by school, consistent with organizational co-membership creating more opportunities and affinity for ties.: nodematch(\"school\")\n- Friendship nominations are frequently reciprocated, reflecting mutual personal relationships rather than purely asymmetric reporting.: mutual\n- The network shows strong triadic closure: friends of friends tend to become friends, producing many closed triangles.: gwesp(decay=0.5, fixed=TRUE)\n- There is moderate heterogeneity in incoming popularity, suggesting some staff are more frequently nominated as friends than others.: gwidegree(decay=0.5, fixed=TRUE)\n- There is stronger heterogeneity in outgoing nomination activity, suggesting some staff are much more expansive in naming friends than others.: gwodegree(decay=0.5, fixed=TRUE)\n\nCURRENT MODEL (6 terms, limit 8): edges + gwesp(decay=0.5, fixed=TRUE) + gwdsp(decay=0.5, fixed=TRUE) + mutual + gwidegree(decay=0.5, fixed=TRUE) + nodematch(\"school\")\nStatus: [not adequate; GOF p=0.02; max|z|=16.37; BIC=3279.5]\n\nFitted coefficients of the current model:\nedges: estimate=-4.3989, se=0.2479, estimate/se=-17.74\ngwesp.OTP.fixed.0.5: estimate=+1.3578, se=0.1105, estimate/se=+12.28\ngwdsp.OTP.fixed.0.5: estimate=-0.0778, se=0.0118, estimate/se=-6.58\nmutual: estimate=+1.8562, se=0.1358, estimate/se=+13.67\ngwideg.fixed.0.5: estimate=+4.0036, se=1.4898, estimate/se=+2.69\nnodematch.school: estimate=+0.4773, se=0.0574, estimate/se=+8.31\n\nGoodness-of-fit residuals of the current model, by statistic family (positive z: the observed network has more of this than the model simulates):\n[ideg] largest |z| = 4.81\n  9: observed=11, simulated_mean=2.66, z=+4.81\n  6: observed=10, simulated_mean=3.91, z=+3.00\n  16: observed=1, simulated_mean=5.97, z=-2.40\n  8: observed=7, simulated_mean=2.89, z=+2.37\n[odeg] largest |z| = 5.40\n  3: observed=7, simulated_mean=1.14, z=+5.40\n  2: observed=5, simulated_mean=0.99, z=+4.31\n  6: observed=9, simulated_mean=3.08, z=+3.45\n  4: observed=6, simulated_mean=1.75, z=+3.25\n[espart] largest |z| = 16.37\n  .OTP14: observed=11, simulated_mean=0.15, z=+16.37\n  .OTP12: observed=22, simulated_mean=1.34, z=+12.58\n  .OTP13: observed=11, simulated_mean=0.41, z=+11.43\n  .OTP11: observed=21, simulated_mean=3.84, z=+6.69\n[dist] largest |z| = 9.03\n  2: observed=2336, simulated_mean=3.29e+03, z=-9.03\n  3: observed=2452, simulated_mean=1.11e+03, z=+8.95\n  1: observed=817, simulated_mean=1.11e+03, z=-8.14\n  5: observed=46, simulated_mean=156, z=-1.00\n\nEvery model evaluated so far in this search (never propose any of these again):\n#1 [NOT_CONVERGED] edges + gwesp(decay=0.5, fixed=TRUE) + mutual + nodematch(\"school\")\n#2 [NOT_CONVERGED] edges + gwesp(decay=0.5, fixed=TRUE) + mutual + gwodegree(decay=0.5, fixed=TRUE) + nodematch(\"school\")\n#3 [not adequate; GOF p=0.01; max|z|=33.98; BIC=3361.9] edges + gwesp(decay=0.5, fixed=TRUE) + mutual + gwidegree(decay=0.5, fixed=TRUE) + gwodegree(decay=0.5, fixed=TRUE) + nodematch(\"school\")\n#4 [not adequate; GOF p=0.01; max|z|=38.49; BIC=3465.9] edges + gwesp(decay=0.25, fixed=TRUE) + mutual + gwidegree(decay=0.5, fixed=TRUE) + gwodegree(decay=0.5, fixed=TRUE) + nodematch(\"school\")\n#5 [not adequate; GOF p=0.02; max|z|=16.37; BIC=3279.5] edges + gwesp(decay=0.5, fixed=TRUE) + gwdsp(decay=0.5, fixed=TRUE) + mutual + gwidegree(decay=0.5, fixed=TRUE) + nodematch(\"school\")   <-- CURRENT MODEL\n#6 [not adequate; GOF p=0.01; max|z|=24.79; BIC=3354.2] edges + gwesp(decay=0.5, fixed=TRUE) + mutual + gwidegree(decay=0.5, fixed=TRUE) + nodematch(\"school\") + dgwesp(decay=0.5, fixed=TRUE, type=\"OSP\")\n#7 [NOT_CONVERGED] edges + gwesp(decay=0.5, fixed=TRUE) + gwdsp(decay=0.5, fixed=TRUE) + mutual + nodematch(\"school\") + dgwesp(decay=0.5, fixed=TRUE, type=\"ITP\")\n\nThe current model is NOT adequate, so the task is to explain the structural misfit:\n- find the statistic family with the largest residuals and ask which formation mechanism would generate the structure the model fails to reproduce (for example popularity or activity differences for degree tails, closure or brokerage for shared partners, reach for distances);\n- add a term for that mechanism, or replace a term that represents the wrong version of it;\n- attribute and covariate terms rarely repair a structural misfit on their own.\n\nAlso: learn from the evaluated models above (which terms helped, which made estimation fail); when the model is at the term limit use replace or remove; prefer mechanisms that are substantively plausible for this domain and do not add a term only because it is available.\n\nAdmissible exact terms:\nedges\ngwesp(decay=0.25, fixed=TRUE)\ngwdsp(decay=0.25, fixed=TRUE)\ngwesp(decay=0.5, fixed=TRUE)\ngwdsp(decay=0.5, fixed=TRUE)\nmutual\ngwidegree(decay=0.25, fixed=TRUE)\ngwodegree(decay=0.25, fixed=TRUE)\ngwidegree(decay=0.5, fixed=TRUE)\ngwodegree(decay=0.5, fixed=TRUE)\nttriple\nctriple\nnodematch(\"school\")\nnodeifactor(\"school\")\nnodeofactor(\"school\")\ngwesp(decay=1, fixed=TRUE)\ngwdsp(decay=1, fixed=TRUE)\ngwidegree(decay=1, fixed=TRUE)\ngwodegree(decay=1, fixed=TRUE)\nisolates\nidegree(0)\nodegree(0)\ntwopath\ndgwesp(decay=0.5, fixed=TRUE, type=\"ITP\")\ndgwesp(decay=0.5, fixed=TRUE, type=\"OSP\")\ndgwesp(decay=0.5, fixed=TRUE, type=\"ISP\")\nnodematch(\"school\", diff=TRUE)\n\nPropose three different single edits of the CURRENT MODEL, ordered from most to least promising. Each edit adds one term, removes one term, or replaces one term. Never remove edges. Never include two decay settings from the same geometrically weighted family, or two nodematch variants of the same attribute.\n\nReturn JSON only: {\"diagnosis\":\"one or two sentences on what the current theory fails to explain or which part of it is unsupported\",\"edits\":[{\"edit_type\":\"add|remove|replace\",\"term_removed\":null,\"term_added\":null,\"rationale\":\"brief reason\"}]}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 2006
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1794537217-rZyOkpwKAmgHbmKRPmQa",
+ "content": "{\"diagnosis\":\"The dominant misfit is in the edgewise shared-partner distribution, especially a severe underproduction of very high OTP counts, with accompanying distance misfit. That suggests the current closure specification is the wrong version or too diffuse: the model needs a mechanism that more directly concentrates transitive clustering around outgoing two-paths rather than more generic shared-partner structure.\",\"edits\":[{\"edit_type\":\"replace\",\"term_removed\":\"gwdsp(decay=0.5, fixed=TRUE)\",\"term_added\":\"dgwesp(decay=0.5, fixed=TRUE, type=\\\"OSP\\\")\",\"rationale\":\"Largest residuals are in OTP shared partners, so replace the weak negative shared-partner term with an oriented transitive-closure term targeted to outgoing shared partners; this directly addresses the missed high-OTP mass and keeps the model size unchanged.\"},{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"gwodegree(decay=0.5, fixed=TRUE)\",\"rationale\":\"Outdegree GOF is clearly poor and observed outdegree variation exceeds indegree variation; adding sender-activity heterogeneity may help produce the mix of short and longer paths while complementing reciprocity and closure.\"},{\"edit_type\":\"replace\",\"term_removed\":\"gwdsp(decay=0.5, fixed=TRUE)\",\"term_added\":\"twopath\",\"rationale\":\"If the problem is insufficient generation of indirect reach and clustered two-step structure, a simpler two-path mechanism may repair the distance and shared-partner misfit more stably than the current negative DSP term.\"}]}",
+ "parsed": {
+  "diagnosis": "The dominant misfit is in the edgewise shared-partner distribution, especially a severe underproduction of very high OTP counts, with accompanying distance misfit. That suggests the current closure specification is the wrong version or too diffuse: the model needs a mechanism that more directly concentrates transitive clustering around outgoing two-paths rather than more generic shared-partner structure.",
+  "edits": [
+   {
+    "edit_type": "replace",
+    "term_removed": "gwdsp(decay=0.5, fixed=TRUE)",
+    "term_added": "dgwesp(decay=0.5, fixed=TRUE, type=\"OSP\")",
+    "rationale": "Largest residuals are in OTP shared partners, so replace the weak negative shared-partner term with an oriented transitive-closure term targeted to outgoing shared partners; this directly addresses the missed high-OTP mass and keeps the model size unchanged."
+   },
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "gwodegree(decay=0.5, fixed=TRUE)",
+    "rationale": "Outdegree GOF is clearly poor and observed outdegree variation exceeds indegree variation; adding sender-activity heterogeneity may help produce the mix of short and longer paths while complementing reciprocity and closure."
+   },
+   {
+    "edit_type": "replace",
+    "term_removed": "gwdsp(decay=0.5, fixed=TRUE)",
+    "term_added": "twopath",
+    "rationale": "If the problem is insufficient generation of indirect reach and clustered two-step structure, a simpler two-path mechanism may repair the distance and shared-partner misfit more stably than the current negative DSP term."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 2727,
+  "completion_tokens": 330,
+  "reasoning_tokens": 0,
+  "total_tokens": 3057,
+  "cost_usd": 0.0077355
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 138.54907488822937
+  }
+ ],
+ "seconds": 138.54977178573608,
+ "prompt_sha256": "1bdd01d635d613a2c4ec3dd999fced07f501866986df4032746845ff3d5cf3c7"
+}

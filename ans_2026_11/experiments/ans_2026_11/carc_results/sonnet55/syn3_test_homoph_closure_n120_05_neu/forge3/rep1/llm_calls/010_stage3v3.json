@@ -1,0 +1,64 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "Propose guarded ERGM edits and return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "You are the Stage-III refinement component of FORGE. The aim is a network formation theory for this system, written as an ERGM: a set of mechanisms that reproduces the observed network and is the best-supported such account, with no unsupported mechanisms.\n\nHow models are judged (by statistical tools, never by you):\n1. A model must be estimable, its estimation must converge, and its simulated density must be within 25% of the observed density; otherwise it is discarded.\n2. Adequacy: a simulation-based goodness-of-fit test on the degree, shared-partner and geodesic-distance distributions. The model is adequate when the test does not reject it (GOF p >= 0.05).\n3. An adequate model always beats an inadequate one. Of two inadequate models, the one with the smaller worst standardized residual (max |z|) wins. Of two adequate models, the one with the lower BIC wins.\nThe current model is replaced only by a model that wins under these rules.\n\nDataset: network_73096\n\nDomain description: Nodes are synthetic actors and an undirected edge represents a binary relation between two actors. Each actor has two categorical labels (group, team) and two numeric attributes (x, score). Only graph-derived evidence and the displayed actor attributes are supplied.\n\nObserved network evidence:\n{\"basic\": {\"density\": 0.0711484593837535, \"directed\": false, \"edges\": 508, \"isolates\": 1, \"nodes\": 120}, \"structural\": {\"closure\": {\"average_local_transitivity_undirected_collapse\": 0.21792359193094488, \"global_transitivity_undirected_collapse\": 0.17986355178829852, \"triangle_count_undirected_collapse\": 290}, \"components\": {\"count\": 2, \"largest_fraction\": 0.9916666666666667}, \"degree\": {\"cv\": 0.4947268005235547, \"max\": 18, \"mean\": 8.466666666666667, \"median\": 8, \"min\": 0, \"sd\": 4.18868691109943}}}\n\nAvailable attributes and dyadic covariates:\n{\"excluded_nonstructural_fields\": [], \"node\": {\"group\": {\"expected_chance_within_group_baseline\": 0.24369747899159663, \"known_count\": 120, \"level_count\": 4, \"levels\": [{\"count\": 30, \"level\": \"1\"}, {\"count\": 30, \"level\": \"2\"}, {\"count\": 30, \"level\": \"3\"}, {\"count\": 30, \"level\": \"4\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 2.0759571001900623, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.5059055118110236}, \"score\": {\"known_count\": 120, \"max\": 2.23, \"mean\": 0.010166666666666683, \"median\": -0.03, \"min\": -2.09, \"missing_count\": 0, \"sd\": 0.9970511001741803, \"type\": \"numeric\"}, \"team\": {\"expected_chance_within_group_baseline\": 0.3277310924369748, \"known_count\": 120, \"level_count\": 3, \"levels\": [{\"count\": 40, \"level\": \"1\"}, {\"count\": 40, \"level\": \"2\"}, {\"count\": 40, \"level\": \"3\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 1.0210983242479306, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.3346456692913386}, \"x\": {\"known_count\": 120, \"max\": 2.73, \"mean\": 0.030666666666666707, \"median\": 0.020000000000000004, \"min\": -1.99, \"missing_count\": 0, \"sd\": 1.0232677375668098, \"type\": \"numeric\"}}, \"usable_edge_covariates\": [], \"usable_node_covariates\": [\"group\", \"score\", \"team\", \"x\"]}\n\nFormation mechanisms hypothesised in Stage I:\n- Group homophily: actors preferentially form ties with others in the same group.: nodematch(\"group\")\n- Triadic closure: shared partners raise the likelihood of a tie, beyond what attribute homophily explains.: gwesp(decay=0.5, fixed=TRUE)\n- Degree regularity: degrees are fairly concentrated with no extreme hubs, so the degree distribution is constrained relative to a heavy-tailed one.: gwdegree(decay=0.5, fixed=TRUE)\n- Team homophily is weak: team matching is barely above chance and is probably a by-product of group structure, so it is a secondary candidate.: nodematch(\"team\")\n- Numeric attribute similarity on x may shape tie formation. No direct evidence is supplied, so this is a speculative low-confidence check.: absdiff(\"x\")\n\nCURRENT MODEL (3 terms, limit 8): edges + gwesp(decay=0.5, fixed=TRUE) + nodematch(\"group\")\nStatus: [ADEQUATE; GOF p=0.42; max|z|=2.34; BIC=3288.9]\n\nFitted coefficients of the current model:\nedges: estimate=-4.3268, se=0.1198, estimate/se=-36.11\ngwesp.fixed.0.5: estimate=+0.8959, se=0.0718, estimate/se=+12.48\nnodematch.group: estimate=+0.9832, se=0.0743, estimate/se=+13.23\n\nGoodness-of-fit residuals of the current model, by statistic family (positive z: the observed network has more of this than the model simulates):\n[deg] largest |z| = 2.34\n  9: observed=3, simulated_mean=10.5, z=-2.34\n  6: observed=16, simulated_mean=10.5, z=+1.72\n  5: observed=5, simulated_mean=8.34, z=-1.25\n  3: observed=8, simulated_mean=5.52, z=+1.04\n[espart] largest |z| = 1.20\n  3: observed=68, simulated_mean=87.1, z=-1.20\n  8: observed=1, simulated_mean=0.27, z=+1.04\n  4: observed=25, simulated_mean=34.2, z=-0.90\n  5: observed=7, simulated_mean=10.9, z=-0.77\n[dist] largest |z| = 0.74\n  4: observed=524, simulated_mean=392, z=+0.74\n  1: observed=508, simulated_mean=533, z=-0.64\n  2: observed=2721, simulated_mean=2.9e+03, z=-0.62\n  3: observed=3251, simulated_mean=3.17e+03, z=+0.45\n\nEvery model evaluated so far in this search (never propose any of these again):\n#1 [ADEQUATE; GOF p=0.5; max|z|=2.30; BIC=3298.3] edges + gwesp(decay=0.5, fixed=TRUE) + gwdegree(decay=0.5, fixed=TRUE) + nodematch(\"group\")\n#2 [ADEQUATE; GOF p=0.42; max|z|=2.34; BIC=3288.9] edges + gwesp(decay=0.5, fixed=TRUE) + nodematch(\"group\")   <-- CURRENT MODEL\n#3 [ADEQUATE; GOF p=0.43; max|z|=2.36; BIC=3306.2] edges + gwesp(decay=0.5, fixed=TRUE) + nodematch(\"group\") + nodematch(\"team\") + absdiff(\"x\")\n#4 [ADEQUATE; GOF p=0.56; max|z|=2.28; BIC=3289.6] edges + gwesp(decay=0.25, fixed=TRUE) + nodematch(\"group\")\n#5 [ADEQUATE; GOF p=0.62; max|z|=2.13; BIC=3296.3] edges + gwesp(decay=0.5, fixed=TRUE) + nodematch(\"group\") + absdiff(\"score\")\n#6 [ADEQUATE; GOF p=0.61; max|z|=2.16; BIC=3292.7] edges + gwesp(decay=0.5, fixed=TRUE) + nodematch(\"group\") + nodecov(\"score\")\n#7 [ADEQUATE; GOF p=0.35; max|z|=2.52; BIC=3298.2] edges + gwesp(decay=0.5, fixed=TRUE) + nodematch(\"group\") + nodecov(\"x\")\n#8 [ADEQUATE; GOF p=0.5; max|z|=2.27; BIC=3299.0] edges + gwesp(decay=0.5, fixed=TRUE) + nodematch(\"group\") + absdiff(\"x\")\n#9 [ADEQUATE; GOF p=0.37; max|z|=2.42; BIC=3297.7] edges + gwesp(decay=0.5, fixed=TRUE) + gwdegree(decay=0.25, fixed=TRUE) + nodematch(\"group\")\n#10 [ADEQUATE; GOF p=0.5; max|z|=2.34; BIC=3298.2] edges + gwesp(decay=0.5, fixed=TRUE) + gwdsp(decay=0.5, fixed=TRUE) + nodematch(\"group\")\n#11 [ADEQUATE; GOF p=0.31; max|z|=2.58; BIC=3298.0] edges + gwesp(decay=0.5, fixed=TRUE) + nodematch(\"group\") + nodematch(\"team\")\n\nThe current model IS adequate, so the task is now support and parsimony (lower BIC):\n- add a substantively plausible mechanism that the domain description or the attribute and dyadic-covariate evidence points to and that the model does not yet represent; such effects can carry large likelihood gains that the structural goodness-of-fit statistics cannot see; or\n- remove or replace a term whose |estimate/se| is small, since BIC charges for every term that is not pulling its weight.\n\nAlso: learn from the evaluated models above (which terms helped, which made estimation fail); when the model is at the term limit use replace or remove; prefer mechanisms that are substantively plausible for this domain and do not add a term only because it is available.\n\nAdmissible exact terms:\nedges\ngwesp(decay=0.5, fixed=TRUE)\ngwesp(decay=0.25, fixed=TRUE)\ngwdsp(decay=0.5, fixed=TRUE)\ngwdegree(decay=0.5, fixed=TRUE)\ngwdegree(decay=0.25, fixed=TRUE)\nnodematch(\"group\")\nabsdiff(\"score\")\nnodecov(\"score\")\nnodematch(\"team\")\nabsdiff(\"x\")\nnodecov(\"x\")\n\nPropose three different single edits of the CURRENT MODEL, ordered from most to least promising. Each edit adds one term, removes one term, or replaces one term. Never remove edges. Never include two decay settings from the same geometrically weighted family, or two nodematch variants of the same attribute.\n\nReturn JSON only: {\"diagnosis\":\"one or two sentences on what the current theory fails to explain or which part of it is unsupported\",\"edits\":[{\"edit_type\":\"add|remove|replace\",\"term_removed\":null,\"term_added\":null,\"rationale\":\"brief reason\"}]}"
+  }
+ ],
+ "settings": {
+  "model": "anthropic/claude-sonnet-5.5",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1010
+ },
+ "parameters_dropped": [],
+ "model_returned": "anthropic/claude-sonnet-5.5",
+ "provider": "Claude Platform on AWS",
+ "response_id": "gen-1794959204-DXyaTBYZ9Yk1TrZSroM3",
+ "content": "{\"diagnosis\":\"The current model is adequate and every term is strongly supported (|estimate/se| above 12 for gwesp and nodematch group). Group homophily and triadic closure explain the structure, and the remaining misfit is only a mild degree residual at degree 9. Every single-term addition from the admissible list has already been tried without lowering BIC, so only remove or replace edits remain untested.\",\"edits\":[{\"edit_type\":\"replace\",\"term_removed\":\"gwesp(decay=0.5, fixed=TRUE)\",\"term_added\":\"gwdegree(decay=0.5, fixed=TRUE)\",\"rationale\":\"Tests whether the clustering is mostly a by-product of dense within-group ties. A constrained, regular degree distribution could then replace the closure term and the model would stay equally simple. This targets the degree-9 residual, though adequacy is uncertain.\"},{\"edit_type\":\"remove\",\"term_removed\":\"gwesp(decay=0.5, fixed=TRUE)\",\"term_added\":null,\"rationale\":\"Tests whether group homophily alone reproduces the observed transitivity (0.18). If it does, the model drops a term and gains a lower BIC, but this is risky because gwesp is strongly significant.\"},{\"edit_type\":\"replace\",\"term_removed\":\"gwesp(decay=0.5, fixed=TRUE)\",\"term_added\":\"gwdsp(decay=0.5, fixed=TRUE)\",\"rationale\":\"Checks whether shared-partner structure is better captured by dyadwise shared partners than by edgewise shared partners. This is a low-probability alternative, offered for diversity.\"}]}",
+ "parsed": {
+  "diagnosis": "The current model is adequate and every term is strongly supported (|estimate/se| above 12 for gwesp and nodematch group). Group homophily and triadic closure explain the structure, and the remaining misfit is only a mild degree residual at degree 9. Every single-term addition from the admissible list has already been tried without lowering BIC, so only remove or replace edits remain untested.",
+  "edits": [
+   {
+    "edit_type": "replace",
+    "term_removed": "gwesp(decay=0.5, fixed=TRUE)",
+    "term_added": "gwdegree(decay=0.5, fixed=TRUE)",
+    "rationale": "Tests whether the clustering is mostly a by-product of dense within-group ties. A constrained, regular degree distribution could then replace the closure term and the model would stay equally simple. This targets the degree-9 residual, though adequacy is uncertain."
+   },
+   {
+    "edit_type": "remove",
+    "term_removed": "gwesp(decay=0.5, fixed=TRUE)",
+    "term_added": null,
+    "rationale": "Tests whether group homophily alone reproduces the observed transitivity (0.18). If it does, the model drops a term and gains a lower BIC, but this is risky because gwesp is strongly significant."
+   },
+   {
+    "edit_type": "replace",
+    "term_removed": "gwesp(decay=0.5, fixed=TRUE)",
+    "term_added": "gwdsp(decay=0.5, fixed=TRUE)",
+    "rationale": "Checks whether shared-partner structure is better captured by dyadwise shared partners than by edgewise shared partners. This is a low-probability alternative, offered for diversity."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 3704,
+  "completion_tokens": 1339,
+  "reasoning_tokens": 804,
+  "total_tokens": 5043,
+  "cost_usd": 0.020798
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 10.726345539093018
+  }
+ ],
+ "seconds": 10.726929426193237,
+ "prompt_sha256": "f5342d02cdb0b5c9874ad677a6decec3fb330166b3a96c24da9f7c9b32354b77"
+}

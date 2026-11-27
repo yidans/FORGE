@@ -1,0 +1,64 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "Propose guarded ERGM edits and return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "You are the Stage-III refinement component of FORGE. The aim is a network formation theory for this system, written as an ERGM: a set of mechanisms that reproduces the observed network and is the best-supported such account, with no unsupported mechanisms.\n\nHow models are judged (by statistical tools, never by you):\n1. A model must be estimable, its estimation must converge, and its simulated density must be within 25% of the observed density; otherwise it is discarded.\n2. Adequacy: a simulation-based goodness-of-fit test on the degree, shared-partner and geodesic-distance distributions. The model is adequate when the test does not reject it (GOF p >= 0.05).\n3. An adequate model always beats an inadequate one. Of two inadequate models, the one with the smaller worst standardized residual (max |z|) wins. Of two adequate models, the one with the lower BIC wins.\nThe current model is replaced only by a model that wins under these rules.\n\nDataset: network_61922\n\nDomain description: Nodes are synthetic actors and an undirected edge represents a binary relation between two actors. Each actor has two categorical labels (group, team) and two numeric attributes (x, score). Only graph-derived evidence and the displayed actor attributes are supplied.\n\nObserved network evidence:\n{\"basic\": {\"density\": 0.11848739495798319, \"directed\": false, \"edges\": 846, \"isolates\": 0, \"nodes\": 120}, \"structural\": {\"closure\": {\"average_local_transitivity_undirected_collapse\": 0.2066956572926585, \"global_transitivity_undirected_collapse\": 0.177875049741345, \"triangle_count_undirected_collapse\": 745}, \"components\": {\"count\": 1, \"largest_fraction\": 1}, \"degree\": {\"cv\": 0.3540015043878008, \"max\": 29, \"mean\": 14.1, \"median\": 14, \"min\": 3, \"sd\": 4.9914212118679915}}}\n\nAvailable attributes and dyadic covariates:\n{\"excluded_nonstructural_fields\": [], \"node\": {\"group\": {\"expected_chance_within_group_baseline\": 0.24369747899159663, \"known_count\": 120, \"level_count\": 4, \"levels\": [{\"count\": 30, \"level\": \"1\"}, {\"count\": 30, \"level\": \"2\"}, {\"count\": 30, \"level\": \"3\"}, {\"count\": 30, \"level\": \"4\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 0.950680688024782, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.23167848699763594}, \"score\": {\"known_count\": 120, \"max\": 2.7, \"mean\": -0.016583333333333367, \"median\": 0.11, \"min\": -2.39, \"missing_count\": 0, \"sd\": 1.0171285135936685, \"type\": \"numeric\"}, \"team\": {\"expected_chance_within_group_baseline\": 0.3277310924369748, \"known_count\": 120, \"level_count\": 3, \"levels\": [{\"count\": 40, \"level\": \"1\"}, {\"count\": 40, \"level\": \"2\"}, {\"count\": 40, \"level\": \"3\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 0.9918470024853004, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.32505910165484636}, \"x\": {\"known_count\": 120, \"max\": 2.53, \"mean\": 0.1645833333333333, \"median\": 0.195, \"min\": -2.31, \"missing_count\": 0, \"sd\": 1.0475051559876583, \"type\": \"numeric\"}}, \"usable_edge_covariates\": [], \"usable_node_covariates\": [\"group\", \"score\", \"team\", \"x\"]}\n\nFormation mechanisms hypothesised in Stage I:\n- Triadic closure: actors with shared partners are more likely to be tied, producing clustering above what the density alone would give.: gwesp(decay=0.5, fixed=TRUE)\n- Degree regulation: degrees are relatively homogeneous, with no hubs and a floor of 3. This points to a constraint on degree dispersion, so a degree-distribution term is needed for the shape of the distribution.: gwdegree(decay=0.25, fixed=TRUE)\n- Team homophily: same-team actors may tie slightly more often. The evidence is weak because the observed within-team fraction is almost exactly the chance baseline.: nodematch(\"team\")\n- Group homophily: same-group actors may tie slightly differently from chance. The group evidence shows no enrichment, and within-group ties are slightly below chance.: nodematch(\"group\")\n- Numeric-attribute similarity: ties may depend on similarity in x, a latent-space-like proximity effect. The supplied evidence only shows that x is a usable, roughly standardized numeric attribute and does not by itself show an effect, so confidence is low.: absdiff(\"x\")\n- Score-based activity or similarity: score may affect tie propensity, either as a sociality effect or as a similarity effect. The evidence is limited to the attribute's spread.: absdiff(\"score\")\n\nCURRENT MODEL (2 terms, limit 8): edges + gwesp(decay=0.25, fixed=TRUE)\nStatus: [ADEQUATE; GOF p=0.88; max|z|=1.86; BIC=4986.5]\n\nFitted coefficients of the current model:\nedges: estimate=-4.5756, se=0.2213, estimate/se=-20.67\ngwesp.fixed.0.25: estimate=+1.6758, se=0.1595, estimate/se=+10.51\n\nGoodness-of-fit residuals of the current model, by statistic family (positive z: the observed network has more of this than the model simulates):\n[deg] largest |z| = 1.86\n  9: observed=2, simulated_mean=5.77, z=-1.86\n  19: observed=2, simulated_mean=5.8, z=-1.63\n  8: observed=8, simulated_mean=4.41, z=+1.63\n  29: observed=1, simulated_mean=0.12, z=+1.47\n[espart] largest |z| = 1.44\n  2: observed=241, simulated_mean=265, z=-1.44\n  6: observed=23, simulated_mean=19.1, z=+0.69\n  4: observed=125, simulated_mean=118, z=+0.49\n  9: observed=0, simulated_mean=0.36, z=-0.46\n[dist] largest |z| = 0.29\n  1: observed=846, simulated_mean=854, z=-0.29\n  3: observed=1394, simulated_mean=1.35e+03, z=+0.26\n  2: observed=4894, simulated_mean=4.93e+03, z=-0.23\n  4: observed=6, simulated_mean=4.54, z=+0.20\n\nEvery model evaluated so far in this search (never propose any of these again):\n#1 [ADEQUATE; GOF p=0.78; max|z|=1.98; BIC=5019.0] edges + gwesp(decay=0.5, fixed=TRUE) + gwdegree(decay=0.25, fixed=TRUE) + absdiff(\"score\") + absdiff(\"x\")\n#2 [ADEQUATE; GOF p=0.68; max|z|=2.10; BIC=5003.2] edges + gwesp(decay=0.5, fixed=TRUE) + gwdegree(decay=0.25, fixed=TRUE)\n#3 [ADEQUATE; GOF p=0.91; max|z|=1.74; BIC=5037.3] edges + gwesp(decay=0.5, fixed=TRUE) + gwdegree(decay=0.25, fixed=TRUE) + nodematch(\"group\") + absdiff(\"score\") + nodematch(\"team\") + absdiff(\"x\")\n#4 [ADEQUATE; GOF p=0.79; max|z|=2.02; BIC=4994.8] edges + gwesp(decay=0.5, fixed=TRUE)\n#5 [ADEQUATE; GOF p=0.88; max|z|=1.86; BIC=4986.5] edges + gwesp(decay=0.25, fixed=TRUE)   <-- CURRENT MODEL\n#6 [DENSITY_REJECT] edges + gwesp(decay=0.25, fixed=TRUE) + gwdegree(decay=0.25, fixed=TRUE)\n#7 [ADEQUATE; GOF p=0.93; max|z|=1.78; BIC=4998.4] edges + gwesp(decay=0.25, fixed=TRUE) + nodecov(\"x\")\n#8 [ADEQUATE; GOF p=0.96; max|z|=1.67; BIC=4993.5] edges + gwesp(decay=0.25, fixed=TRUE) + nodecov(\"score\")\n#9 [ADEQUATE; GOF p=0.81; max|z|=1.89; BIC=4996.5] edges + gwesp(decay=0.25, fixed=TRUE) + absdiff(\"score\")\n#10 [ADEQUATE; GOF p=1; max|z|=1.61; BIC=4997.3] edges + gwesp(decay=0.25, fixed=TRUE) + gwdsp(decay=0.5, fixed=TRUE)\n\nThe current model IS adequate, so the task is now support and parsimony (lower BIC):\n- add a substantively plausible mechanism that the domain description or the attribute and dyadic-covariate evidence points to and that the model does not yet represent; such effects can carry large likelihood gains that the structural goodness-of-fit statistics cannot see; or\n- remove or replace a term whose |estimate/se| is small, since BIC charges for every term that is not pulling its weight.\n\nAlso: learn from the evaluated models above (which terms helped, which made estimation fail); when the model is at the term limit use replace or remove; prefer mechanisms that are substantively plausible for this domain and do not add a term only because it is available.\n\nAdmissible exact terms:\nedges\ngwesp(decay=0.5, fixed=TRUE)\ngwesp(decay=0.25, fixed=TRUE)\ngwdsp(decay=0.5, fixed=TRUE)\ngwdegree(decay=0.5, fixed=TRUE)\ngwdegree(decay=0.25, fixed=TRUE)\nnodematch(\"group\")\nabsdiff(\"score\")\nnodecov(\"score\")\nnodematch(\"team\")\nabsdiff(\"x\")\nnodecov(\"x\")\n\nPropose three different single edits of the CURRENT MODEL, ordered from most to least promising. Each edit adds one term, removes one term, or replaces one term. Never remove edges. Never include two decay settings from the same geometrically weighted family, or two nodematch variants of the same attribute.\n\nReturn JSON only: {\"diagnosis\":\"one or two sentences on what the current theory fails to explain or which part of it is unsupported\",\"edits\":[{\"edit_type\":\"add|remove|replace\",\"term_removed\":null,\"term_added\":null,\"rationale\":\"brief reason\"}]}"
+  }
+ ],
+ "settings": {
+  "model": "anthropic/claude-sonnet-5.5",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1009
+ },
+ "parameters_dropped": [],
+ "model_returned": "anthropic/claude-sonnet-5.5",
+ "provider": "Claude Platform on AWS",
+ "response_id": "gen-1794959075-cGyvd1usnmDxbaUFPWin",
+ "content": "{\"diagnosis\":\"The edges + gwesp(0.25) model is adequate, and both terms are strongly supported (|est/se| of about 21 and 10.5). The only visible misfit is a mild degree-distribution one, with too few observed degrees around 9 and 19 and too many at 8 and 29. No attribute effect is evident, since the group and team within-fraction ratios are about 1 and every previously added attribute term raised BIC.\",\"edits\":[{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"gwdegree(decay=0.5, fixed=TRUE)\",\"rationale\":\"Targets the mild degree-spread residuals. The 0.5 decay is a gentler constraint than the 0.25 version that failed on density when combined with gwesp(0.25).\"},{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"absdiff(\\\"x\\\")\",\"rationale\":\"Tests a latent-space-like proximity effect in x. It is the only hypothesised attribute mechanism not yet tried on top of the current model, though confidence is low.\"},{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"nodematch(\\\"team\\\")\",\"rationale\":\"Tests the weak team-homophily hypothesis, which is untested on this base model. It is a low-prior, parsimony-risky add, ranked last.\"}]}",
+ "parsed": {
+  "diagnosis": "The edges + gwesp(0.25) model is adequate, and both terms are strongly supported (|est/se| of about 21 and 10.5). The only visible misfit is a mild degree-distribution one, with too few observed degrees around 9 and 19 and too many at 8 and 29. No attribute effect is evident, since the group and team within-fraction ratios are about 1 and every previously added attribute term raised BIC.",
+  "edits": [
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "gwdegree(decay=0.5, fixed=TRUE)",
+    "rationale": "Targets the mild degree-spread residuals. The 0.5 decay is a gentler constraint than the 0.25 version that failed on density when combined with gwesp(0.25)."
+   },
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "absdiff(\"x\")",
+    "rationale": "Tests a latent-space-like proximity effect in x. It is the only hypothesised attribute mechanism not yet tried on top of the current model, though confidence is low."
+   },
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "nodematch(\"team\")",
+    "rationale": "Tests the weak team-homophily hypothesis, which is untested on this base model. It is a low-prior, parsimony-risky add, ranked last."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 3685,
+  "completion_tokens": 884,
+  "reasoning_tokens": 440,
+  "total_tokens": 4569,
+  "cost_usd": 0.01621
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 7.71646785736084
+  }
+ ],
+ "seconds": 7.716970920562744,
+ "prompt_sha256": "c6762fb9664ec7189a8f7a3fba63737b53bf3ad497bdfeabc597e6a40aef3d99"
+}

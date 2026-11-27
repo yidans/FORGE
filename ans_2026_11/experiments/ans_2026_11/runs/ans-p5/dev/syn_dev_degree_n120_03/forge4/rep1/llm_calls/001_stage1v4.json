@@ -1,0 +1,111 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are FORGE Stage I. Infer plausible network-formation mechanisms from the supplied domain context and observed network evidence, map them to admissible ERGM terms, and construct parsimonious candidate specifications. Return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "Dataset:\nsyn_dev_degree_n120_03\n\nDomain description:\nNodes are synthetic actors and an undirected edge represents a binary relation between two actors. Each actor has two categorical labels (group, team) and two numeric attributes (x, score). Only graph-derived evidence and the displayed actor attributes are supplied.\n\nObserved network evidence:\n{\n  \"basic\": {\n    \"density\": 0.025070028011204483,\n    \"directed\": false,\n    \"edges\": 179,\n    \"isolates\": 0,\n    \"nodes\": 120\n  },\n  \"structural\": {\n    \"closure\": {\n      \"average_local_transitivity_undirected_collapse\": 0.01888888888888889,\n      \"global_transitivity_undirected_collapse\": 0.02107728337236534,\n      \"triangle_count_undirected_collapse\": 3\n    },\n    \"components\": {\n      \"count\": 1,\n      \"largest_fraction\": 1\n    },\n    \"degree\": {\n      \"cv\": 0.3686852077640083,\n      \"max\": 7,\n      \"mean\": 2.9833333333333334,\n      \"median\": 3,\n      \"min\": 1,\n      \"sd\": 1.0999108698292914\n    }\n  }\n}\n\nReference values (random graph with the same density):\n{\n  \"transitivity\": {\n    \"observed\": 0.0211,\n    \"expected_from_density_alone\": 0.0251,\n    \"observed_to_expected\": 0.84\n  },\n  \"degree_sd\": {\n    \"observed\": 1.1,\n    \"expected_from_density_alone\": 1.705,\n    \"observed_to_expected\": 0.64\n  },\n  \"isolates\": {\n    \"observed\": 0,\n    \"expected_from_density_alone\": 5.85\n  }\n}\n\nAvailable node/edge attributes:\n{\n  \"excluded_nonstructural_fields\": [],\n  \"node\": {\n    \"group\": {\n      \"expected_chance_within_group_baseline\": 0.24369747899159663,\n      \"known_count\": 120,\n      \"level_count\": 4,\n      \"levels\": [\n        {\n          \"count\": 30,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"3\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"4\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 0.9857445578886534,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.24022346368715083\n    },\n    \"score\": {\n      \"known_count\": 120,\n      \"max\": 2.57,\n      \"mean\": 0.009000000000000034,\n      \"median\": 0.085,\n      \"min\": -2.34,\n      \"missing_count\": 0,\n      \"sd\": 1.11038293038971,\n      \"type\": \"numeric\"\n    },\n    \"team\": {\n      \"expected_chance_within_group_baseline\": 0.3277310924369748,\n      \"known_count\": 120,\n      \"level_count\": 3,\n      \"levels\": [\n        {\n          \"count\": 40,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"3\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 1.0227761065749892,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.33519553072625696\n    },\n    \"x\": {\n      \"known_count\": 120,\n      \"max\": 2.41,\n      \"mean\": -0.11158333333333331,\n      \"median\": -0.17,\n      \"min\": -2.52,\n      \"missing_count\": 0,\n      \"sd\": 1.007431208597402,\n      \"type\": \"numeric\"\n    }\n  },\n  \"usable_edge_covariates\": [],\n  \"usable_node_covariates\": [\n    \"group\",\n    \"team\",\n    \"x\",\n    \"score\"\n  ]\n}\n\nAdmissible exact ERGM terms:\n[\n  \"edges\",\n  \"gwesp(decay=0.5, fixed=TRUE)\",\n  \"gwesp(decay=0.25, fixed=TRUE)\",\n  \"gwdsp(decay=0.5, fixed=TRUE)\",\n  \"gwdegree(decay=0.5, fixed=TRUE)\",\n  \"gwdegree(decay=0.25, fixed=TRUE)\",\n  \"nodematch(\\\"group\\\")\",\n  \"nodematch(\\\"team\\\")\",\n  \"absdiff(\\\"x\\\")\",\n  \"absdiff(\\\"score\\\")\",\n  \"nodecov(\\\"x\\\")\",\n  \"nodecov(\\\"score\\\")\"\n]\n\nFirst identify plausible formation mechanisms.\n\nFor every proposed mechanism:\n1. state the mechanism;\n2. cite the exact observed evidence that motivates it;\n3. provide the context-field keys used as evidence;\n4. translate the mechanism into one exact admissible ERGM term.\n\nThen construct 1--3 candidate ERGM specifications.\n\nRules:\n- every specification must include edges;\n- only use exact terms from the admissible universe;\n- do not invent attributes;\n- do not infer a mechanism solely because a corresponding ERGM term is available;\n- prefer mechanisms supported by domain context or observed network evidence;\n- avoid redundant terms;\n- use at most eight terms in a specification;\n- order specifications from most to least preferred.\n\nEvidence-key rules:\n- use dot-separated paths rooted at domain_description, basic, structural, or attributes;\n- every evidence_keys entry must resolve to a real field in the supplied context;\n- cite observed values faithfully; do not fabricate or alter numerical evidence.\n\nHow to weigh the evidence:\n- \"Reference values\" below give what a random graph with the same density would show. Treat a structural\n  statistic as evidence for a mechanism only when it clearly departs from its reference value\n  (observed_to_expected well above or below 1); a statistic close to its reference value is explained by density alone.\n- For categorical attributes use observed_to_chance_ratio in the same way; for dyadic covariates compare the\n  observed share of ties with the share expected if the covariate were unrelated.\n- Degree spread well above its reference value points to popularity or activity differences between actors,\n  which need a degree-related or actor-attribute mechanism.\n\nHow the candidates will be judged (by statistical tools, not by you):\n- a specification must first reproduce the degree, shared-partner and geodesic-distance distributions of the network\n  (a goodness-of-fit test), so the structural mechanisms that the evidence supports have to be represented;\n- among specifications that pass, the one with the lowest BIC is preferred, so every term must earn its place:\n  a mechanism without support in the evidence costs more than it gains.\n\nReturn exactly one JSON object with this schema (the ellipses describe values and\nare not literal output):\n\n{\n  \"network_summary\": \"one-sentence understanding of the network\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"...\",\n      \"evidence_keys\": [\n        \"...\"\n      ],\n      \"evidence\": \"...\",\n      \"term\": \"...\",\n      \"confidence\": \"high|medium|low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"...\"\n      ],\n      \"rationale\": \"...\"\n    }\n  ]\n}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1001
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1794521741-Llj9PTrT6qEM1k0v6gaF",
+ "content": "{\n  \"network_summary\": \"A sparse undirected network of 120 actors forms a single connected component with no isolates, lower-than-random degree dispersion, and no clear evidence of triadic closure or categorical homophily.\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"Baseline sparsity: ties are generally rare and require an intercept term to set overall density.\",\n      \"evidence_keys\": [\n        \"basic.density\",\n        \"basic.edges\",\n        \"basic.nodes\",\n        \"basic.directed\"\n      ],\n      \"evidence\": \"The network is undirected with 120 nodes and 179 edges, giving low density 0.025070028011204483, so a baseline edge term is required.\",\n      \"term\": \"edges\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Degree regularization / anti-hub structure: actors have relatively similar numbers of ties, suggesting a degree-shape mechanism rather than strong popularity concentration.\",\n      \"evidence_keys\": [\n        \"structural.degree.sd\",\n        \"structural.degree.cv\",\n        \"structural.degree.max\",\n        \"structural.degree.min\",\n        \"structural.degree.mean\"\n      ],\n      \"evidence\": \"Observed degree variation is compressed: mean degree is 2.9833333333333334, sd is 1.0999108698292914, cv is 0.3686852077640083, min is 1, and max is 7. The reference states observed degree sd 1.1 versus 1.705 expected from density alone (observed_to_expected 0.64), indicating less heterogeneity than a comparable random graph and motivating a degree-distribution term.\",\n      \"term\": \"gwdegree(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Weak connectivity-supporting shared-partner structure: the graph is fully connected with no isolates despite low density, which may reflect some tendency toward locally redundant partner configurations even though strong triangle closure is not supported.\",\n      \"evidence_keys\": [\n        \"basic.isolates\",\n        \"structural.components.count\",\n        \"structural.components.largest_fraction\",\n        \"basic.density\"\n      ],\n      \"evidence\": \"At density 0.025070028011204483 the network has 0 isolates and exactly 1 component containing all nodes (largest_fraction 1), whereas the reference expectation under density alone is 5.85 isolates. This supports some dependence structure helping maintain connectedness, but because transitivity is not elevated, a dyadwise shared-partner term is more plausible than a triangle-closure term.\",\n      \"term\": \"gwdsp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\",\n        \"gwdsp(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Best-supported parsimonious specification: edges captures sparsity, gwdegree captures the clearly compressed degree distribution relative to random expectation, and gwdsp provides a non-triadic shared-partner dependence consistent with full connectedness and no isolates at very low density without asserting unsupported excess closure.\"\n    },\n    {\n      \"rank\": 2,\n      \"terms\": [\n        \"edges\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Most conservative specification using only the strongest evidence: low density plus substantially lower-than-random degree dispersion. This avoids adding closure terms because observed transitivity is not above the density-based reference.\"\n    },\n    {\n      \"rank\": 3,\n      \"terms\": [\n        \"edges\",\n        \"gwdegree(decay=0.25, fixed=TRUE)\",\n        \"gwdsp(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Alternative degree-shape parameterization with the same substantive mechanisms as the top model. It may fit degree regularization differently while retaining the modest shared-partner dependence needed to account for connectedness without isolates.\"\n    }\n  ]\n}",
+ "parsed": {
+  "network_summary": "A sparse undirected network of 120 actors forms a single connected component with no isolates, lower-than-random degree dispersion, and no clear evidence of triadic closure or categorical homophily.",
+  "hypotheses": [
+   {
+    "mechanism": "Baseline sparsity: ties are generally rare and require an intercept term to set overall density.",
+    "evidence_keys": [
+     "basic.density",
+     "basic.edges",
+     "basic.nodes",
+     "basic.directed"
+    ],
+    "evidence": "The network is undirected with 120 nodes and 179 edges, giving low density 0.025070028011204483, so a baseline edge term is required.",
+    "term": "edges",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Degree regularization / anti-hub structure: actors have relatively similar numbers of ties, suggesting a degree-shape mechanism rather than strong popularity concentration.",
+    "evidence_keys": [
+     "structural.degree.sd",
+     "structural.degree.cv",
+     "structural.degree.max",
+     "structural.degree.min",
+     "structural.degree.mean"
+    ],
+    "evidence": "Observed degree variation is compressed: mean degree is 2.9833333333333334, sd is 1.0999108698292914, cv is 0.3686852077640083, min is 1, and max is 7. The reference states observed degree sd 1.1 versus 1.705 expected from density alone (observed_to_expected 0.64), indicating less heterogeneity than a comparable random graph and motivating a degree-distribution term.",
+    "term": "gwdegree(decay=0.5, fixed=TRUE)",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Weak connectivity-supporting shared-partner structure: the graph is fully connected with no isolates despite low density, which may reflect some tendency toward locally redundant partner configurations even though strong triangle closure is not supported.",
+    "evidence_keys": [
+     "basic.isolates",
+     "structural.components.count",
+     "structural.components.largest_fraction",
+     "basic.density"
+    ],
+    "evidence": "At density 0.025070028011204483 the network has 0 isolates and exactly 1 component containing all nodes (largest_fraction 1), whereas the reference expectation under density alone is 5.85 isolates. This supports some dependence structure helping maintain connectedness, but because transitivity is not elevated, a dyadwise shared-partner term is more plausible than a triangle-closure term.",
+    "term": "gwdsp(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   }
+  ],
+  "specifications": [
+   {
+    "rank": 1,
+    "terms": [
+     "edges",
+     "gwdegree(decay=0.5, fixed=TRUE)",
+     "gwdsp(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Best-supported parsimonious specification: edges captures sparsity, gwdegree captures the clearly compressed degree distribution relative to random expectation, and gwdsp provides a non-triadic shared-partner dependence consistent with full connectedness and no isolates at very low density without asserting unsupported excess closure."
+   },
+   {
+    "rank": 2,
+    "terms": [
+     "edges",
+     "gwdegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Most conservative specification using only the strongest evidence: low density plus substantially lower-than-random degree dispersion. This avoids adding closure terms because observed transitivity is not above the density-based reference."
+   },
+   {
+    "rank": 3,
+    "terms": [
+     "edges",
+     "gwdegree(decay=0.25, fixed=TRUE)",
+     "gwdsp(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Alternative degree-shape parameterization with the same substantive mechanisms as the top model. It may fit degree regularization differently while retaining the modest shared-partner dependence needed to account for connectedness without isolates."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 1730,
+  "completion_tokens": 895,
+  "reasoning_tokens": 0,
+  "total_tokens": 2625,
+  "cost_usd": 0.01775
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 16.787605047225952
+  }
+ ],
+ "seconds": 16.787715673446655,
+ "prompt_sha256": "4df11bc8e62e81494f49b197e86e292157a064df82654e0ad328f6bdca215c82"
+}

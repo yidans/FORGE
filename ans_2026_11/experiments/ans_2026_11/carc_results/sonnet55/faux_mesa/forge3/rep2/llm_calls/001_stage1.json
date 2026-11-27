@@ -1,0 +1,149 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are FORGE Stage I. Infer plausible network-formation mechanisms from the supplied domain context and observed network evidence, map them to admissible ERGM terms, and construct parsimonious candidate specifications. Return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "Dataset:\nfaux_mesa\n\nDomain description:\nNodes are students in a model-based high-school friendship network and an undirected edge represents friendship. Grade, race, and sex are observed student attributes.\n\nObserved network evidence:\n{\n  \"basic\": {\n    \"density\": 0.009708273553323769,\n    \"directed\": false,\n    \"edges\": 203,\n    \"isolates\": 57,\n    \"nodes\": 205\n  },\n  \"structural\": {\n    \"closure\": {\n      \"average_local_transitivity_undirected_collapse\": 0.17765269960391908,\n      \"global_transitivity_undirected_collapse\": 0.2822458270106222,\n      \"triangle_count_undirected_collapse\": 62\n    },\n    \"components\": {\n      \"count\": 68,\n      \"largest_fraction\": 0.5853658536585366\n    },\n    \"degree\": {\n      \"cv\": 1.0722306928182919,\n      \"max\": 13,\n      \"mean\": 1.9804878048780488,\n      \"median\": 1,\n      \"min\": 0,\n      \"sd\": 2.1235398111425683\n    }\n  }\n}\n\nAvailable node/edge attributes:\n{\n  \"excluded_nonstructural_fields\": [],\n  \"node\": {\n    \"Grade\": {\n      \"expected_chance_within_group_baseline\": 0.19961740793878527,\n      \"known_count\": 205,\n      \"level_count\": 6,\n      \"levels\": [\n        {\n          \"count\": 62,\n          \"level\": \"7\"\n        },\n        {\n          \"count\": 42,\n          \"level\": \"9\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"8\"\n        },\n        {\n          \"count\": 25,\n          \"level\": \"10\"\n        },\n        {\n          \"count\": 24,\n          \"level\": \"11\"\n        },\n        {\n          \"count\": 12,\n          \"level\": \"12\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 4.022473156603983,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.8029556650246306\n    },\n    \"Race\": {\n      \"expected_chance_within_group_baseline\": 0.3987565758010521,\n      \"known_count\": 205,\n      \"level_count\": 5,\n      \"levels\": [\n        {\n          \"count\": 109,\n          \"level\": \"Hisp\"\n        },\n        {\n          \"count\": 68,\n          \"level\": \"NatAm\"\n        },\n        {\n          \"count\": 18,\n          \"level\": \"White\"\n        },\n        {\n          \"count\": 6,\n          \"level\": \"Black\"\n        },\n        {\n          \"count\": 4,\n          \"level\": \"Other\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 1.272428326836479,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.5073891625615764\n    },\n    \"Sex\": {\n      \"expected_chance_within_group_baseline\": 0.49813486370157817,\n      \"known_count\": 205,\n      \"level_count\": 2,\n      \"levels\": [\n        {\n          \"count\": 106,\n          \"level\": \"M\"\n        },\n        {\n          \"count\": 99,\n          \"level\": \"F\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 1.3053619668111962,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.6502463054187192\n    }\n  },\n  \"ordinal_attributes\": [\n    \"Grade\"\n  ],\n  \"usable_edge_covariates\": [],\n  \"usable_node_covariates\": [\n    \"Grade\",\n    \"Race\",\n    \"Sex\"\n  ]\n}\n\nAdmissible exact ERGM terms:\n[\n  \"edges\",\n  \"gwesp(decay=0.25, fixed=TRUE)\",\n  \"gwdsp(decay=0.25, fixed=TRUE)\",\n  \"gwesp(decay=0.5, fixed=TRUE)\",\n  \"gwdsp(decay=0.5, fixed=TRUE)\",\n  \"gwdegree(decay=0.25, fixed=TRUE)\",\n  \"gwdegree(decay=0.5, fixed=TRUE)\",\n  \"twopath\",\n  \"nodematch(\\\"Grade\\\")\",\n  \"nodefactor(\\\"Grade\\\")\",\n  \"nodemix(\\\"Grade\\\")\",\n  \"nodematch(\\\"Race\\\")\",\n  \"nodefactor(\\\"Race\\\")\",\n  \"nodematch(\\\"Sex\\\")\",\n  \"nodefactor(\\\"Sex\\\")\",\n  \"nodemix(\\\"Sex\\\")\",\n  \"gwesp(decay=1, fixed=TRUE)\",\n  \"gwdsp(decay=1, fixed=TRUE)\",\n  \"gwdegree(decay=1, fixed=TRUE)\",\n  \"isolates\",\n  \"degree(1)\",\n  \"nodematch(\\\"Grade\\\", diff=TRUE)\",\n  \"nodematch(\\\"Race\\\", diff=TRUE)\",\n  \"nodematch(\\\"Sex\\\", diff=TRUE)\",\n  \"absdiff(\\\"Grade\\\")\"\n]\n\nFirst identify plausible formation mechanisms.\n\nFor every proposed mechanism:\n1. state the mechanism;\n2. cite the exact observed evidence that motivates it;\n3. provide the context-field keys used as evidence;\n4. translate the mechanism into one exact admissible ERGM term.\n\nThen construct 1--3 candidate ERGM specifications.\n\nRules:\n- every specification must include edges;\n- only use exact terms from the admissible universe;\n- do not invent attributes;\n- do not infer a mechanism solely because a corresponding ERGM term is available;\n- prefer mechanisms supported by domain context or observed network evidence;\n- avoid redundant terms;\n- use at most eight terms in a specification;\n- order specifications from most to least preferred.\n\nEvidence-key rules:\n- use dot-separated paths rooted at domain_description, basic, structural, or attributes;\n- every evidence_keys entry must resolve to a real field in the supplied context;\n- cite observed values faithfully; do not fabricate or alter numerical evidence.\n\nReturn exactly one JSON object with this schema (the ellipses describe values and\nare not literal output):\n\n{\n  \"network_summary\": \"one-sentence understanding of the network\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"...\",\n      \"evidence_keys\": [\n        \"...\"\n      ],\n      \"evidence\": \"...\",\n      \"term\": \"...\",\n      \"confidence\": \"high|medium|low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"...\"\n      ],\n      \"rationale\": \"...\"\n    }\n  ]\n}"
+  }
+ ],
+ "settings": {
+  "model": "anthropic/claude-sonnet-5.5",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 2001
+ },
+ "parameters_dropped": [],
+ "model_returned": "anthropic/claude-sonnet-5.5",
+ "provider": "Claude Platform on AWS",
+ "response_id": "gen-1794957637-IOwob3saPuGrhIhHYYwA",
+ "content": "{\n  \"network_summary\": \"A sparse, undirected high-school friendship network of 205 students with 203 edges, 57 isolates, 68 components, and a right-skewed degree distribution. Ties are strongly grade-homophilous, more weakly sex- and race-homophilous, and moderately clustered.\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"Grade homophily: students befriend peers in the same grade through shared classes and age-segregated social settings.\",\n      \"evidence_keys\": [\n        \"attributes.node.Grade.within_group_edge_fraction\",\n        \"attributes.node.Grade.expected_chance_within_group_baseline\",\n        \"attributes.node.Grade.observed_to_chance_ratio\"\n      ],\n      \"evidence\": \"80.3% of edges are within-grade against a chance baseline of 0.1996, a ratio of 4.02. This is the strongest attribute-mixing signal.\",\n      \"term\": \"nodematch(\\\"Grade\\\")\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Triadic closure: friends of friends tend to become friends, which produces locally clustered friendship groups.\",\n      \"evidence_keys\": [\n        \"structural.closure.global_transitivity_undirected_collapse\",\n        \"structural.closure.triangle_count_undirected_collapse\",\n        \"basic.density\"\n      ],\n      \"evidence\": \"Global transitivity is 0.282 and there are 62 triangles, while density is only 0.0097. Clustering is far above what a sparse random graph would give.\",\n      \"term\": \"gwesp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Sex homophily: students are somewhat more likely to befriend same-sex peers.\",\n      \"evidence_keys\": [\n        \"attributes.node.Sex.within_group_edge_fraction\",\n        \"attributes.node.Sex.expected_chance_within_group_baseline\",\n        \"attributes.node.Sex.observed_to_chance_ratio\"\n      ],\n      \"evidence\": \"65.0% of edges are within-sex against a chance baseline of 0.498, a ratio of 1.31.\",\n      \"term\": \"nodematch(\\\"Sex\\\")\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Race homophily: same-race preference. The effect is modest, and part of it may reflect the grade and race composition of the groups.\",\n      \"evidence_keys\": [\n        \"attributes.node.Race.within_group_edge_fraction\",\n        \"attributes.node.Race.expected_chance_within_group_baseline\",\n        \"attributes.node.Race.observed_to_chance_ratio\"\n      ],\n      \"evidence\": \"50.7% of edges are within-race against a chance baseline of 0.399, a ratio of 1.27.\",\n      \"term\": \"nodematch(\\\"Race\\\")\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Degree heterogeneity: many students have few or no friends while a few are highly connected. This calls for a term that captures the skewed degree distribution beyond a single density parameter.\",\n      \"evidence_keys\": [\n        \"structural.degree.cv\",\n        \"structural.degree.median\",\n        \"structural.degree.max\",\n        \"basic.isolates\"\n      ],\n      \"evidence\": \"The degree CV is 1.07, the median degree is 1, the maximum is 13, and 57 of 205 nodes are isolates.\",\n      \"term\": \"gwdegree(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Excess isolation: a sizable group of students are socially unconnected beyond what the overall density implies.\",\n      \"evidence_keys\": [\n        \"basic.isolates\",\n        \"structural.components.count\",\n        \"structural.components.largest_fraction\"\n      ],\n      \"evidence\": \"There are 57 isolates, 68 components, and the largest component holds only 58.5% of nodes.\",\n      \"term\": \"isolates\",\n      \"confidence\": \"low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"nodematch(\\\"Grade\\\")\",\n        \"nodematch(\\\"Race\\\")\",\n        \"nodematch(\\\"Sex\\\")\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Combines the three homophily mechanisms with triadic closure and a degree-heterogeneity term. It covers the main observed structure with a parsimonious set of terms.\"\n    },\n    {\n      \"rank\": 2,\n      \"terms\": [\n        \"edges\",\n        \"nodematch(\\\"Grade\\\")\",\n        \"nodematch(\\\"Race\\\")\",\n        \"nodematch(\\\"Sex\\\")\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"isolates\"\n      ],\n      \"rationale\": \"Uses a more direct isolates term in place of gwdegree to capture the large isolate population, which may be easier to fit if gwdegree is unstable.\"\n    },\n    {\n      \"rank\": 3,\n      \"terms\": [\n        \"edges\",\n        \"nodematch(\\\"Grade\\\")\",\n        \"nodematch(\\\"Sex\\\")\",\n        \"gwesp(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"A minimal core model with the strongest grade homophily, sex homophily, and clustering. It is a baseline for checking whether the race and degree terms add value.\"\n    }\n  ]\n}",
+ "parsed": {
+  "network_summary": "A sparse, undirected high-school friendship network of 205 students with 203 edges, 57 isolates, 68 components, and a right-skewed degree distribution. Ties are strongly grade-homophilous, more weakly sex- and race-homophilous, and moderately clustered.",
+  "hypotheses": [
+   {
+    "mechanism": "Grade homophily: students befriend peers in the same grade through shared classes and age-segregated social settings.",
+    "evidence_keys": [
+     "attributes.node.Grade.within_group_edge_fraction",
+     "attributes.node.Grade.expected_chance_within_group_baseline",
+     "attributes.node.Grade.observed_to_chance_ratio"
+    ],
+    "evidence": "80.3% of edges are within-grade against a chance baseline of 0.1996, a ratio of 4.02. This is the strongest attribute-mixing signal.",
+    "term": "nodematch(\"Grade\")",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Triadic closure: friends of friends tend to become friends, which produces locally clustered friendship groups.",
+    "evidence_keys": [
+     "structural.closure.global_transitivity_undirected_collapse",
+     "structural.closure.triangle_count_undirected_collapse",
+     "basic.density"
+    ],
+    "evidence": "Global transitivity is 0.282 and there are 62 triangles, while density is only 0.0097. Clustering is far above what a sparse random graph would give.",
+    "term": "gwesp(decay=0.5, fixed=TRUE)",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Sex homophily: students are somewhat more likely to befriend same-sex peers.",
+    "evidence_keys": [
+     "attributes.node.Sex.within_group_edge_fraction",
+     "attributes.node.Sex.expected_chance_within_group_baseline",
+     "attributes.node.Sex.observed_to_chance_ratio"
+    ],
+    "evidence": "65.0% of edges are within-sex against a chance baseline of 0.498, a ratio of 1.31.",
+    "term": "nodematch(\"Sex\")",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Race homophily: same-race preference. The effect is modest, and part of it may reflect the grade and race composition of the groups.",
+    "evidence_keys": [
+     "attributes.node.Race.within_group_edge_fraction",
+     "attributes.node.Race.expected_chance_within_group_baseline",
+     "attributes.node.Race.observed_to_chance_ratio"
+    ],
+    "evidence": "50.7% of edges are within-race against a chance baseline of 0.399, a ratio of 1.27.",
+    "term": "nodematch(\"Race\")",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Degree heterogeneity: many students have few or no friends while a few are highly connected. This calls for a term that captures the skewed degree distribution beyond a single density parameter.",
+    "evidence_keys": [
+     "structural.degree.cv",
+     "structural.degree.median",
+     "structural.degree.max",
+     "basic.isolates"
+    ],
+    "evidence": "The degree CV is 1.07, the median degree is 1, the maximum is 13, and 57 of 205 nodes are isolates.",
+    "term": "gwdegree(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Excess isolation: a sizable group of students are socially unconnected beyond what the overall density implies.",
+    "evidence_keys": [
+     "basic.isolates",
+     "structural.components.count",
+     "structural.components.largest_fraction"
+    ],
+    "evidence": "There are 57 isolates, 68 components, and the largest component holds only 58.5% of nodes.",
+    "term": "isolates",
+    "confidence": "low"
+   }
+  ],
+  "specifications": [
+   {
+    "rank": 1,
+    "terms": [
+     "edges",
+     "nodematch(\"Grade\")",
+     "nodematch(\"Race\")",
+     "nodematch(\"Sex\")",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "gwdegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Combines the three homophily mechanisms with triadic closure and a degree-heterogeneity term. It covers the main observed structure with a parsimonious set of terms."
+   },
+   {
+    "rank": 2,
+    "terms": [
+     "edges",
+     "nodematch(\"Grade\")",
+     "nodematch(\"Race\")",
+     "nodematch(\"Sex\")",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "isolates"
+    ],
+    "rationale": "Uses a more direct isolates term in place of gwdegree to capture the large isolate population, which may be easier to fit if gwdegree is unstable."
+   },
+   {
+    "rank": 3,
+    "terms": [
+     "edges",
+     "nodematch(\"Grade\")",
+     "nodematch(\"Sex\")",
+     "gwesp(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "A minimal core model with the strongest grade homophily, sex homophily, and clustering. It is a baseline for checking whether the race and degree terms add value."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 2295,
+  "completion_tokens": 2504,
+  "reasoning_tokens": 619,
+  "total_tokens": 4799,
+  "cost_usd": 0.02963
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 14.509584665298462
+  }
+ ],
+ "seconds": 14.510271787643433,
+ "prompt_sha256": "2fa1e66b0e28df7e58167d84ffb9b15a6d444580b8c45df8b209db62f8a778fe"
+}

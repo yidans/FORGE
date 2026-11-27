@@ -1,0 +1,64 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "Propose guarded ERGM edits and return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "You are the Stage-III refinement component of FORGE. The aim is a network formation theory for this system, written as an ERGM: a set of mechanisms that reproduces the observed network and is the best-supported such account, with no unsupported mechanisms.\n\nHow models are judged (by statistical tools, never by you):\n1. A model must be estimable, its estimation must converge, and its simulated density must be within 25% of the observed density; otherwise it is discarded.\n2. Adequacy: a simulation-based goodness-of-fit test on the degree, shared-partner and geodesic-distance distributions. The model is adequate when the test does not reject it (GOF p >= 0.05).\n3. An adequate model always beats an inadequate one. Of two inadequate models, the one with the smaller worst standardized residual (max |z|) wins. Of two adequate models, the one with the lower BIC wins.\nThe current model is replaced only by a model that wins under these rules.\n\nDataset: network_14048\n\nDomain description: Nodes are synthetic actors and a directed edge represents a binary relation from one actor to another. Each actor has two categorical labels (group, team) and two numeric attributes (x, score). Only graph-derived evidence and the displayed actor attributes are supplied.\n\nObserved network evidence:\n{\"basic\": {\"density\": 0.016946778711484593, \"directed\": true, \"edges\": 242, \"isolates\": 2, \"nodes\": 120}, \"structural\": {\"closure\": {\"average_local_transitivity_undirected_collapse\": 0.055940957190957194, \"global_transitivity_undirected_collapse\": 0.060470324748040316, \"triangle_count_undirected_collapse\": 18}, \"components\": {\"count\": 3, \"largest_fraction\": 0.9833333333333333}, \"degree\": {\"cv\": 0.562199947684841, \"max\": 12, \"mean\": 4.033333333333333, \"median\": 4, \"min\": 0, \"sd\": 2.2675397889955256}, \"directed\": {\"indegree\": {\"cv\": 0.6711003119522487, \"max\": 8, \"mean\": 2.016666666666667, \"sd\": 1.3533856291037019}, \"outdegree\": {\"cv\": 0.7523869639312372, \"max\": 6, \"mean\": 2.0166666666666666, \"sd\": 1.5173137105946615}, \"reciprocity_edge_fraction\": 0.12396694214876033}}}\n\nAvailable attributes and dyadic covariates:\n{\"excluded_nonstructural_fields\": [], \"node\": {\"group\": {\"expected_chance_within_group_baseline\": 0.24369747899159663, \"known_count\": 120, \"level_count\": 4, \"levels\": [{\"count\": 30, \"level\": \"1\"}, {\"count\": 30, \"level\": \"2\"}, {\"count\": 30, \"level\": \"3\"}, {\"count\": 30, \"level\": \"4\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 1.94998575092619, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.47520661157024796}, \"score\": {\"known_count\": 120, \"max\": 3.42, \"mean\": 0.08383333333333332, \"median\": 0.08, \"min\": -3.18, \"missing_count\": 0, \"sd\": 1.1122497326532002, \"type\": \"numeric\"}, \"team\": {\"expected_chance_within_group_baseline\": 0.3277310924369748, \"known_count\": 120, \"level_count\": 3, \"levels\": [{\"count\": 40, \"level\": \"1\"}, {\"count\": 40, \"level\": \"2\"}, {\"count\": 40, \"level\": \"3\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 1.0086882814155542, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.3305785123966942}, \"x\": {\"known_count\": 120, \"max\": 2.58, \"mean\": -0.0218333333333333, \"median\": -0.015, \"min\": -1.88, \"missing_count\": 0, \"sd\": 0.9796389176444478, \"type\": \"numeric\"}}, \"usable_edge_covariates\": [], \"usable_node_covariates\": [\"group\", \"score\", \"team\", \"x\"]}\n\nFormation mechanisms hypothesised in Stage I:\n- A low baseline propensity to form directed ties produces a sparse network.: edges\n- Actors preferentially reciprocate existing ties.: mutual\n- Actors preferentially form ties with actors sharing their group label.: nodematch(\"group\")\n- Shared-partner closure may contribute to tie formation beyond reciprocity and group matching.: gwesp(decay=0.5, fixed=TRUE)\n\nCURRENT MODEL (5 terms, limit 8): edges + mutual + gwesp(decay=0.25, fixed=TRUE) + nodematch(\"group\") + absdiff(\"x\")\nStatus: [ADEQUATE; GOF p=0.15; max|z|=3.06; BIC=2356.6]\n\nFitted coefficients of the current model:\nedges: estimate=-4.0431, se=0.1258, estimate/se=-32.14\nmutual: estimate=+1.7681, se=0.3174, estimate/se=+5.57\ngwesp.OTP.fixed.0.25: estimate=+0.5587, se=0.1853, estimate/se=+3.01\nnodematch.group: estimate=+0.9260, se=0.1227, estimate/se=+7.55\nabsdiff.x: estimate=-0.5575, se=0.0959, estimate/se=-5.81\n\nGoodness-of-fit residuals of the current model, by statistic family (positive z: the observed network has more of this than the model simulates):\n[ideg] largest |z| = 3.06\n  0: observed=6, simulated_mean=17.6, z=-3.06\n  1: observed=44, simulated_mean=32.5, z=+2.08\n  2: observed=37, simulated_mean=29.9, z=+1.52\n  5: observed=2, simulated_mean=4.88, z=-1.32\n[odeg] largest |z| = 2.05\n  1: observed=21, simulated_mean=31.7, z=-2.05\n  0: observed=25, simulated_mean=18.6, z=+1.52\n  3: observed=24, simulated_mean=21.1, z=+0.79\n  7: observed=0, simulated_mean=0.64, z=-0.66\n[espart] largest |z| = 0.19\n  .OTP2: observed=1, simulated_mean=0.75, z=+0.19\n  .OTP0: observed=221, simulated_mean=222, z=-0.06\n  .OTP1: observed=20, simulated_mean=20.4, z=-0.05\n  .OTP3: observed=0, simulated_mean=0.02, z=-0.04\n[dist] largest |z| = 1.23\n  Inf: observed=4321, simulated_mean=5.74e+03, z=-1.23\n  11: observed=237, simulated_mean=129, z=+1.15\n  6: observed=1704, simulated_mean=1.41e+03, z=+1.07\n  10: observed=356, simulated_mean=238, z=+0.97\n\nEvery model evaluated so far in this search (never propose any of these again):\n#1 [ADEQUATE; GOF p=0.06; max|z|=3.35; BIC=2389.2] edges + mutual + nodematch(\"group\")\n#2 [ADEQUATE; GOF p=0.32; max|z|=2.55; BIC=2388.4] edges + mutual + gwesp(decay=0.5, fixed=TRUE) + nodematch(\"group\")\n#3 [ADEQUATE; GOF p=0.36; max|z|=2.49; BIC=2389.0] edges + mutual + gwesp(decay=0.5, fixed=TRUE) + gwidegree(decay=0.5, fixed=TRUE) + nodematch(\"group\")\n#4 [ADEQUATE; GOF p=0.21; max|z|=2.78; BIC=2394.9] edges + mutual + gwesp(decay=0.5, fixed=TRUE) + gwodegree(decay=0.5, fixed=TRUE) + nodematch(\"group\")\n#5 [ADEQUATE; GOF p=0.25; max|z|=2.65; BIC=2388.4] edges + mutual + gwesp(decay=0.25, fixed=TRUE) + nodematch(\"group\")\n#6 [ADEQUATE; GOF p=0.37; max|z|=2.40; BIC=2388.6] edges + mutual + gwesp(decay=0.25, fixed=TRUE) + gwidegree(decay=0.5, fixed=TRUE) + nodematch(\"group\")\n#7 [ADEQUATE; GOF p=0.28; max|z|=2.54; BIC=2397.2] edges + mutual + gwdsp(decay=0.5, fixed=TRUE) + nodematch(\"group\")\n#8 [ADEQUATE; GOF p=0.22; max|z|=2.73; BIC=2396.1] edges + mutual + gwesp(decay=0.25, fixed=TRUE) + nodematch(\"group\") + absdiff(\"score\")\n#9 [ADEQUATE; GOF p=0.25; max|z|=2.61; BIC=2399.6] edges + mutual + gwesp(decay=0.25, fixed=TRUE) + nodematch(\"group\") + nodecov(\"score\")\n#10 [ADEQUATE; GOF p=0.15; max|z|=3.06; BIC=2356.6] edges + mutual + gwesp(decay=0.25, fixed=TRUE) + nodematch(\"group\") + absdiff(\"x\")   <-- CURRENT MODEL\n\nThe current model IS adequate, so the task is now support and parsimony (lower BIC):\n- add a substantively plausible mechanism that the domain description or the attribute and dyadic-covariate evidence points to and that the model does not yet represent; such effects can carry large likelihood gains that the structural goodness-of-fit statistics cannot see; or\n- remove or replace a term whose |estimate/se| is small, since BIC charges for every term that is not pulling its weight.\n\nAlso: learn from the evaluated models above (which terms helped, which made estimation fail); when the model is at the term limit use replace or remove; prefer mechanisms that are substantively plausible for this domain and do not add a term only because it is available.\n\nAdmissible exact terms:\nedges\nmutual\ngwesp(decay=0.5, fixed=TRUE)\ngwesp(decay=0.25, fixed=TRUE)\ngwdsp(decay=0.5, fixed=TRUE)\ngwidegree(decay=0.5, fixed=TRUE)\ngwodegree(decay=0.5, fixed=TRUE)\nnodematch(\"group\")\nabsdiff(\"score\")\nnodecov(\"score\")\nnodematch(\"team\")\nabsdiff(\"x\")\nnodecov(\"x\")\n\nPropose three different single edits of the CURRENT MODEL, ordered from most to least promising. Each edit adds one term, removes one term, or replaces one term. Never remove edges. Never include two decay settings from the same geometrically weighted family, or two nodematch variants of the same attribute.\n\nReturn JSON only: {\"diagnosis\":\"one or two sentences on what the current theory fails to explain or which part of it is unsupported\",\"edits\":[{\"edit_type\":\"add|remove|replace\",\"term_removed\":null,\"term_added\":null,\"rationale\":\"brief reason\"}]}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-6.1-sol",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1010
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-6.1-sol",
+ "provider": "OpenAI",
+ "response_id": "gen-1794533600-CgLgJDj5VY9ef4CbBlcN",
+ "content": "{\n  \"diagnosis\": \"The current theory is adequate and strongly supports reciprocity, group matching, and similarity in x. Closure has the weakest coefficient support and may not justify its BIC cost; the remaining indegree-zero discrepancy warrants a guarded test of receiver-degree regulation.\",\n  \"edits\": [\n    {\n      \"edit_type\": \"remove\",\n      \"term_removed\": \"gwesp(decay=0.25, fixed=TRUE)\",\n      \"term_added\": null,\n      \"rationale\": \"Test whether closure remains necessary after accounting for x similarity. Its estimate/SE of 3.01 makes the likelihood-versus-BIC tradeoff worth checking, retaining the simpler model only if it remains adequate and lowers BIC.\"\n    },\n    {\n      \"edit_type\": \"add\",\n      \"term_removed\": null,\n      \"term_added\": \"gwidegree(decay=0.5, fixed=TRUE)\",\n      \"rationale\": \"Test receiver-degree regulation because the model substantially overpredicts actors with zero indegree. Earlier tests gave only marginal BIC changes, so this addition requires fresh support conditional on x similarity.\"\n    },\n    {\n      \"edit_type\": \"replace\",\n      \"term_removed\": \"gwesp(decay=0.25, fixed=TRUE)\",\n      \"term_added\": \"gwesp(decay=0.5, fixed=TRUE)\",\n      \"rationale\": \"Check sensitivity to the assumed saturation of directed shared-partner closure without adding a parameter. Earlier decay settings had essentially equal BIC, but their relative support may change after including x similarity.\"\n    }\n  ]\n}",
+ "parsed": {
+  "diagnosis": "The current theory is adequate and strongly supports reciprocity, group matching, and similarity in x. Closure has the weakest coefficient support and may not justify its BIC cost; the remaining indegree-zero discrepancy warrants a guarded test of receiver-degree regulation.",
+  "edits": [
+   {
+    "edit_type": "remove",
+    "term_removed": "gwesp(decay=0.25, fixed=TRUE)",
+    "term_added": null,
+    "rationale": "Test whether closure remains necessary after accounting for x similarity. Its estimate/SE of 3.01 makes the likelihood-versus-BIC tradeoff worth checking, retaining the simpler model only if it remains adequate and lowers BIC."
+   },
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "gwidegree(decay=0.5, fixed=TRUE)",
+    "rationale": "Test receiver-degree regulation because the model substantially overpredicts actors with zero indegree. Earlier tests gave only marginal BIC changes, so this addition requires fresh support conditional on x similarity."
+   },
+   {
+    "edit_type": "replace",
+    "term_removed": "gwesp(decay=0.25, fixed=TRUE)",
+    "term_added": "gwesp(decay=0.5, fixed=TRUE)",
+    "rationale": "Check sensitivity to the assumed saturation of directed shared-partner closure without adding a parameter. Earlier decay settings had essentially equal BIC, but their relative support may change after including x similarity."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 2801,
+  "completion_tokens": 533,
+  "reasoning_tokens": 194,
+  "total_tokens": 3334,
+  "cost_usd": 0.012331
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 12.821940183639526
+  }
+ ],
+ "seconds": 12.823897123336792,
+ "prompt_sha256": "b9166716aaf06269154e3a4baf37ff29a28fe1c0f93cae39e0b8ac0a2815d068"
+}

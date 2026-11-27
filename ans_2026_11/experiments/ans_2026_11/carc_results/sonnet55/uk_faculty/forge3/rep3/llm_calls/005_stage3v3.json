@@ -1,0 +1,64 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "Propose guarded ERGM edits and return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "You are the Stage-III refinement component of FORGE. The aim is a network formation theory for this system, written as an ERGM: a set of mechanisms that reproduces the observed network and is the best-supported such account, with no unsupported mechanisms.\n\nHow models are judged (by statistical tools, never by you):\n1. A model must be estimable, its estimation must converge, and its simulated density must be within 25% of the observed density; otherwise it is discarded.\n2. Adequacy: a simulation-based goodness-of-fit test on the degree, shared-partner and geodesic-distance distributions. The model is adequate when the test does not reject it (GOF p >= 0.05).\n3. An adequate model always beats an inadequate one. Of two inadequate models, the one with the smaller worst standardized residual (max |z|) wins. Of two adequate models, the one with the lower BIC wins.\nThe current model is replaced only by a model that wins under these rules.\n\nDataset: uk_faculty\n\nDomain description: Nodes are academic staff of one faculty of a UK university and a directed edge i->j records a personal friendship tie reported from staff member i to staff member j. The school within the faculty that each staff member belongs to is the observed attribute.\n\nObserved network evidence:\n{\"basic\": {\"density\": 0.12608024691358025, \"directed\": true, \"edges\": 817, \"isolates\": 0, \"nodes\": 81}, \"structural\": {\"closure\": {\"average_local_transitivity_undirected_collapse\": 0.5737132568494326, \"global_transitivity_undirected_collapse\": 0.4734083850931677, \"triangle_count_undirected_collapse\": 1626}, \"components\": {\"count\": 1, \"largest_fraction\": 1}, \"degree\": {\"cv\": 0.5832721190182071, \"max\": 62, \"mean\": 20.172839506172842, \"median\": 18, \"min\": 2, \"sd\": 11.766254845379635}, \"directed\": {\"indegree\": {\"cv\": 0.5373885413932891, \"max\": 24, \"mean\": 10.086419753086421, \"sd\": 5.420326398991571}, \"outdegree\": {\"cv\": 0.8051682135221657, \"max\": 41, \"mean\": 10.086419753086421, \"sd\": 8.121264573427277}, \"reciprocity_edge_fraction\": 0.587515299877601}}}\n\nAvailable attributes and dyadic covariates:\n{\"excluded_nonstructural_fields\": [], \"node\": {\"school\": {\"expected_chance_within_group_baseline\": 0.32438271604938274, \"known_count\": 81, \"level_count\": 4, \"levels\": [{\"count\": 33, \"level\": \"1\"}, {\"count\": 27, \"level\": \"2\"}, {\"count\": 19, \"level\": \"3\"}, {\"count\": 2, \"level\": \"4\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 2.509238156351647, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.813953488372093}}, \"usable_edge_covariates\": [], \"usable_node_covariates\": [\"school\"]}\n\nFormation mechanisms hypothesised in Stage I:\n- Reciprocity: friendship nominations tend to be returned, since personal friendship is mutual.: mutual\n- School homophily: staff in the same school interact more and so form friendships more often.: nodematch(\"school\")\n- Transitive closure / shared-friend clustering: friends of friends become friends, producing locally dense cliques.: gwesp(decay=0.5, fixed=TRUE)\n- Heterogeneous activity (out-degree): some staff nominate many more friends than others, so outgoing ties are concentrated in a few sociable nodes.: gwodegree(decay=0.5, fixed=TRUE)\n- Popularity concentration (in-degree): some staff attract disproportionately many friendship nominations.: gwidegree(decay=0.5, fixed=TRUE)\n- School-specific differences in friendship propensity: schools differ in size (33, 27, 19, 2), so the within-school tie rate may vary by school.: nodematch(\"school\", diff=TRUE)\n\nCURRENT MODEL (6 terms, limit 8): edges + mutual + gwidegree(decay=0.5, fixed=TRUE) + gwodegree(decay=0.5, fixed=TRUE) + nodematch(\"school\") + gwesp(decay=1, fixed=TRUE)\nStatus: [not adequate; GOF p=0.02; max|z|=5.88; BIC=3242.5]\n\nFitted coefficients of the current model:\nedges: estimate=-5.6028, se=0.1413, estimate/se=-39.66\nmutual: estimate=+1.6644, se=0.1476, estimate/se=+11.28\ngwideg.fixed.0.5: estimate=+13.1682, se=2.7881, estimate/se=+4.72\ngwodeg.fixed.0.5: estimate=+2.6085, se=0.7665, estimate/se=+3.40\nnodematch.school: estimate=+0.6400, se=0.0409, estimate/se=+15.64\ngwesp.OTP.fixed.1: estimate=+1.0623, se=0.0572, estimate/se=+18.57\n\nGoodness-of-fit residuals of the current model, by statistic family (positive z: the observed network has more of this than the model simulates):\n[ideg] largest |z| = 3.24\n  3: observed=0, simulated_mean=6.96, z=-3.24\n  9: observed=11, simulated_mean=4.45, z=+3.12\n  24: observed=2, simulated_mean=0.38, z=+2.19\n  6: observed=10, simulated_mean=5.52, z=+2.10\n[odeg] largest |z| = 2.56\n  6: observed=9, simulated_mean=3.88, z=+2.56\n  34: observed=1, simulated_mean=0, z=+2.00\n  36: observed=1, simulated_mean=0, z=+2.00\n  41: observed=1, simulated_mean=0, z=+2.00\n[espart] largest |z| = 5.88\n  .OTP14: observed=11, simulated_mean=1.61, z=+5.88\n  .OTP12: observed=22, simulated_mean=5.88, z=+4.70\n  .OTP18: observed=3, simulated_mean=0.13, z=+4.40\n  .OTP13: observed=11, simulated_mean=3.3, z=+3.31\n[dist] largest |z| = 1.96\n  5: observed=46, simulated_mean=192, z=-1.96\n  1: observed=817, simulated_mean=778, z=+1.94\n  3: observed=2452, simulated_mean=2.24e+03, z=+1.73\n  4: observed=749, simulated_mean=986, z=-1.36\n\nEvery model evaluated so far in this search (never propose any of these again):\n#1 [NOT_CONVERGED] edges + gwesp(decay=0.5, fixed=TRUE) + mutual + gwodegree(decay=0.5, fixed=TRUE) + nodematch(\"school\")\n#2 [not adequate; GOF p=0.01; max|z|=33.98; BIC=3361.9] edges + gwesp(decay=0.5, fixed=TRUE) + mutual + gwidegree(decay=0.5, fixed=TRUE) + gwodegree(decay=0.5, fixed=TRUE) + nodematch(\"school\")\n#3 [DENSITY_REJECT] edges + gwesp(decay=0.5, fixed=TRUE) + mutual + gwodegree(decay=0.5, fixed=TRUE) + nodematch(\"school\", diff=TRUE)\n#4 [not adequate; GOF p=0.02; max|z|=5.88; BIC=3242.5] edges + mutual + gwidegree(decay=0.5, fixed=TRUE) + gwodegree(decay=0.5, fixed=TRUE) + nodematch(\"school\") + gwesp(decay=1, fixed=TRUE)   <-- CURRENT MODEL\n#5 [FIT_FAIL] edges + mutual + gwidegree(decay=0.5, fixed=TRUE) + gwodegree(decay=0.5, fixed=TRUE) + ttriple + nodematch(\"school\") + gwesp(decay=1, fixed=TRUE)\n#6 [DENSITY_REJECT] edges + gwdsp(decay=0.5, fixed=TRUE) + mutual + gwidegree(decay=0.5, fixed=TRUE) + gwodegree(decay=0.5, fixed=TRUE) + nodematch(\"school\") + gwesp(decay=1, fixed=TRUE)\n\nThe current model is NOT adequate, so the task is to explain the structural misfit:\n- find the statistic family with the largest residuals and ask which formation mechanism would generate the structure the model fails to reproduce (for example popularity or activity differences for degree tails, closure or brokerage for shared partners, reach for distances);\n- add a term for that mechanism, or replace a term that represents the wrong version of it;\n- attribute and covariate terms rarely repair a structural misfit on their own.\n\nAlso: learn from the evaluated models above (which terms helped, which made estimation fail); when the model is at the term limit use replace or remove; prefer mechanisms that are substantively plausible for this domain and do not add a term only because it is available.\n\nAdmissible exact terms:\nedges\ngwesp(decay=0.25, fixed=TRUE)\ngwdsp(decay=0.25, fixed=TRUE)\ngwesp(decay=0.5, fixed=TRUE)\ngwdsp(decay=0.5, fixed=TRUE)\nmutual\ngwidegree(decay=0.25, fixed=TRUE)\ngwodegree(decay=0.25, fixed=TRUE)\ngwidegree(decay=0.5, fixed=TRUE)\ngwodegree(decay=0.5, fixed=TRUE)\nttriple\nctriple\nnodematch(\"school\")\nnodeifactor(\"school\")\nnodeofactor(\"school\")\ngwesp(decay=1, fixed=TRUE)\ngwdsp(decay=1, fixed=TRUE)\ngwidegree(decay=1, fixed=TRUE)\ngwodegree(decay=1, fixed=TRUE)\nisolates\nidegree(0)\nodegree(0)\ntwopath\ndgwesp(decay=0.5, fixed=TRUE, type=\"ITP\")\ndgwesp(decay=0.5, fixed=TRUE, type=\"OSP\")\ndgwesp(decay=0.5, fixed=TRUE, type=\"ISP\")\nnodematch(\"school\", diff=TRUE)\n\nPropose three different single edits of the CURRENT MODEL, ordered from most to least promising. Each edit adds one term, removes one term, or replaces one term. Never remove edges. Never include two decay settings from the same geometrically weighted family, or two nodematch variants of the same attribute.\n\nReturn JSON only: {\"diagnosis\":\"one or two sentences on what the current theory fails to explain or which part of it is unsupported\",\"edits\":[{\"edit_type\":\"add|remove|replace\",\"term_removed\":null,\"term_added\":null,\"rationale\":\"brief reason\"}]}"
+  }
+ ],
+ "settings": {
+  "model": "anthropic/claude-sonnet-5.5",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 3005
+ },
+ "parameters_dropped": [],
+ "model_returned": "anthropic/claude-sonnet-5.5",
+ "provider": "Claude Platform on AWS",
+ "response_id": "gen-1794957795-kMjqEsvt73TcBj4ba7os",
+ "content": "{\"diagnosis\":\"The worst misfit is in the edgewise shared-partner distribution: the observed network has many more edges with 2\u20138 shared partners (OTP12\u2013OTP18) than the model produces. This means the single gwesp(OTP) term underrepresents dense, clique-like closure. Degree and distance residuals are minor by comparison.\",\"edits\":[{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"dgwesp(decay=0.5, fixed=TRUE, type=\\\"ITP\\\")\",\"rationale\":\"Adds a second, differently directed closure mechanism (cyclic or mutual-embedded triangles), which could capture the excess high-multiplicity shared-partner edges that the OTP term misses. The term count stays within the limit of 8.\"},{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"dgwesp(decay=0.5, fixed=TRUE, type=\\\"OSP\\\")\",\"rationale\":\"Shared out-partner closure reflects friends who nominate the same people. This is plausible in a clustered school-based friendship network and may account for the heavy upper tail of shared partners.\"},{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"ctriple\",\"rationale\":\"Cyclic triples capture closure through reciprocal, mutual-style friendship structure that the transitive-only gwesp term does not represent. This is a cheaper alternative to the geometrically weighted version, though it risks estimation difficulty.\"}]}",
+ "parsed": {
+  "diagnosis": "The worst misfit is in the edgewise shared-partner distribution: the observed network has many more edges with 2\u20138 shared partners (OTP12\u2013OTP18) than the model produces. This means the single gwesp(OTP) term underrepresents dense, clique-like closure. Degree and distance residuals are minor by comparison.",
+  "edits": [
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "dgwesp(decay=0.5, fixed=TRUE, type=\"ITP\")",
+    "rationale": "Adds a second, differently directed closure mechanism (cyclic or mutual-embedded triangles), which could capture the excess high-multiplicity shared-partner edges that the OTP term misses. The term count stays within the limit of 8."
+   },
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "dgwesp(decay=0.5, fixed=TRUE, type=\"OSP\")",
+    "rationale": "Shared out-partner closure reflects friends who nominate the same people. This is plausible in a clustered school-based friendship network and may account for the heavy upper tail of shared partners."
+   },
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "ctriple",
+    "rationale": "Cyclic triples capture closure through reciprocal, mutual-style friendship structure that the transitive-only gwesp term does not represent. This is a cheaper alternative to the geometrically weighted version, though it risks estimation difficulty."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 3794,
+  "completion_tokens": 945,
+  "reasoning_tokens": 456,
+  "total_tokens": 4739,
+  "cost_usd": 0.017038
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 7.747721910476685
+  }
+ ],
+ "seconds": 7.748366594314575,
+ "prompt_sha256": "1864c3226db5770a16d818911d27a288a05c0514f4a6caafa2387c27bf73498b"
+}

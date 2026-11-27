@@ -1,0 +1,181 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are FORGE Stage I. Infer plausible network-formation mechanisms from the supplied domain context and observed network evidence, map them to admissible ERGM terms, and construct parsimonious candidate specifications. Return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "Dataset:\nnetwork_54596\n\nDomain description:\nNodes are employees of a mid-sized company and a directed edge i->j means that employee i regularly asks employee j for work advice. Recorded employee attributes: badge_color is the colour of the ID badge, assigned at random when the card is printed; department is the department the employee works in; id_hash is a hash of the employee ID number (standardized) and carries no meaning; tenure is the number of years with the company (standardized).\n\nObserved network evidence:\n{\n  \"basic\": {\n    \"density\": 0.03137254901960784,\n    \"directed\": true,\n    \"edges\": 448,\n    \"isolates\": 0,\n    \"nodes\": 120\n  },\n  \"structural\": {\n    \"closure\": {\n      \"average_local_transitivity_undirected_collapse\": 0.04728239353239353,\n      \"global_transitivity_undirected_collapse\": 0.05604511808248149,\n      \"triangle_count_undirected_collapse\": 53\n    },\n    \"components\": {\n      \"count\": 1,\n      \"largest_fraction\": 1\n    },\n    \"degree\": {\n      \"cv\": 0.40082167257432844,\n      \"max\": 16,\n      \"mean\": 7.466666666666667,\n      \"median\": 7.5,\n      \"min\": 1,\n      \"sd\": 2.9928018218883192\n    },\n    \"directed\": {\n      \"indegree\": {\n        \"cv\": 0.5170829788976655,\n        \"max\": 9,\n        \"mean\": 3.7333333333333334,\n        \"sd\": 1.9304431212179514\n      },\n      \"outdegree\": {\n        \"cv\": 0.579747925695861,\n        \"max\": 10,\n        \"mean\": 3.7333333333333334,\n        \"sd\": 2.1643922559312143\n      },\n      \"reciprocity_edge_fraction\": 0.16517857142857142\n    }\n  }\n}\n\nAvailable node/edge attributes:\n{\n  \"excluded_nonstructural_fields\": [],\n  \"node\": {\n    \"badge_color\": {\n      \"expected_chance_within_group_baseline\": 0.24369747899159663,\n      \"known_count\": 120,\n      \"level_count\": 4,\n      \"levels\": [\n        {\n          \"count\": 30,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"3\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"4\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 0.943426724137931,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.22991071428571427\n    },\n    \"department\": {\n      \"expected_chance_within_group_baseline\": 0.3277310924369748,\n      \"known_count\": 120,\n      \"level_count\": 3,\n      \"levels\": [\n        {\n          \"count\": 40,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"3\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 1.0556891025641026,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.34598214285714285\n    },\n    \"id_hash\": {\n      \"known_count\": 120,\n      \"max\": 2.65,\n      \"mean\": -0.006916666666666663,\n      \"median\": -0.015,\n      \"min\": -2.48,\n      \"missing_count\": 0,\n      \"sd\": 1.0645958682735426,\n      \"type\": \"numeric\"\n    },\n    \"tenure\": {\n      \"known_count\": 120,\n      \"max\": 2.81,\n      \"mean\": 0.04524999999999999,\n      \"median\": -0.01,\n      \"min\": -2.28,\n      \"missing_count\": 0,\n      \"sd\": 0.9426762924975759,\n      \"type\": \"numeric\"\n    }\n  },\n  \"usable_edge_covariates\": [],\n  \"usable_node_covariates\": [\n    \"badge_color\",\n    \"department\",\n    \"id_hash\",\n    \"tenure\"\n  ]\n}\n\nAdmissible exact ERGM terms:\n[\n  \"edges\",\n  \"mutual\",\n  \"gwesp(decay=0.5, fixed=TRUE)\",\n  \"gwesp(decay=0.25, fixed=TRUE)\",\n  \"gwdsp(decay=0.5, fixed=TRUE)\",\n  \"gwidegree(decay=0.5, fixed=TRUE)\",\n  \"gwodegree(decay=0.5, fixed=TRUE)\",\n  \"nodematch(\\\"badge_color\\\")\",\n  \"nodematch(\\\"department\\\")\",\n  \"absdiff(\\\"id_hash\\\")\",\n  \"nodecov(\\\"id_hash\\\")\",\n  \"absdiff(\\\"tenure\\\")\",\n  \"nodecov(\\\"tenure\\\")\"\n]\n\nFirst identify plausible formation mechanisms.\n\nFor every proposed mechanism:\n1. state the mechanism;\n2. cite the exact observed evidence that motivates it;\n3. provide the context-field keys used as evidence;\n4. translate the mechanism into one exact admissible ERGM term.\n\nThen construct 1--3 candidate ERGM specifications.\n\nRules:\n- every specification must include edges;\n- only use exact terms from the admissible universe;\n- do not invent attributes;\n- do not infer a mechanism solely because a corresponding ERGM term is available;\n- prefer mechanisms supported by domain context or observed network evidence;\n- avoid redundant terms;\n- use at most eight terms in a specification;\n- order specifications from most to least preferred.\n\nEvidence-key rules:\n- use dot-separated paths rooted at domain_description, basic, structural, or attributes;\n- every evidence_keys entry must resolve to a real field in the supplied context;\n- cite observed values faithfully; do not fabricate or alter numerical evidence.\n\nReturn exactly one JSON object with this schema (the ellipses describe values and\nare not literal output):\n\n{\n  \"network_summary\": \"one-sentence understanding of the network\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"...\",\n      \"evidence_keys\": [\n        \"...\"\n      ],\n      \"evidence\": \"...\",\n      \"term\": \"...\",\n      \"confidence\": \"high|medium|low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"...\"\n      ],\n      \"rationale\": \"...\"\n    }\n  ]\n}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1001
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1794616887-Ga0gZ7qnLK58csVaiq6o",
+ "content": "{\n  \"network_summary\": \"A sparse but fully connected directed workplace advice network shows modest reciprocity, mild local closure, some degree heterogeneity, and slight within-department concentration, while random badge color and hashed ID appear substantively uninformative.\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"Baseline sparsity of advice seeking: employees regularly ask only a small fraction of all possible coworkers for advice.\",\n      \"evidence_keys\": [\n        \"basic.density\",\n        \"basic.edges\",\n        \"basic.nodes\",\n        \"domain_description\"\n      ],\n      \"evidence\": \"The network is directed with 120 nodes and 448 edges, giving low density 0.03137254901960784; in a work-advice setting this supports a sparse baseline propensity to form ties.\",\n      \"term\": \"edges\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Reciprocal advice relations: if one employee regularly seeks advice from another, the reverse tie is somewhat more likely than by chance because advice relationships can become mutual through ongoing interaction.\",\n      \"evidence_keys\": [\n        \"structural.directed.reciprocity_edge_fraction\",\n        \"basic.directed\",\n        \"domain_description\"\n      ],\n      \"evidence\": \"The network is directed and the reciprocity edge fraction is 0.16517857142857142, indicating a nontrivial level of mutual dyads in advice exchange.\",\n      \"term\": \"mutual\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Triadic closure in advice seeking: employees may ask advice from coworkers connected through shared contacts, creating clustered local structures.\",\n      \"evidence_keys\": [\n        \"structural.closure.average_local_transitivity_undirected_collapse\",\n        \"structural.closure.global_transitivity_undirected_collapse\",\n        \"structural.closure.triangle_count_undirected_collapse\",\n        \"domain_description\"\n      ],\n      \"evidence\": \"Closure is present though modest: average local transitivity is 0.04728239353239353, global transitivity is 0.05604511808248149, and there are 53 undirected triangles, consistent with some tendency toward triadic closure in advice relations.\",\n      \"term\": \"gwesp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Shared-partner opportunity structure beyond closed triangles: employees with overlapping advice neighborhoods may be more likely to form ties even when closure is not fully completed.\",\n      \"evidence_keys\": [\n        \"structural.closure.average_local_transitivity_undirected_collapse\",\n        \"structural.closure.global_transitivity_undirected_collapse\",\n        \"structural.closure.triangle_count_undirected_collapse\",\n        \"domain_description\"\n      ],\n      \"evidence\": \"The presence of 53 triangles and positive transitivity values indicates overlapping local neighborhoods; in an advice network this can support dependence through shared partners, not only completed closure.\",\n      \"term\": \"gwdsp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"low\"\n    },\n    {\n      \"mechanism\": \"Departmental homophily: employees may preferentially seek advice within their own department because coworkers there share tasks, expertise, and routines.\",\n      \"evidence_keys\": [\n        \"attributes.node.department.within_group_edge_fraction\",\n        \"attributes.node.department.expected_chance_within_group_baseline\",\n        \"attributes.node.department.observed_to_chance_ratio\",\n        \"domain_description\"\n      ],\n      \"evidence\": \"Within-department ties account for 0.34598214285714285 of edges versus a chance baseline of 0.3277310924369748, with observed-to-chance ratio 1.0556891025641026, suggesting mild same-department concentration consistent with workplace advice seeking.\",\n      \"term\": \"nodematch(\\\"department\\\")\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Degree heterogeneity in advice activity: some employees seek advice from many others while others seek from few, consistent with variation in role demands or individual behavior.\",\n      \"evidence_keys\": [\n        \"structural.directed.outdegree.cv\",\n        \"structural.directed.outdegree.sd\",\n        \"structural.directed.outdegree.max\",\n        \"structural.directed.outdegree.mean\",\n        \"domain_description\"\n      ],\n      \"evidence\": \"Outdegree has mean 3.7333333333333334, sd 2.1643922559312143, cv 0.579747925695861, and max 10, indicating noticeable heterogeneity in sending advice ties.\",\n      \"term\": \"gwodegree(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Degree heterogeneity in advice popularity: some employees are sought out for advice more than others, consistent with uneven expertise or visibility.\",\n      \"evidence_keys\": [\n        \"structural.directed.indegree.cv\",\n        \"structural.directed.indegree.sd\",\n        \"structural.directed.indegree.max\",\n        \"structural.directed.indegree.mean\",\n        \"domain_description\"\n      ],\n      \"evidence\": \"Indegree has mean 3.7333333333333334, sd 1.9304431212179514, cv 0.5170829788976655, and max 9, indicating variation in how often employees are chosen as advice targets.\",\n      \"term\": \"gwidegree(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Tenure similarity may shape advice ties: employees with similar organizational experience could be more likely to interact for advice.\",\n      \"evidence_keys\": [\n        \"attributes.node.tenure.sd\",\n        \"attributes.node.tenure.min\",\n        \"attributes.node.tenure.max\",\n        \"domain_description\"\n      ],\n      \"evidence\": \"Tenure is a meaningful workplace attribute with variation (sd 0.9426762924975759, range -2.28 to 2.81), making similarity in tenure a plausible but currently weakly evidenced mechanism for advice seeking.\",\n      \"term\": \"absdiff(\\\"tenure\\\")\",\n      \"confidence\": \"low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"mutual\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"nodematch(\\\"department\\\")\",\n        \"gwidegree(decay=0.5, fixed=TRUE)\",\n        \"gwodegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Most preferred parsimonious specification combining the strongest supported mechanisms: sparse baseline density, nontrivial reciprocity, modest closure, slight within-department concentration, and heterogeneity in both advice seeking and being sought for advice.\"\n    },\n    {\n      \"rank\": 2,\n      \"terms\": [\n        \"edges\",\n        \"mutual\",\n        \"gwesp(decay=0.25, fixed=TRUE)\",\n        \"nodematch(\\\"department\\\")\",\n        \"gwidegree(decay=0.5, fixed=TRUE)\",\n        \"gwodegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Alternative to rank 1 using a lower fixed decay for transitive closure to capture relatively weak but present clustering while retaining reciprocity, departmental homophily, and degree heterogeneity.\"\n    },\n    {\n      \"rank\": 3,\n      \"terms\": [\n        \"edges\",\n        \"mutual\",\n        \"gwdsp(decay=0.5, fixed=TRUE)\",\n        \"nodematch(\\\"department\\\")\",\n        \"gwidegree(decay=0.5, fixed=TRUE)\",\n        \"gwodegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Alternative dependence specification replacing direct closure with shared-partner effects, suitable if overlapping advice neighborhoods matter more than completed triangles; still anchored by reciprocity, mild departmental homophily, and degree heterogeneity.\"\n    }\n  ]\n}",
+ "parsed": {
+  "network_summary": "A sparse but fully connected directed workplace advice network shows modest reciprocity, mild local closure, some degree heterogeneity, and slight within-department concentration, while random badge color and hashed ID appear substantively uninformative.",
+  "hypotheses": [
+   {
+    "mechanism": "Baseline sparsity of advice seeking: employees regularly ask only a small fraction of all possible coworkers for advice.",
+    "evidence_keys": [
+     "basic.density",
+     "basic.edges",
+     "basic.nodes",
+     "domain_description"
+    ],
+    "evidence": "The network is directed with 120 nodes and 448 edges, giving low density 0.03137254901960784; in a work-advice setting this supports a sparse baseline propensity to form ties.",
+    "term": "edges",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Reciprocal advice relations: if one employee regularly seeks advice from another, the reverse tie is somewhat more likely than by chance because advice relationships can become mutual through ongoing interaction.",
+    "evidence_keys": [
+     "structural.directed.reciprocity_edge_fraction",
+     "basic.directed",
+     "domain_description"
+    ],
+    "evidence": "The network is directed and the reciprocity edge fraction is 0.16517857142857142, indicating a nontrivial level of mutual dyads in advice exchange.",
+    "term": "mutual",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Triadic closure in advice seeking: employees may ask advice from coworkers connected through shared contacts, creating clustered local structures.",
+    "evidence_keys": [
+     "structural.closure.average_local_transitivity_undirected_collapse",
+     "structural.closure.global_transitivity_undirected_collapse",
+     "structural.closure.triangle_count_undirected_collapse",
+     "domain_description"
+    ],
+    "evidence": "Closure is present though modest: average local transitivity is 0.04728239353239353, global transitivity is 0.05604511808248149, and there are 53 undirected triangles, consistent with some tendency toward triadic closure in advice relations.",
+    "term": "gwesp(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Shared-partner opportunity structure beyond closed triangles: employees with overlapping advice neighborhoods may be more likely to form ties even when closure is not fully completed.",
+    "evidence_keys": [
+     "structural.closure.average_local_transitivity_undirected_collapse",
+     "structural.closure.global_transitivity_undirected_collapse",
+     "structural.closure.triangle_count_undirected_collapse",
+     "domain_description"
+    ],
+    "evidence": "The presence of 53 triangles and positive transitivity values indicates overlapping local neighborhoods; in an advice network this can support dependence through shared partners, not only completed closure.",
+    "term": "gwdsp(decay=0.5, fixed=TRUE)",
+    "confidence": "low"
+   },
+   {
+    "mechanism": "Departmental homophily: employees may preferentially seek advice within their own department because coworkers there share tasks, expertise, and routines.",
+    "evidence_keys": [
+     "attributes.node.department.within_group_edge_fraction",
+     "attributes.node.department.expected_chance_within_group_baseline",
+     "attributes.node.department.observed_to_chance_ratio",
+     "domain_description"
+    ],
+    "evidence": "Within-department ties account for 0.34598214285714285 of edges versus a chance baseline of 0.3277310924369748, with observed-to-chance ratio 1.0556891025641026, suggesting mild same-department concentration consistent with workplace advice seeking.",
+    "term": "nodematch(\"department\")",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Degree heterogeneity in advice activity: some employees seek advice from many others while others seek from few, consistent with variation in role demands or individual behavior.",
+    "evidence_keys": [
+     "structural.directed.outdegree.cv",
+     "structural.directed.outdegree.sd",
+     "structural.directed.outdegree.max",
+     "structural.directed.outdegree.mean",
+     "domain_description"
+    ],
+    "evidence": "Outdegree has mean 3.7333333333333334, sd 2.1643922559312143, cv 0.579747925695861, and max 10, indicating noticeable heterogeneity in sending advice ties.",
+    "term": "gwodegree(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Degree heterogeneity in advice popularity: some employees are sought out for advice more than others, consistent with uneven expertise or visibility.",
+    "evidence_keys": [
+     "structural.directed.indegree.cv",
+     "structural.directed.indegree.sd",
+     "structural.directed.indegree.max",
+     "structural.directed.indegree.mean",
+     "domain_description"
+    ],
+    "evidence": "Indegree has mean 3.7333333333333334, sd 1.9304431212179514, cv 0.5170829788976655, and max 9, indicating variation in how often employees are chosen as advice targets.",
+    "term": "gwidegree(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Tenure similarity may shape advice ties: employees with similar organizational experience could be more likely to interact for advice.",
+    "evidence_keys": [
+     "attributes.node.tenure.sd",
+     "attributes.node.tenure.min",
+     "attributes.node.tenure.max",
+     "domain_description"
+    ],
+    "evidence": "Tenure is a meaningful workplace attribute with variation (sd 0.9426762924975759, range -2.28 to 2.81), making similarity in tenure a plausible but currently weakly evidenced mechanism for advice seeking.",
+    "term": "absdiff(\"tenure\")",
+    "confidence": "low"
+   }
+  ],
+  "specifications": [
+   {
+    "rank": 1,
+    "terms": [
+     "edges",
+     "mutual",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "nodematch(\"department\")",
+     "gwidegree(decay=0.5, fixed=TRUE)",
+     "gwodegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Most preferred parsimonious specification combining the strongest supported mechanisms: sparse baseline density, nontrivial reciprocity, modest closure, slight within-department concentration, and heterogeneity in both advice seeking and being sought for advice."
+   },
+   {
+    "rank": 2,
+    "terms": [
+     "edges",
+     "mutual",
+     "gwesp(decay=0.25, fixed=TRUE)",
+     "nodematch(\"department\")",
+     "gwidegree(decay=0.5, fixed=TRUE)",
+     "gwodegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Alternative to rank 1 using a lower fixed decay for transitive closure to capture relatively weak but present clustering while retaining reciprocity, departmental homophily, and degree heterogeneity."
+   },
+   {
+    "rank": 3,
+    "terms": [
+     "edges",
+     "mutual",
+     "gwdsp(decay=0.5, fixed=TRUE)",
+     "nodematch(\"department\")",
+     "gwidegree(decay=0.5, fixed=TRUE)",
+     "gwodegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Alternative dependence specification replacing direct closure with shared-partner effects, suitable if overlapping advice neighborhoods matter more than completed triangles; still anchored by reciprocity, mild departmental homophily, and degree heterogeneity."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 1561,
+  "completion_tokens": 1730,
+  "reasoning_tokens": 0,
+  "total_tokens": 3291,
+  "cost_usd": 0.0298525
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 21.00171685218811
+  }
+ ],
+ "seconds": 21.002869606018066,
+ "prompt_sha256": "955ac7a6eff4f4cc209be796269147792f767834b7fedbd5bea7669643b04d1f"
+}

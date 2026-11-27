@@ -1,0 +1,64 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "Propose guarded ERGM edits and return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "You are the Stage-III refinement component of FORGE. The aim is a network formation theory for this system, written as an ERGM: a set of mechanisms that reproduces the observed network and is the best-supported such account, with no unsupported mechanisms.\n\nHow models are judged (by statistical tools, never by you):\n1. A model must be estimable, its estimation must converge, and its simulated density must be within 25% of the observed density; otherwise it is discarded.\n2. Adequacy: a simulation-based goodness-of-fit test on the degree, shared-partner and geodesic-distance distributions. The model is adequate when the test does not reject it (GOF p >= 0.05).\n3. An adequate model always beats an inadequate one. Of two inadequate models, the one with the smaller worst standardized residual (max |z|) wins. Of two adequate models, the one with the lower BIC wins.\nThe current model is replaced only by a model that wins under these rules.\n\nDataset: network_54596\n\nDomain description: Nodes are synthetic actors and a directed edge represents a binary relation from one actor to another. Each actor has two categorical labels (group, team) and two numeric attributes (x, score). Only graph-derived evidence and the displayed actor attributes are supplied.\n\nObserved network evidence:\n{\"basic\": {\"density\": 0.03137254901960784, \"directed\": true, \"edges\": 448, \"isolates\": 0, \"nodes\": 120}, \"structural\": {\"closure\": {\"average_local_transitivity_undirected_collapse\": 0.04728239353239353, \"global_transitivity_undirected_collapse\": 0.05604511808248149, \"triangle_count_undirected_collapse\": 53}, \"components\": {\"count\": 1, \"largest_fraction\": 1}, \"degree\": {\"cv\": 0.40082167257432844, \"max\": 16, \"mean\": 7.466666666666667, \"median\": 7.5, \"min\": 1, \"sd\": 2.9928018218883192}, \"directed\": {\"indegree\": {\"cv\": 0.5170829788976655, \"max\": 9, \"mean\": 3.7333333333333334, \"sd\": 1.9304431212179514}, \"outdegree\": {\"cv\": 0.579747925695861, \"max\": 10, \"mean\": 3.7333333333333334, \"sd\": 2.1643922559312143}, \"reciprocity_edge_fraction\": 0.16517857142857142}}}\n\nAvailable attributes and dyadic covariates:\n{\"excluded_nonstructural_fields\": [], \"node\": {\"group\": {\"expected_chance_within_group_baseline\": 0.24369747899159663, \"known_count\": 120, \"level_count\": 4, \"levels\": [{\"count\": 30, \"level\": \"1\"}, {\"count\": 30, \"level\": \"2\"}, {\"count\": 30, \"level\": \"3\"}, {\"count\": 30, \"level\": \"4\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 0.943426724137931, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.22991071428571427}, \"score\": {\"known_count\": 120, \"max\": 2.81, \"mean\": 0.04524999999999999, \"median\": -0.01, \"min\": -2.28, \"missing_count\": 0, \"sd\": 0.9426762924975759, \"type\": \"numeric\"}, \"team\": {\"expected_chance_within_group_baseline\": 0.3277310924369748, \"known_count\": 120, \"level_count\": 3, \"levels\": [{\"count\": 40, \"level\": \"1\"}, {\"count\": 40, \"level\": \"2\"}, {\"count\": 40, \"level\": \"3\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 1.0556891025641026, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.34598214285714285}, \"x\": {\"known_count\": 120, \"max\": 2.65, \"mean\": -0.006916666666666663, \"median\": -0.015, \"min\": -2.48, \"missing_count\": 0, \"sd\": 1.0645958682735426, \"type\": \"numeric\"}}, \"usable_edge_covariates\": [], \"usable_node_covariates\": [\"group\", \"score\", \"team\", \"x\"]}\n\nFormation mechanisms hypothesised in Stage I:\n- Baseline tie scarcity: actors form directed ties infrequently overall.: edges\n- Reciprocity: actors have some tendency to return received ties.: mutual\n- Triadic closure: actors are somewhat more likely to connect when they share partners/neighborhood overlap.: gwesp(decay=0.5, fixed=TRUE)\n- Shared-partner opportunity structure beyond closed triangles may shape tie formation.: gwdsp(decay=0.5, fixed=TRUE)\n- Mild degree heterogeneity in incoming ties: some actors attract more ties than others, but without extreme concentration.: gwidegree(decay=0.5, fixed=TRUE)\n- Mild degree heterogeneity in outgoing ties: some actors send more ties than others, but without extreme concentration.: gwodegree(decay=0.5, fixed=TRUE)\n- Weak team homophily: actors are slightly more likely to tie within the same team.: nodematch(\"team\")\n- Group homophily is not supported; if anything, actors are slightly less likely to tie within group.: nodematch(\"group\")\n\nCURRENT MODEL (3 terms, limit 8): edges + mutual + nodematch(\"team\")\nStatus: [ADEQUATE; GOF p=0.15; max|z|=2.80; BIC=3938.9]\n\nFitted coefficients of the current model:\nedges: estimate=-3.6089, se=0.0641, estimate/se=-56.33\nmutual: estimate=+1.9382, se=0.213, estimate/se=+9.10\nnodematch.team: estimate=+0.0770, se=0.0962, estimate/se=+0.80\n\nGoodness-of-fit residuals of the current model, by statistic family (positive z: the observed network has more of this than the model simulates):\n[ideg] largest |z| = 2.80\n  6: observed=19, simulated_mean=10.6, z=+2.80\n  5: observed=12, simulated_mean=17.9, z=-1.67\n  3: observed=21, simulated_mean=24.9, z=-0.87\n  1: observed=13, simulated_mean=10.7, z=+0.67\n[odeg] largest |z| = 2.24\n  4: observed=13, simulated_mean=23.4, z=-2.24\n  1: observed=16, simulated_mean=10.3, z=+1.73\n  9: observed=3, simulated_mean=1.13, z=+1.64\n  3: observed=29, simulated_mean=25, z=+0.87\n[espart] largest |z| = 0.71\n  .OTP2: observed=4, simulated_mean=2.57, z=+0.71\n  .OTP1: observed=43, simulated_mean=46.9, z=-0.37\n  .OTP0: observed=401, simulated_mean=397, z=+0.23\n  .OTP3: observed=0, simulated_mean=0.11, z=-0.19\n[dist] largest |z| = 0.84\n  4: observed=4453, simulated_mean=4.67e+03, z=-0.84\n  10: observed=1, simulated_mean=0.22, z=+0.82\n  7: observed=189, simulated_mean=118, z=+0.77\n  8: observed=36, simulated_mean=18.4, z=+0.67\n\nEvery model evaluated so far in this search (never propose any of these again):\n#1 [ADEQUATE; GOF p=0.25; max|z|=2.76; BIC=3966.4] edges + mutual + gwesp(decay=0.5, fixed=TRUE) + gwidegree(decay=0.5, fixed=TRUE) + gwodegree(decay=0.5, fixed=TRUE) + nodematch(\"team\")\n#2 [ADEQUATE; GOF p=0.28; max|z|=2.66; BIC=3950.4] edges + mutual + gwesp(decay=0.5, fixed=TRUE) + nodematch(\"team\")\n#3 [ADEQUATE; GOF p=0.27; max|z|=2.54; BIC=3956.5] edges + mutual + gwdsp(decay=0.5, fixed=TRUE) + gwidegree(decay=0.5, fixed=TRUE) + gwodegree(decay=0.5, fixed=TRUE)\n#4 [ADEQUATE; GOF p=0.15; max|z|=2.80; BIC=3938.9] edges + mutual + nodematch(\"team\")   <-- CURRENT MODEL\n\nThe current model IS adequate, so the task is now support and parsimony (lower BIC):\n- add a substantively plausible mechanism that the domain description or the attribute and dyadic-covariate evidence points to and that the model does not yet represent; such effects can carry large likelihood gains that the structural goodness-of-fit statistics cannot see; or\n- remove or replace a term whose |estimate/se| is small, since BIC charges for every term that is not pulling its weight.\n\nAlso: learn from the evaluated models above (which terms helped, which made estimation fail); when the model is at the term limit use replace or remove; prefer mechanisms that are substantively plausible for this domain and do not add a term only because it is available.\n\nAdmissible exact terms:\nedges\nmutual\ngwesp(decay=0.5, fixed=TRUE)\ngwesp(decay=0.25, fixed=TRUE)\ngwdsp(decay=0.5, fixed=TRUE)\ngwidegree(decay=0.5, fixed=TRUE)\ngwodegree(decay=0.5, fixed=TRUE)\nnodematch(\"group\")\nabsdiff(\"score\")\nnodecov(\"score\")\nnodematch(\"team\")\nabsdiff(\"x\")\nnodecov(\"x\")\n\nPropose three different single edits of the CURRENT MODEL, ordered from most to least promising. Each edit adds one term, removes one term, or replaces one term. Never remove edges. Never include two decay settings from the same geometrically weighted family, or two nodematch variants of the same attribute.\n\nReturn JSON only: {\"diagnosis\":\"one or two sentences on what the current theory fails to explain or which part of it is unsupported\",\"edits\":[{\"edit_type\":\"add|remove|replace\",\"term_removed\":null,\"term_added\":null,\"rationale\":\"brief reason\"}]}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1003
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1794617093-kCBAIHyY8gJwBOejPrey",
+ "content": "{\"diagnosis\":\"The current model is already adequate, so the main issue is support and parsimony: nodematch(\\\"team\\\") is weakly estimated and may be an unnecessary BIC cost. Structural additions involving closure or degree spread have already failed to improve BIC in nearby models, so the best next moves are to test whether the weak team effect can be dropped or replaced by a more directly supported actor-attribute mechanism.\",\"edits\":[{\"edit_type\":\"remove\",\"term_removed\":\"nodematch(\\\"team\\\")\",\"term_added\":null,\"rationale\":\"This term has very weak support in the current fit (estimate/se about 0.80). Since the model is already adequate, dropping an unsupported term is the cleanest route to a lower BIC if adequacy is retained.\"},{\"edit_type\":\"replace\",\"term_removed\":\"nodematch(\\\"team\\\")\",\"term_added\":\"nodecov(\\\"score\\\")\",\"rationale\":\"If team similarity is not doing real work, a sender/receiver activity effect tied to score is a more defensible alternative than extra structure: numeric heterogeneity can capture systematic variation in tie propensity that the degree GOF residuals hint at, while keeping the model compact.\"},{\"edit_type\":\"replace\",\"term_removed\":\"nodematch(\\\"team\\\")\",\"term_added\":\"absdiff(\\\"x\\\")\",\"rationale\":\"A distance-in-attributes mechanism is a plausible substitute for weak team homophily. If ties are organized by similarity on x rather than nominal team membership, this replacement could improve likelihood without adding complexity beyond the current term count.\"}]}",
+ "parsed": {
+  "diagnosis": "The current model is already adequate, so the main issue is support and parsimony: nodematch(\"team\") is weakly estimated and may be an unnecessary BIC cost. Structural additions involving closure or degree spread have already failed to improve BIC in nearby models, so the best next moves are to test whether the weak team effect can be dropped or replaced by a more directly supported actor-attribute mechanism.",
+  "edits": [
+   {
+    "edit_type": "remove",
+    "term_removed": "nodematch(\"team\")",
+    "term_added": null,
+    "rationale": "This term has very weak support in the current fit (estimate/se about 0.80). Since the model is already adequate, dropping an unsupported term is the cleanest route to a lower BIC if adequacy is retained."
+   },
+   {
+    "edit_type": "replace",
+    "term_removed": "nodematch(\"team\")",
+    "term_added": "nodecov(\"score\")",
+    "rationale": "If team similarity is not doing real work, a sender/receiver activity effect tied to score is a more defensible alternative than extra structure: numeric heterogeneity can capture systematic variation in tie propensity that the degree GOF residuals hint at, while keeping the model compact."
+   },
+   {
+    "edit_type": "replace",
+    "term_removed": "nodematch(\"team\")",
+    "term_added": "absdiff(\"x\")",
+    "rationale": "A distance-in-attributes mechanism is a plausible substitute for weak team homophily. If ties are organized by similarity on x rather than nominal team membership, this replacement could improve likelihood without adding complexity beyond the current term count."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 2511,
+  "completion_tokens": 324,
+  "reasoning_tokens": 0,
+  "total_tokens": 2835,
+  "cost_usd": 0.0111375
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 5.748110294342041
+  }
+ ],
+ "seconds": 5.7491295337677,
+ "prompt_sha256": "2b2f9f725972943240da6dfc4b94ae9f1042cb3b32a666aae32f91eb623adbb5"
+}

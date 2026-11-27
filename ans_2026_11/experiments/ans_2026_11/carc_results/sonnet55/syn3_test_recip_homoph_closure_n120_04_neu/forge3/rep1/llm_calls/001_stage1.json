@@ -1,0 +1,147 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are FORGE Stage I. Infer plausible network-formation mechanisms from the supplied domain context and observed network evidence, map them to admissible ERGM terms, and construct parsimonious candidate specifications. Return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "Dataset:\nnetwork_76759\n\nDomain description:\nNodes are synthetic actors and a directed edge represents a binary relation from one actor to another. Each actor has two categorical labels (group, team) and two numeric attributes (x, score). Only graph-derived evidence and the displayed actor attributes are supplied.\n\nObserved network evidence:\n{\n  \"basic\": {\n    \"density\": 0.02457983193277311,\n    \"directed\": true,\n    \"edges\": 351,\n    \"isolates\": 0,\n    \"nodes\": 120\n  },\n  \"structural\": {\n    \"closure\": {\n      \"average_local_transitivity_undirected_collapse\": 0.11312530062530063,\n      \"global_transitivity_undirected_collapse\": 0.09683098591549295,\n      \"triangle_count_undirected_collapse\": 55\n    },\n    \"components\": {\n      \"count\": 1,\n      \"largest_fraction\": 1\n    },\n    \"degree\": {\n      \"cv\": 0.48736153229639356,\n      \"max\": 13,\n      \"mean\": 5.85,\n      \"median\": 6,\n      \"min\": 1,\n      \"sd\": 2.851064963933902\n    },\n    \"directed\": {\n      \"indegree\": {\n        \"cv\": 0.6223401280404283,\n        \"max\": 8,\n        \"mean\": 2.925,\n        \"sd\": 1.8203448745182527\n      },\n      \"outdegree\": {\n        \"cv\": 0.6317386105781254,\n        \"max\": 9,\n        \"mean\": 2.9249999999999994,\n        \"sd\": 1.8478354359410165\n      },\n      \"reciprocity_edge_fraction\": 0.19373219373219372\n    }\n  }\n}\n\nAvailable node/edge attributes:\n{\n  \"excluded_nonstructural_fields\": [],\n  \"node\": {\n    \"group\": {\n      \"expected_chance_within_group_baseline\": 0.24369747899159663,\n      \"known_count\": 120,\n      \"level_count\": 4,\n      \"levels\": [\n        {\n          \"count\": 30,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"3\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"4\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 2.127713920817369,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.5185185185185185\n    },\n    \"score\": {\n      \"known_count\": 120,\n      \"max\": 2.22,\n      \"mean\": 0.06066666666666664,\n      \"median\": -0.005,\n      \"min\": -2.49,\n      \"missing_count\": 0,\n      \"sd\": 0.9401293790216961,\n      \"type\": \"numeric\"\n    },\n    \"team\": {\n      \"expected_chance_within_group_baseline\": 0.3277310924369748,\n      \"known_count\": 120,\n      \"level_count\": 3,\n      \"levels\": [\n        {\n          \"count\": 40,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"3\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 0.7997662356636716,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.2621082621082621\n    },\n    \"x\": {\n      \"known_count\": 120,\n      \"max\": 2.63,\n      \"mean\": 0.014916666666666665,\n      \"median\": -0.095,\n      \"min\": -1.81,\n      \"missing_count\": 0,\n      \"sd\": 0.9837443439093663,\n      \"type\": \"numeric\"\n    }\n  },\n  \"usable_edge_covariates\": [],\n  \"usable_node_covariates\": [\n    \"group\",\n    \"score\",\n    \"team\",\n    \"x\"\n  ]\n}\n\nAdmissible exact ERGM terms:\n[\n  \"edges\",\n  \"mutual\",\n  \"gwesp(decay=0.5, fixed=TRUE)\",\n  \"gwesp(decay=0.25, fixed=TRUE)\",\n  \"gwdsp(decay=0.5, fixed=TRUE)\",\n  \"gwidegree(decay=0.5, fixed=TRUE)\",\n  \"gwodegree(decay=0.5, fixed=TRUE)\",\n  \"nodematch(\\\"group\\\")\",\n  \"absdiff(\\\"score\\\")\",\n  \"nodecov(\\\"score\\\")\",\n  \"nodematch(\\\"team\\\")\",\n  \"absdiff(\\\"x\\\")\",\n  \"nodecov(\\\"x\\\")\"\n]\n\nFirst identify plausible formation mechanisms.\n\nFor every proposed mechanism:\n1. state the mechanism;\n2. cite the exact observed evidence that motivates it;\n3. provide the context-field keys used as evidence;\n4. translate the mechanism into one exact admissible ERGM term.\n\nThen construct 1--3 candidate ERGM specifications.\n\nRules:\n- every specification must include edges;\n- only use exact terms from the admissible universe;\n- do not invent attributes;\n- do not infer a mechanism solely because a corresponding ERGM term is available;\n- prefer mechanisms supported by domain context or observed network evidence;\n- avoid redundant terms;\n- use at most eight terms in a specification;\n- order specifications from most to least preferred.\n\nEvidence-key rules:\n- use dot-separated paths rooted at domain_description, basic, structural, or attributes;\n- every evidence_keys entry must resolve to a real field in the supplied context;\n- cite observed values faithfully; do not fabricate or alter numerical evidence.\n\nReturn exactly one JSON object with this schema (the ellipses describe values and\nare not literal output):\n\n{\n  \"network_summary\": \"one-sentence understanding of the network\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"...\",\n      \"evidence_keys\": [\n        \"...\"\n      ],\n      \"evidence\": \"...\",\n      \"term\": \"...\",\n      \"confidence\": \"high|medium|low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"...\"\n      ],\n      \"rationale\": \"...\"\n    }\n  ]\n}"
+  }
+ ],
+ "settings": {
+  "model": "anthropic/claude-sonnet-5.5",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1001
+ },
+ "parameters_dropped": [],
+ "model_returned": "anthropic/claude-sonnet-5.5",
+ "provider": "Claude Platform on AWS",
+ "response_id": "gen-1794959075-uyMhfGL1iI35QojSCzDS",
+ "content": "{\n  \"network_summary\": \"A sparse, connected directed network of 120 synthetic actors (density about 0.025, 351 edges) with modest reciprocity, weak clustering, moderate degree heterogeneity, and strong within-group but not within-team homophily.\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"Group homophily: actors preferentially send ties to actors in the same group.\",\n      \"evidence_keys\": [\n        \"attributes.node.group.within_group_edge_fraction\",\n        \"attributes.node.group.expected_chance_within_group_baseline\",\n        \"attributes.node.group.observed_to_chance_ratio\"\n      ],\n      \"evidence\": \"Within-group edge fraction is 0.5185 against a chance baseline of 0.2437, a ratio of 2.13.\",\n      \"term\": \"nodematch(\\\"group\\\")\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Reciprocity: directed ties are returned at more than a chance rate.\",\n      \"evidence_keys\": [\n        \"structural.directed.reciprocity_edge_fraction\",\n        \"basic.density\"\n      ],\n      \"evidence\": \"Reciprocity edge fraction is 0.1937 while density is only 0.0246, so mutual dyads are far more common than chance.\",\n      \"term\": \"mutual\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Triadic closure: shared partners increase tie formation, giving local clustering beyond what density alone predicts.\",\n      \"evidence_keys\": [\n        \"structural.closure.global_transitivity_undirected_collapse\",\n        \"structural.closure.average_local_transitivity_undirected_collapse\",\n        \"structural.closure.triangle_count_undirected_collapse\",\n        \"basic.density\"\n      ],\n      \"evidence\": \"Global transitivity is 0.0968 and average local transitivity is 0.113, with 55 triangles. These are several times the density of 0.0246, though in absolute terms the clustering is modest.\",\n      \"term\": \"gwesp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Heterogeneous popularity (indegree): some actors attract more incoming ties than others.\",\n      \"evidence_keys\": [\n        \"structural.directed.indegree.cv\",\n        \"structural.directed.indegree.max\",\n        \"structural.directed.indegree.mean\"\n      ],\n      \"evidence\": \"Indegree has mean 2.925, SD 1.82, CV 0.622, and max 8, which indicates moderate spread in popularity.\",\n      \"term\": \"gwidegree(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"low\"\n    },\n    {\n      \"mechanism\": \"Heterogeneous activity (outdegree): some actors send more ties than others.\",\n      \"evidence_keys\": [\n        \"structural.directed.outdegree.cv\",\n        \"structural.directed.outdegree.max\",\n        \"structural.directed.outdegree.mean\"\n      ],\n      \"evidence\": \"Outdegree has mean 2.925, SD 1.85, CV 0.632, and max 9, which indicates moderate spread in activity.\",\n      \"term\": \"gwodegree(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"low\"\n    },\n    {\n      \"mechanism\": \"Team does not drive tie formation: the within-team fraction is below chance, so a team-matching effect is not expected to be positive. Any apparent team clustering is likely a by-product of the group structure.\",\n      \"evidence_keys\": [\n        \"attributes.node.team.within_group_edge_fraction\",\n        \"attributes.node.team.expected_chance_within_group_baseline\",\n        \"attributes.node.team.observed_to_chance_ratio\"\n      ],\n      \"evidence\": \"Within-team edge fraction is 0.2621 against a chance baseline of 0.3277, a ratio of 0.80. This is a weak signal, so the term is included only as a control.\",\n      \"term\": \"nodematch(\\\"team\\\")\",\n      \"confidence\": \"low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"mutual\",\n        \"nodematch(\\\"group\\\")\",\n        \"gwesp(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"This is the core parsimonious model. It covers the three best-supported mechanisms: reciprocity, group homophily, and triadic closure. The edges term sets the baseline density.\"\n    },\n    {\n      \"rank\": 2,\n      \"terms\": [\n        \"edges\",\n        \"mutual\",\n        \"nodematch(\\\"group\\\")\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"gwidegree(decay=0.5, fixed=TRUE)\",\n        \"gwodegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"This extends the core model with degree-distribution terms to capture the moderate heterogeneity in in- and outdegree. It tests whether popularity or activity effects remain after reciprocity, homophily, and closure are accounted for.\"\n    },\n    {\n      \"rank\": 3,\n      \"terms\": [\n        \"edges\",\n        \"mutual\",\n        \"nodematch(\\\"group\\\")\",\n        \"nodematch(\\\"team\\\")\",\n        \"gwesp(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"This adds a team-matching control to the core model, to check whether team has any effect separate from group.\"\n    }\n  ]\n}",
+ "parsed": {
+  "network_summary": "A sparse, connected directed network of 120 synthetic actors (density about 0.025, 351 edges) with modest reciprocity, weak clustering, moderate degree heterogeneity, and strong within-group but not within-team homophily.",
+  "hypotheses": [
+   {
+    "mechanism": "Group homophily: actors preferentially send ties to actors in the same group.",
+    "evidence_keys": [
+     "attributes.node.group.within_group_edge_fraction",
+     "attributes.node.group.expected_chance_within_group_baseline",
+     "attributes.node.group.observed_to_chance_ratio"
+    ],
+    "evidence": "Within-group edge fraction is 0.5185 against a chance baseline of 0.2437, a ratio of 2.13.",
+    "term": "nodematch(\"group\")",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Reciprocity: directed ties are returned at more than a chance rate.",
+    "evidence_keys": [
+     "structural.directed.reciprocity_edge_fraction",
+     "basic.density"
+    ],
+    "evidence": "Reciprocity edge fraction is 0.1937 while density is only 0.0246, so mutual dyads are far more common than chance.",
+    "term": "mutual",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Triadic closure: shared partners increase tie formation, giving local clustering beyond what density alone predicts.",
+    "evidence_keys": [
+     "structural.closure.global_transitivity_undirected_collapse",
+     "structural.closure.average_local_transitivity_undirected_collapse",
+     "structural.closure.triangle_count_undirected_collapse",
+     "basic.density"
+    ],
+    "evidence": "Global transitivity is 0.0968 and average local transitivity is 0.113, with 55 triangles. These are several times the density of 0.0246, though in absolute terms the clustering is modest.",
+    "term": "gwesp(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Heterogeneous popularity (indegree): some actors attract more incoming ties than others.",
+    "evidence_keys": [
+     "structural.directed.indegree.cv",
+     "structural.directed.indegree.max",
+     "structural.directed.indegree.mean"
+    ],
+    "evidence": "Indegree has mean 2.925, SD 1.82, CV 0.622, and max 8, which indicates moderate spread in popularity.",
+    "term": "gwidegree(decay=0.5, fixed=TRUE)",
+    "confidence": "low"
+   },
+   {
+    "mechanism": "Heterogeneous activity (outdegree): some actors send more ties than others.",
+    "evidence_keys": [
+     "structural.directed.outdegree.cv",
+     "structural.directed.outdegree.max",
+     "structural.directed.outdegree.mean"
+    ],
+    "evidence": "Outdegree has mean 2.925, SD 1.85, CV 0.632, and max 9, which indicates moderate spread in activity.",
+    "term": "gwodegree(decay=0.5, fixed=TRUE)",
+    "confidence": "low"
+   },
+   {
+    "mechanism": "Team does not drive tie formation: the within-team fraction is below chance, so a team-matching effect is not expected to be positive. Any apparent team clustering is likely a by-product of the group structure.",
+    "evidence_keys": [
+     "attributes.node.team.within_group_edge_fraction",
+     "attributes.node.team.expected_chance_within_group_baseline",
+     "attributes.node.team.observed_to_chance_ratio"
+    ],
+    "evidence": "Within-team edge fraction is 0.2621 against a chance baseline of 0.3277, a ratio of 0.80. This is a weak signal, so the term is included only as a control.",
+    "term": "nodematch(\"team\")",
+    "confidence": "low"
+   }
+  ],
+  "specifications": [
+   {
+    "rank": 1,
+    "terms": [
+     "edges",
+     "mutual",
+     "nodematch(\"group\")",
+     "gwesp(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "This is the core parsimonious model. It covers the three best-supported mechanisms: reciprocity, group homophily, and triadic closure. The edges term sets the baseline density."
+   },
+   {
+    "rank": 2,
+    "terms": [
+     "edges",
+     "mutual",
+     "nodematch(\"group\")",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "gwidegree(decay=0.5, fixed=TRUE)",
+     "gwodegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "This extends the core model with degree-distribution terms to capture the moderate heterogeneity in in- and outdegree. It tests whether popularity or activity effects remain after reciprocity, homophily, and closure are accounted for."
+   },
+   {
+    "rank": 3,
+    "terms": [
+     "edges",
+     "mutual",
+     "nodematch(\"group\")",
+     "nodematch(\"team\")",
+     "gwesp(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "This adds a team-matching control to the core model, to check whether team has any effect separate from group."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 2135,
+  "completion_tokens": 1866,
+  "reasoning_tokens": 0,
+  "total_tokens": 4001,
+  "cost_usd": 0.02293
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 10.675760984420776
+  }
+ ],
+ "seconds": 10.676612377166748,
+ "prompt_sha256": "fed021b4329a69e993390a7c6e85b11444180f4ec09c7367e51882dfac9f9337"
+}

@@ -1,0 +1,168 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are FORGE Stage I. Infer plausible network-formation mechanisms from the supplied domain context and observed network evidence, map them to admissible ERGM terms, and construct parsimonious candidate specifications. Return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "Dataset:\nflorentine\n\nDomain description:\nNodes are elite Florentine families and an undirected edge records a marriage tie between two families. Business ties between the same families are available as a dyadic covariate. Wealth, priorates, and total recorded ties are numeric family attributes.\n\nObserved network evidence:\n{\n  \"basic\": {\n    \"density\": 0.16666666666666666,\n    \"directed\": false,\n    \"edges\": 20,\n    \"isolates\": 1,\n    \"nodes\": 16\n  },\n  \"structural\": {\n    \"closure\": {\n      \"average_local_transitivity_undirected_collapse\": 0.15,\n      \"global_transitivity_undirected_collapse\": 0.19148936170212766,\n      \"triangle_count_undirected_collapse\": 3\n    },\n    \"components\": {\n      \"count\": 2,\n      \"largest_fraction\": 0.9375\n    },\n    \"degree\": {\n      \"cv\": 0.6022181221672648,\n      \"max\": 6,\n      \"mean\": 2.5,\n      \"median\": 3,\n      \"min\": 0,\n      \"sd\": 1.505545305418162\n    }\n  }\n}\n\nAvailable node/edge attributes:\n{\n  \"dyadic\": {\n    \"business\": {\n      \"covariate_density\": 0.125,\n      \"covariate_ties\": 15,\n      \"description\": \"business ties between the same families\",\n      \"name\": \"business\",\n      \"share_of_covariate_ties_with_network_tie\": 0.5333333333333333,\n      \"share_of_network_ties_with_covariate_tie\": 0.4,\n      \"type\": \"binary dyadic covariate\"\n    }\n  },\n  \"excluded_nonstructural_fields\": [],\n  \"node\": {\n    \"priorates\": {\n      \"known_count\": 16,\n      \"max\": 74,\n      \"mean\": 25.9375,\n      \"median\": 21.5,\n      \"min\": 0,\n      \"missing_count\": 0,\n      \"sd\": 25.893290636765347,\n      \"type\": \"numeric\"\n    },\n    \"totalties\": {\n      \"known_count\": 16,\n      \"max\": 54,\n      \"mean\": 13.875,\n      \"median\": 9,\n      \"min\": 1,\n      \"missing_count\": 0,\n      \"sd\": 13.970802887927857,\n      \"type\": \"numeric\"\n    },\n    \"wealth\": {\n      \"known_count\": 16,\n      \"max\": 146,\n      \"mean\": 42.5625,\n      \"median\": 39,\n      \"min\": 3,\n      \"missing_count\": 0,\n      \"sd\": 36.87450564640381,\n      \"type\": \"numeric\"\n    }\n  },\n  \"usable_edge_covariates\": [\n    \"business\"\n  ],\n  \"usable_node_covariates\": [\n    \"priorates\",\n    \"totalties\",\n    \"wealth\"\n  ]\n}\n\nAdmissible exact ERGM terms:\n[\n  \"edges\",\n  \"gwesp(decay=0.25, fixed=TRUE)\",\n  \"gwdsp(decay=0.25, fixed=TRUE)\",\n  \"gwesp(decay=0.5, fixed=TRUE)\",\n  \"gwdsp(decay=0.5, fixed=TRUE)\",\n  \"gwdegree(decay=0.25, fixed=TRUE)\",\n  \"gwdegree(decay=0.5, fixed=TRUE)\",\n  \"twopath\",\n  \"nodecov(\\\"priorates\\\")\",\n  \"absdiff(\\\"priorates\\\")\",\n  \"nodecov(\\\"totalties\\\")\",\n  \"absdiff(\\\"totalties\\\")\",\n  \"nodecov(\\\"wealth\\\")\",\n  \"absdiff(\\\"wealth\\\")\",\n  \"gwesp(decay=1, fixed=TRUE)\",\n  \"gwdsp(decay=1, fixed=TRUE)\",\n  \"gwdegree(decay=1, fixed=TRUE)\",\n  \"isolates\",\n  \"degree(1)\",\n  \"edgecov(\\\"business\\\")\"\n]\n\nFirst identify plausible formation mechanisms.\n\nFor every proposed mechanism:\n1. state the mechanism;\n2. cite the exact observed evidence that motivates it;\n3. provide the context-field keys used as evidence;\n4. translate the mechanism into one exact admissible ERGM term.\n\nThen construct 1--3 candidate ERGM specifications.\n\nRules:\n- every specification must include edges;\n- only use exact terms from the admissible universe;\n- do not invent attributes;\n- do not infer a mechanism solely because a corresponding ERGM term is available;\n- prefer mechanisms supported by domain context or observed network evidence;\n- avoid redundant terms;\n- use at most eight terms in a specification;\n- order specifications from most to least preferred.\n\nEvidence-key rules:\n- use dot-separated paths rooted at domain_description, basic, structural, or attributes;\n- every evidence_keys entry must resolve to a real field in the supplied context;\n- cite observed values faithfully; do not fabricate or alter numerical evidence.\n\nReturn exactly one JSON object with this schema (the ellipses describe values and\nare not literal output):\n\n{\n  \"network_summary\": \"one-sentence understanding of the network\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"...\",\n      \"evidence_keys\": [\n        \"...\"\n      ],\n      \"evidence\": \"...\",\n      \"term\": \"...\",\n      \"confidence\": \"high|medium|low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"...\"\n      ],\n      \"rationale\": \"...\"\n    }\n  ]\n}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 2001
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1794608236-LHCrAGI85MZTPFjiYuN8",
+ "content": "{\n  \"network_summary\": \"The Florentine marriage network is a sparse undirected alliance network among elite families, with moderate degree inequality, one isolate, limited but nonzero triadic closure, and substantial overlap between marriage and business ties.\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"Baseline sparsity in marriage alliances: families form relatively few marriage ties overall.\",\n      \"evidence_keys\": [\n        \"basic.density\",\n        \"basic.edges\",\n        \"basic.nodes\"\n      ],\n      \"evidence\": \"The network has density 0.16666666666666666 with 20 edges among 16 nodes, indicating that marriage ties are relatively sparse.\",\n      \"term\": \"edges\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Interlocking economic and marital alliances: business-connected families are more likely to also be linked by marriage.\",\n      \"evidence_keys\": [\n        \"attributes.dyadic.business.covariate_ties\",\n        \"attributes.dyadic.business.share_of_covariate_ties_with_network_tie\",\n        \"attributes.dyadic.business.share_of_network_ties_with_covariate_tie\"\n      ],\n      \"evidence\": \"There are 15 business ties, 0.5333333333333333 of which coincide with a marriage tie, and 0.4 of marriage ties have a business tie, indicating strong overlap between the two relation types.\",\n      \"term\": \"edgecov(\\\"business\\\")\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Triadic closure among elite families: marriages are somewhat more likely when families share common marital partners.\",\n      \"evidence_keys\": [\n        \"structural.closure.triangle_count_undirected_collapse\",\n        \"structural.closure.global_transitivity_undirected_collapse\",\n        \"structural.closure.average_local_transitivity_undirected_collapse\"\n      ],\n      \"evidence\": \"The network contains 3 triangles, with global transitivity 0.19148936170212766 and average local transitivity 0.15, showing modest but nonzero closure.\",\n      \"term\": \"gwesp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Open two-path opportunity or brokerage structure: marriages may connect families that are at distance two even when closure is limited.\",\n      \"evidence_keys\": [\n        \"structural.closure.global_transitivity_undirected_collapse\",\n        \"structural.closure.triangle_count_undirected_collapse\",\n        \"structural.components.count\"\n      ],\n      \"evidence\": \"Closure is limited rather than strong (global transitivity 0.19148936170212766; only 3 triangles) while the network is largely connected aside from 2 components, leaving room for open two-path structures.\",\n      \"term\": \"gwdsp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"low\"\n    },\n    {\n      \"mechanism\": \"Degree heterogeneity or centralization: some families are much more marriage-connected than others.\",\n      \"evidence_keys\": [\n        \"structural.degree.max\",\n        \"structural.degree.min\",\n        \"structural.degree.sd\",\n        \"structural.degree.cv\"\n      ],\n      \"evidence\": \"Degree ranges from 0 to 6 with standard deviation 1.505545305418162 and coefficient of variation 0.6022181221672648, indicating meaningful heterogeneity in marriage activity across families.\",\n      \"term\": \"gwdegree(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Residual social exclusion or nonparticipation: at least one family is entirely outside the marriage alliance structure.\",\n      \"evidence_keys\": [\n        \"basic.isolates\",\n        \"structural.components.count\"\n      ],\n      \"evidence\": \"There is 1 isolate and 2 components, indicating at least one family with no marriage ties.\",\n      \"term\": \"isolates\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Status/resource attraction: wealthier families may be more active participants in marriage alliances.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"attributes.node.wealth.max\",\n        \"attributes.node.wealth.sd\",\n        \"attributes.node.wealth.mean\"\n      ],\n      \"evidence\": \"The domain describes elite Florentine families, for which marriage alliances plausibly consolidate resources and status; wealth varies widely (mean 42.5625, sd 36.87450564640381, max 146), making differential activity by wealth plausible.\",\n      \"term\": \"nodecov(\\\"wealth\\\")\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Political prominence attraction: families with more priorates may be more active in marriage alliance formation.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"attributes.node.priorates.max\",\n        \"attributes.node.priorates.sd\",\n        \"attributes.node.priorates.mean\"\n      ],\n      \"evidence\": \"Because these are elite families, political prominence is plausibly relevant to alliance formation; priorates vary substantially (mean 25.9375, sd 25.893290636765347, max 74), supporting a possible activity effect.\",\n      \"term\": \"nodecov(\\\"priorates\\\")\",\n      \"confidence\": \"low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"edgecov(\\\"business\\\")\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Most preferred parsimonious specification combining the strongest domain-supported dyadic mechanism (overlap with business ties) with modest triadic closure and observed degree heterogeneity, while retaining a baseline density term.\"\n    },\n    {\n      \"rank\": 2,\n      \"terms\": [\n        \"edges\",\n        \"edgecov(\\\"business\\\")\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"nodecov(\\\"wealth\\\")\"\n      ],\n      \"rationale\": \"Alternative emphasizing interdependence of business and marriage ties plus modest closure, with wealth added as a substantively plausible elite-family resource effect.\"\n    },\n    {\n      \"rank\": 3,\n      \"terms\": [\n        \"edges\",\n        \"edgecov(\\\"business\\\")\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\",\n        \"isolates\"\n      ],\n      \"rationale\": \"Lean specification focusing on the clearest overlap with business ties and the observed dispersion in family connectedness, while directly accounting for the single isolate instead of closure.\"\n    }\n  ]\n}",
+ "parsed": {
+  "network_summary": "The Florentine marriage network is a sparse undirected alliance network among elite families, with moderate degree inequality, one isolate, limited but nonzero triadic closure, and substantial overlap between marriage and business ties.",
+  "hypotheses": [
+   {
+    "mechanism": "Baseline sparsity in marriage alliances: families form relatively few marriage ties overall.",
+    "evidence_keys": [
+     "basic.density",
+     "basic.edges",
+     "basic.nodes"
+    ],
+    "evidence": "The network has density 0.16666666666666666 with 20 edges among 16 nodes, indicating that marriage ties are relatively sparse.",
+    "term": "edges",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Interlocking economic and marital alliances: business-connected families are more likely to also be linked by marriage.",
+    "evidence_keys": [
+     "attributes.dyadic.business.covariate_ties",
+     "attributes.dyadic.business.share_of_covariate_ties_with_network_tie",
+     "attributes.dyadic.business.share_of_network_ties_with_covariate_tie"
+    ],
+    "evidence": "There are 15 business ties, 0.5333333333333333 of which coincide with a marriage tie, and 0.4 of marriage ties have a business tie, indicating strong overlap between the two relation types.",
+    "term": "edgecov(\"business\")",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Triadic closure among elite families: marriages are somewhat more likely when families share common marital partners.",
+    "evidence_keys": [
+     "structural.closure.triangle_count_undirected_collapse",
+     "structural.closure.global_transitivity_undirected_collapse",
+     "structural.closure.average_local_transitivity_undirected_collapse"
+    ],
+    "evidence": "The network contains 3 triangles, with global transitivity 0.19148936170212766 and average local transitivity 0.15, showing modest but nonzero closure.",
+    "term": "gwesp(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Open two-path opportunity or brokerage structure: marriages may connect families that are at distance two even when closure is limited.",
+    "evidence_keys": [
+     "structural.closure.global_transitivity_undirected_collapse",
+     "structural.closure.triangle_count_undirected_collapse",
+     "structural.components.count"
+    ],
+    "evidence": "Closure is limited rather than strong (global transitivity 0.19148936170212766; only 3 triangles) while the network is largely connected aside from 2 components, leaving room for open two-path structures.",
+    "term": "gwdsp(decay=0.5, fixed=TRUE)",
+    "confidence": "low"
+   },
+   {
+    "mechanism": "Degree heterogeneity or centralization: some families are much more marriage-connected than others.",
+    "evidence_keys": [
+     "structural.degree.max",
+     "structural.degree.min",
+     "structural.degree.sd",
+     "structural.degree.cv"
+    ],
+    "evidence": "Degree ranges from 0 to 6 with standard deviation 1.505545305418162 and coefficient of variation 0.6022181221672648, indicating meaningful heterogeneity in marriage activity across families.",
+    "term": "gwdegree(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Residual social exclusion or nonparticipation: at least one family is entirely outside the marriage alliance structure.",
+    "evidence_keys": [
+     "basic.isolates",
+     "structural.components.count"
+    ],
+    "evidence": "There is 1 isolate and 2 components, indicating at least one family with no marriage ties.",
+    "term": "isolates",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Status/resource attraction: wealthier families may be more active participants in marriage alliances.",
+    "evidence_keys": [
+     "domain_description",
+     "attributes.node.wealth.max",
+     "attributes.node.wealth.sd",
+     "attributes.node.wealth.mean"
+    ],
+    "evidence": "The domain describes elite Florentine families, for which marriage alliances plausibly consolidate resources and status; wealth varies widely (mean 42.5625, sd 36.87450564640381, max 146), making differential activity by wealth plausible.",
+    "term": "nodecov(\"wealth\")",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Political prominence attraction: families with more priorates may be more active in marriage alliance formation.",
+    "evidence_keys": [
+     "domain_description",
+     "attributes.node.priorates.max",
+     "attributes.node.priorates.sd",
+     "attributes.node.priorates.mean"
+    ],
+    "evidence": "Because these are elite families, political prominence is plausibly relevant to alliance formation; priorates vary substantially (mean 25.9375, sd 25.893290636765347, max 74), supporting a possible activity effect.",
+    "term": "nodecov(\"priorates\")",
+    "confidence": "low"
+   }
+  ],
+  "specifications": [
+   {
+    "rank": 1,
+    "terms": [
+     "edges",
+     "edgecov(\"business\")",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "gwdegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Most preferred parsimonious specification combining the strongest domain-supported dyadic mechanism (overlap with business ties) with modest triadic closure and observed degree heterogeneity, while retaining a baseline density term."
+   },
+   {
+    "rank": 2,
+    "terms": [
+     "edges",
+     "edgecov(\"business\")",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "nodecov(\"wealth\")"
+    ],
+    "rationale": "Alternative emphasizing interdependence of business and marriage ties plus modest closure, with wealth added as a substantively plausible elite-family resource effect."
+   },
+   {
+    "rank": 3,
+    "terms": [
+     "edges",
+     "edgecov(\"business\")",
+     "gwdegree(decay=0.5, fixed=TRUE)",
+     "isolates"
+    ],
+    "rationale": "Lean specification focusing on the clearest overlap with business ties and the observed dispersion in family connectedness, while directly accounting for the single isolate instead of closure."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 1274,
+  "completion_tokens": 1430,
+  "reasoning_tokens": 0,
+  "total_tokens": 2704,
+  "cost_usd": 0.024635
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 18.712780714035034
+  }
+ ],
+ "seconds": 18.713364839553833,
+ "prompt_sha256": "86ad2da4fb044685e7e9a8bf15c08bf7bde3c66955cbf6e3523ed3e8b6cca680"
+}

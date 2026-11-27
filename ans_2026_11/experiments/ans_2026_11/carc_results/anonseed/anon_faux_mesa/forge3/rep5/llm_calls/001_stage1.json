@@ -1,0 +1,184 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are FORGE Stage I. Infer plausible network-formation mechanisms from the supplied domain context and observed network evidence, map them to admissible ERGM terms, and construct parsimonious candidate specifications. Return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "Dataset:\nnetwork_56815\n\nDomain description:\nNodes are actors and an undirected edge represents a binary relation between two actors. Each actor has three categorical labels (attr1, attr2, attr3). Only graph-derived evidence and the displayed actor attributes are supplied.\n\nObserved network evidence:\n{\n  \"basic\": {\n    \"density\": 0.009708273553323769,\n    \"directed\": false,\n    \"edges\": 203,\n    \"isolates\": 57,\n    \"nodes\": 205\n  },\n  \"structural\": {\n    \"closure\": {\n      \"average_local_transitivity_undirected_collapse\": 0.17765269960391908,\n      \"global_transitivity_undirected_collapse\": 0.2822458270106222,\n      \"triangle_count_undirected_collapse\": 62\n    },\n    \"components\": {\n      \"count\": 68,\n      \"largest_fraction\": 0.5853658536585366\n    },\n    \"degree\": {\n      \"cv\": 1.0722306928182919,\n      \"max\": 13,\n      \"mean\": 1.9804878048780488,\n      \"median\": 1,\n      \"min\": 0,\n      \"sd\": 2.1235398111425683\n    }\n  }\n}\n\nAvailable node/edge attributes:\n{\n  \"excluded_nonstructural_fields\": [],\n  \"node\": {\n    \"attr1\": {\n      \"expected_chance_within_group_baseline\": 0.19961740793878527,\n      \"known_count\": 205,\n      \"level_count\": 6,\n      \"levels\": [\n        {\n          \"count\": 62,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 42,\n          \"level\": \"3\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 25,\n          \"level\": \"4\"\n        },\n        {\n          \"count\": 24,\n          \"level\": \"5\"\n        },\n        {\n          \"count\": 12,\n          \"level\": \"6\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 4.022473156603983,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.8029556650246306\n    },\n    \"attr2\": {\n      \"expected_chance_within_group_baseline\": 0.3987565758010521,\n      \"known_count\": 205,\n      \"level_count\": 5,\n      \"levels\": [\n        {\n          \"count\": 109,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 68,\n          \"level\": \"3\"\n        },\n        {\n          \"count\": 18,\n          \"level\": \"5\"\n        },\n        {\n          \"count\": 6,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 4,\n          \"level\": \"4\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 1.272428326836479,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.5073891625615764\n    },\n    \"attr3\": {\n      \"expected_chance_within_group_baseline\": 0.49813486370157817,\n      \"known_count\": 205,\n      \"level_count\": 2,\n      \"levels\": [\n        {\n          \"count\": 106,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 99,\n          \"level\": \"1\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 1.3053619668111962,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.6502463054187192\n    }\n  },\n  \"ordinal_attributes\": [\n    \"attr1\"\n  ],\n  \"usable_edge_covariates\": [],\n  \"usable_node_covariates\": [\n    \"attr1\",\n    \"attr2\",\n    \"attr3\"\n  ]\n}\n\nAdmissible exact ERGM terms:\n[\n  \"edges\",\n  \"gwesp(decay=0.25, fixed=TRUE)\",\n  \"gwdsp(decay=0.25, fixed=TRUE)\",\n  \"gwesp(decay=0.5, fixed=TRUE)\",\n  \"gwdsp(decay=0.5, fixed=TRUE)\",\n  \"gwdegree(decay=0.25, fixed=TRUE)\",\n  \"gwdegree(decay=0.5, fixed=TRUE)\",\n  \"twopath\",\n  \"nodematch(\\\"attr1\\\")\",\n  \"nodefactor(\\\"attr1\\\")\",\n  \"nodemix(\\\"attr1\\\")\",\n  \"nodematch(\\\"attr2\\\")\",\n  \"nodefactor(\\\"attr2\\\")\",\n  \"nodematch(\\\"attr3\\\")\",\n  \"nodefactor(\\\"attr3\\\")\",\n  \"nodemix(\\\"attr3\\\")\",\n  \"gwesp(decay=1, fixed=TRUE)\",\n  \"gwdsp(decay=1, fixed=TRUE)\",\n  \"gwdegree(decay=1, fixed=TRUE)\",\n  \"isolates\",\n  \"degree(1)\",\n  \"nodematch(\\\"attr1\\\", diff=TRUE)\",\n  \"nodematch(\\\"attr2\\\", diff=TRUE)\",\n  \"nodematch(\\\"attr3\\\", diff=TRUE)\",\n  \"absdiff(\\\"attr1\\\")\"\n]\n\nFirst identify plausible formation mechanisms.\n\nFor every proposed mechanism:\n1. state the mechanism;\n2. cite the exact observed evidence that motivates it;\n3. provide the context-field keys used as evidence;\n4. translate the mechanism into one exact admissible ERGM term.\n\nThen construct 1--3 candidate ERGM specifications.\n\nRules:\n- every specification must include edges;\n- only use exact terms from the admissible universe;\n- do not invent attributes;\n- do not infer a mechanism solely because a corresponding ERGM term is available;\n- prefer mechanisms supported by domain context or observed network evidence;\n- avoid redundant terms;\n- use at most eight terms in a specification;\n- order specifications from most to least preferred.\n\nEvidence-key rules:\n- use dot-separated paths rooted at domain_description, basic, structural, or attributes;\n- every evidence_keys entry must resolve to a real field in the supplied context;\n- cite observed values faithfully; do not fabricate or alter numerical evidence.\n\nReturn exactly one JSON object with this schema (the ellipses describe values and\nare not literal output):\n\n{\n  \"network_summary\": \"one-sentence understanding of the network\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"...\",\n      \"evidence_keys\": [\n        \"...\"\n      ],\n      \"evidence\": \"...\",\n      \"term\": \"...\",\n      \"confidence\": \"high|medium|low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"...\"\n      ],\n      \"rationale\": \"...\"\n    }\n  ]\n}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 5001
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1794856319-SOqrerPbk38mcwMHKAWt",
+ "content": "{\n  \"network_summary\": \"A very sparse undirected actor network with many isolates and components shows clear local clustering and strong homophily on attr1, with weaker but still above-chance similarity on attr2 and attr3.\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"Baseline sparsity strongly constrains tie formation.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"basic.directed\",\n        \"basic.density\",\n        \"basic.edges\",\n        \"basic.nodes\"\n      ],\n      \"evidence\": \"The network is an undirected binary relation among actors with very low density 0.009708273553323769, only 203 edges among 205 nodes.\",\n      \"term\": \"edges\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Local triadic closure increases the likelihood that actors with shared partners form ties.\",\n      \"evidence_keys\": [\n        \"structural.closure.average_local_transitivity_undirected_collapse\",\n        \"structural.closure.global_transitivity_undirected_collapse\",\n        \"structural.closure.triangle_count_undirected_collapse\"\n      ],\n      \"evidence\": \"Closure is nontrivial despite low density: average local transitivity is 0.17765269960391908, global transitivity is 0.2822458270106222, and there are 62 triangles.\",\n      \"term\": \"gwesp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Strong homophily on attr1 is a major driver of tie formation.\",\n      \"evidence_keys\": [\n        \"attributes.node.attr1.type\",\n        \"attributes.node.attr1.level_count\",\n        \"attributes.node.attr1.expected_chance_within_group_baseline\",\n        \"attributes.node.attr1.within_group_edge_fraction\",\n        \"attributes.node.attr1.observed_to_chance_ratio\"\n      ],\n      \"evidence\": \"attr1 is categorical with 6 levels, and 0.8029556650246306 of edges are within-group versus a chance baseline of 0.19961740793878527, giving a very large observed-to-chance ratio of 4.022473156603983.\",\n      \"term\": \"nodematch(\\\"attr1\\\")\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Because attr1 is ordinal, similarity by closeness on that attribute may matter beyond exact matching.\",\n      \"evidence_keys\": [\n        \"attributes.ordinal_attributes\",\n        \"attributes.node.attr1.expected_chance_within_group_baseline\",\n        \"attributes.node.attr1.within_group_edge_fraction\",\n        \"attributes.node.attr1.observed_to_chance_ratio\"\n      ],\n      \"evidence\": \"attr1 is explicitly listed as ordinal, and its strong assortative pattern suggests ties may become less likely as actors differ more on attr1.\",\n      \"term\": \"absdiff(\\\"attr1\\\")\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"There is moderate homophily on attr3, suggesting same-category pairing may modestly increase tie probability.\",\n      \"evidence_keys\": [\n        \"attributes.node.attr3.type\",\n        \"attributes.node.attr3.level_count\",\n        \"attributes.node.attr3.expected_chance_within_group_baseline\",\n        \"attributes.node.attr3.within_group_edge_fraction\",\n        \"attributes.node.attr3.observed_to_chance_ratio\"\n      ],\n      \"evidence\": \"attr3 is a 2-level categorical attribute with within-group edge fraction 0.6502463054187192 versus baseline 0.49813486370157817, for an observed-to-chance ratio of 1.3053619668111962.\",\n      \"term\": \"nodematch(\\\"attr3\\\")\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"There is mild-to-moderate homophily on attr2, which may contribute additional assortative structure.\",\n      \"evidence_keys\": [\n        \"attributes.node.attr2.type\",\n        \"attributes.node.attr2.level_count\",\n        \"attributes.node.attr2.expected_chance_within_group_baseline\",\n        \"attributes.node.attr2.within_group_edge_fraction\",\n        \"attributes.node.attr2.observed_to_chance_ratio\"\n      ],\n      \"evidence\": \"attr2 is categorical with 5 levels, and within-group edges account for 0.5073891625615764 compared with a chance baseline of 0.3987565758010521, yielding an observed-to-chance ratio of 1.272428326836479.\",\n      \"term\": \"nodematch(\\\"attr2\\\")\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"The network has many disconnected actors, indicating excess isolation beyond what a simple sparse Bernoulli model may capture.\",\n      \"evidence_keys\": [\n        \"basic.isolates\",\n        \"basic.nodes\",\n        \"structural.components.count\",\n        \"structural.components.largest_fraction\"\n      ],\n      \"evidence\": \"There are 57 isolates among 205 nodes, with 68 components and the largest component containing only 0.5853658536585366 of nodes.\",\n      \"term\": \"isolates\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Degree heterogeneity is present, with many low-degree actors and a few more connected ones.\",\n      \"evidence_keys\": [\n        \"structural.degree.mean\",\n        \"structural.degree.median\",\n        \"structural.degree.sd\",\n        \"structural.degree.cv\",\n        \"structural.degree.max\",\n        \"structural.degree.min\"\n      ],\n      \"evidence\": \"The degree distribution is dispersed relative to its mean: mean 1.9804878048780488, median 1, sd 2.1235398111425683, cv 1.0722306928182919, max 13, and min 0.\",\n      \"term\": \"gwdegree(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"nodematch(\\\"attr1\\\")\",\n        \"nodematch(\\\"attr3\\\")\",\n        \"isolates\"\n      ],\n      \"rationale\": \"Most parsimonious specification covering the strongest supported mechanisms: overall sparsity, clear triadic closure, dominant attr1 homophily, modest additional attr3 homophily, and the substantial number of isolates.\"\n    },\n    {\n      \"rank\": 2,\n      \"terms\": [\n        \"edges\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"absdiff(\\\"attr1\\\")\",\n        \"nodematch(\\\"attr3\\\")\",\n        \"isolates\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Alternative formulation that uses the ordinal nature of attr1 via distance rather than exact matching, while also accounting for clustering, isolation, and degree heterogeneity.\"\n    },\n    {\n      \"rank\": 3,\n      \"terms\": [\n        \"edges\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"nodematch(\\\"attr1\\\")\",\n        \"nodematch(\\\"attr2\\\")\",\n        \"nodematch(\\\"attr3\\\")\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Broader assortative model adding the weaker but still above-chance homophily signals on attr2 and attr3 along with closure and degree heterogeneity; less preferred because it is less parsimonious.\"\n    }\n  ]\n}",
+ "parsed": {
+  "network_summary": "A very sparse undirected actor network with many isolates and components shows clear local clustering and strong homophily on attr1, with weaker but still above-chance similarity on attr2 and attr3.",
+  "hypotheses": [
+   {
+    "mechanism": "Baseline sparsity strongly constrains tie formation.",
+    "evidence_keys": [
+     "domain_description",
+     "basic.directed",
+     "basic.density",
+     "basic.edges",
+     "basic.nodes"
+    ],
+    "evidence": "The network is an undirected binary relation among actors with very low density 0.009708273553323769, only 203 edges among 205 nodes.",
+    "term": "edges",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Local triadic closure increases the likelihood that actors with shared partners form ties.",
+    "evidence_keys": [
+     "structural.closure.average_local_transitivity_undirected_collapse",
+     "structural.closure.global_transitivity_undirected_collapse",
+     "structural.closure.triangle_count_undirected_collapse"
+    ],
+    "evidence": "Closure is nontrivial despite low density: average local transitivity is 0.17765269960391908, global transitivity is 0.2822458270106222, and there are 62 triangles.",
+    "term": "gwesp(decay=0.5, fixed=TRUE)",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Strong homophily on attr1 is a major driver of tie formation.",
+    "evidence_keys": [
+     "attributes.node.attr1.type",
+     "attributes.node.attr1.level_count",
+     "attributes.node.attr1.expected_chance_within_group_baseline",
+     "attributes.node.attr1.within_group_edge_fraction",
+     "attributes.node.attr1.observed_to_chance_ratio"
+    ],
+    "evidence": "attr1 is categorical with 6 levels, and 0.8029556650246306 of edges are within-group versus a chance baseline of 0.19961740793878527, giving a very large observed-to-chance ratio of 4.022473156603983.",
+    "term": "nodematch(\"attr1\")",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Because attr1 is ordinal, similarity by closeness on that attribute may matter beyond exact matching.",
+    "evidence_keys": [
+     "attributes.ordinal_attributes",
+     "attributes.node.attr1.expected_chance_within_group_baseline",
+     "attributes.node.attr1.within_group_edge_fraction",
+     "attributes.node.attr1.observed_to_chance_ratio"
+    ],
+    "evidence": "attr1 is explicitly listed as ordinal, and its strong assortative pattern suggests ties may become less likely as actors differ more on attr1.",
+    "term": "absdiff(\"attr1\")",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "There is moderate homophily on attr3, suggesting same-category pairing may modestly increase tie probability.",
+    "evidence_keys": [
+     "attributes.node.attr3.type",
+     "attributes.node.attr3.level_count",
+     "attributes.node.attr3.expected_chance_within_group_baseline",
+     "attributes.node.attr3.within_group_edge_fraction",
+     "attributes.node.attr3.observed_to_chance_ratio"
+    ],
+    "evidence": "attr3 is a 2-level categorical attribute with within-group edge fraction 0.6502463054187192 versus baseline 0.49813486370157817, for an observed-to-chance ratio of 1.3053619668111962.",
+    "term": "nodematch(\"attr3\")",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "There is mild-to-moderate homophily on attr2, which may contribute additional assortative structure.",
+    "evidence_keys": [
+     "attributes.node.attr2.type",
+     "attributes.node.attr2.level_count",
+     "attributes.node.attr2.expected_chance_within_group_baseline",
+     "attributes.node.attr2.within_group_edge_fraction",
+     "attributes.node.attr2.observed_to_chance_ratio"
+    ],
+    "evidence": "attr2 is categorical with 5 levels, and within-group edges account for 0.5073891625615764 compared with a chance baseline of 0.3987565758010521, yielding an observed-to-chance ratio of 1.272428326836479.",
+    "term": "nodematch(\"attr2\")",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "The network has many disconnected actors, indicating excess isolation beyond what a simple sparse Bernoulli model may capture.",
+    "evidence_keys": [
+     "basic.isolates",
+     "basic.nodes",
+     "structural.components.count",
+     "structural.components.largest_fraction"
+    ],
+    "evidence": "There are 57 isolates among 205 nodes, with 68 components and the largest component containing only 0.5853658536585366 of nodes.",
+    "term": "isolates",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Degree heterogeneity is present, with many low-degree actors and a few more connected ones.",
+    "evidence_keys": [
+     "structural.degree.mean",
+     "structural.degree.median",
+     "structural.degree.sd",
+     "structural.degree.cv",
+     "structural.degree.max",
+     "structural.degree.min"
+    ],
+    "evidence": "The degree distribution is dispersed relative to its mean: mean 1.9804878048780488, median 1, sd 2.1235398111425683, cv 1.0722306928182919, max 13, and min 0.",
+    "term": "gwdegree(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   }
+  ],
+  "specifications": [
+   {
+    "rank": 1,
+    "terms": [
+     "edges",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "nodematch(\"attr1\")",
+     "nodematch(\"attr3\")",
+     "isolates"
+    ],
+    "rationale": "Most parsimonious specification covering the strongest supported mechanisms: overall sparsity, clear triadic closure, dominant attr1 homophily, modest additional attr3 homophily, and the substantial number of isolates."
+   },
+   {
+    "rank": 2,
+    "terms": [
+     "edges",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "absdiff(\"attr1\")",
+     "nodematch(\"attr3\")",
+     "isolates",
+     "gwdegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Alternative formulation that uses the ordinal nature of attr1 via distance rather than exact matching, while also accounting for clustering, isolation, and degree heterogeneity."
+   },
+   {
+    "rank": 3,
+    "terms": [
+     "edges",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "nodematch(\"attr1\")",
+     "nodematch(\"attr2\")",
+     "nodematch(\"attr3\")",
+     "gwdegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Broader assortative model adding the weaker but still above-chance homophily signals on attr2 and attr3 along with closure and degree heterogeneity; less preferred because it is less parsimonious."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 1565,
+  "completion_tokens": 1645,
+  "reasoning_tokens": 0,
+  "total_tokens": 3210,
+  "cost_usd": 0.0285875
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 25.725814819335938
+  }
+ ],
+ "seconds": 25.726581811904907,
+ "prompt_sha256": "138c9541ee6866b553ca61e007dde550cb27619c744d4abb2f92169c98444e13"
+}

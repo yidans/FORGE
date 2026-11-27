@@ -1,0 +1,64 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "Propose guarded ERGM edits and return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "You are the Stage-III refinement component of FORGE. The aim is a network formation theory for this system, written as an ERGM: a set of mechanisms that reproduces the observed network and is the best-supported such account, with no unsupported mechanisms.\n\nHow models are judged (by statistical tools, never by you):\n1. A model must be estimable, its estimation must converge, and its simulated density must be within 25% of the observed density; otherwise it is discarded.\n2. Adequacy: a simulation-based goodness-of-fit test on the degree, shared-partner and geodesic-distance distributions. The model is adequate when the test does not reject it (GOF p >= 0.05).\n3. An adequate model always beats an inadequate one. Of two inadequate models, the one with the smaller worst standardized residual (max |z|) wins. Of two adequate models, the one with the lower BIC wins.\nThe current model is replaced only by a model that wins under these rules.\n\nDataset: network_73022\n\nDomain description: Nodes are employees of a mid-sized company and an undirected edge means that the two employees regularly have lunch together. Recorded employee attributes: department is the department the employee works in; id_hash is a hash of the employee ID number (standardized) and carries no meaning; locker_zone is the locker area, assigned by lottery; ticket_number is the number drawn in the annual staff raffle (standardized).\n\nObserved network evidence:\n{\"basic\": {\"density\": 0.06680672268907563, \"directed\": false, \"edges\": 477, \"isolates\": 3, \"nodes\": 120}, \"structural\": {\"closure\": {\"average_local_transitivity_undirected_collapse\": 0.21432859795551612, \"global_transitivity_undirected_collapse\": 0.1838975297346752, \"triangle_count_undirected_collapse\": 268}, \"components\": {\"count\": 4, \"largest_fraction\": 0.975}, \"degree\": {\"cv\": 0.5301283920743882, \"max\": 24, \"mean\": 7.95, \"median\": 8, \"min\": 0, \"sd\": 4.2145207169913865}}}\n\nAvailable attributes and dyadic covariates:\n{\"excluded_nonstructural_fields\": [], \"node\": {\"department\": {\"expected_chance_within_group_baseline\": 0.24369747899159663, \"known_count\": 120, \"level_count\": 4, \"levels\": [{\"count\": 30, \"level\": \"1\"}, {\"count\": 30, \"level\": \"2\"}, {\"count\": 30, \"level\": \"3\"}, {\"count\": 30, \"level\": \"4\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 2.1248463818405265, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.5178197064989518}, \"id_hash\": {\"known_count\": 120, \"max\": 2.28, \"mean\": -0.12158333333333332, \"median\": -0.15, \"min\": -2, \"missing_count\": 0, \"sd\": 0.8943492031633278, \"type\": \"numeric\"}, \"locker_zone\": {\"expected_chance_within_group_baseline\": 0.3277310924369748, \"known_count\": 120, \"level_count\": 3, \"levels\": [{\"count\": 40, \"level\": \"1\"}, {\"count\": 40, \"level\": \"2\"}, {\"count\": 40, \"level\": \"3\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 1.1066494651400312, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.36268343815513626}, \"ticket_number\": {\"known_count\": 120, \"max\": 2.37, \"mean\": -0.06833333333333332, \"median\": 0.025, \"min\": -2.52, \"missing_count\": 0, \"sd\": 0.9827566556669574, \"type\": \"numeric\"}}, \"usable_edge_covariates\": [], \"usable_node_covariates\": [\"department\", \"id_hash\", \"locker_zone\", \"ticket_number\"]}\n\nFormation mechanisms hypothesised in Stage I:\n- Baseline tie propensity is low because regular lunch companionship is selective rather than ubiquitous.: edges\n- Employees tend to form lunch ties in closed triads, consistent with friend-of-a-friend reinforcement and group lunching.: gwesp(decay=0.5, fixed=TRUE)\n- Lunch ties are strongly shaped by department homophily, likely because coworkers in the same department share schedules, tasks, and social familiarity.: nodematch(\"department\")\n- There may be a weak tendency for employees sharing the same locker zone to have lunch together due to incidental proximity, but any effect should be secondary because locker assignment is by lottery.: nodematch(\"locker_zone\")\n- The network shows moderate heterogeneity in number of lunch partners, suggesting some degree-distribution shaping beyond a simple Bernoulli graph.: gwdegree(decay=0.5, fixed=TRUE)\n\nCURRENT MODEL (3 terms, limit 8): edges + gwesp(decay=0.5, fixed=TRUE) + nodematch(\"department\")\nStatus: [ADEQUATE; GOF p=0.12; max|z|=3.57; BIC=3116.2]\n\nFitted coefficients of the current model:\nedges: estimate=-4.3905, se=0.1186, estimate/se=-37.01\ngwesp.fixed.0.5: estimate=+0.9219, se=0.0735, estimate/se=+12.54\nnodematch.department: estimate=+1.0016, se=0.0708, estimate/se=+14.15\n\nGoodness-of-fit residuals of the current model, by statistic family (positive z: the observed network has more of this than the model simulates):\n[deg] largest |z| = 3.57\n  24: observed=2, simulated_mean=0.05, z=+3.57\n  14: observed=0, simulated_mean=3.75, z=-1.91\n  8: observed=16, simulated_mean=10.4, z=+1.87\n  2: observed=2, simulated_mean=5.61, z=-1.37\n[espart] largest |z| = 2.00\n  9: observed=1, simulated_mean=0, z=+2.00\n  7: observed=1, simulated_mean=0.42, z=+0.69\n  6: observed=1, simulated_mean=2.3, z=-0.63\n  1: observed=170, simulated_mean=163, z=+0.45\n[dist] largest |z| = 1.24\n  4: observed=394, simulated_mean=721, z=-1.24\n  3: observed=3361, simulated_mean=3.21e+03, z=+1.12\n  5: observed=3, simulated_mean=66.1, z=-0.99\n  Inf: observed=354, simulated_mean=214, z=+0.91\n\nEvery model evaluated so far in this search (never propose any of these again):\n#1 [ADEQUATE; GOF p=0.12; max|z|=3.57; BIC=3116.2] edges + gwesp(decay=0.5, fixed=TRUE) + nodematch(\"department\")   <-- CURRENT MODEL\n#2 [ADEQUATE; GOF p=0.09; max|z|=3.65; BIC=3126.1] edges + gwesp(decay=0.5, fixed=TRUE) + gwdegree(decay=0.5, fixed=TRUE) + nodematch(\"department\")\n#3 [ADEQUATE; GOF p=0.08; max|z|=3.65; BIC=3124.1] edges + gwesp(decay=0.5, fixed=TRUE) + nodematch(\"department\") + nodematch(\"locker_zone\")\n#4 [ADEQUATE; GOF p=0.12; max|z|=3.43; BIC=3125.7] edges + gwesp(decay=0.5, fixed=TRUE) + gwdsp(decay=0.5, fixed=TRUE) + nodematch(\"department\")\n#5 [ADEQUATE; GOF p=0.09; max|z|=3.73; BIC=3125.5] edges + gwesp(decay=0.5, fixed=TRUE) + nodematch(\"department\") + absdiff(\"ticket_number\")\n\nThe current model IS adequate, so the task is now support and parsimony (lower BIC):\n- add a substantively plausible mechanism that the domain description or the attribute and dyadic-covariate evidence points to and that the model does not yet represent; such effects can carry large likelihood gains that the structural goodness-of-fit statistics cannot see; or\n- remove or replace a term whose |estimate/se| is small, since BIC charges for every term that is not pulling its weight.\n\nAlso: learn from the evaluated models above (which terms helped, which made estimation fail); when the model is at the term limit use replace or remove; prefer mechanisms that are substantively plausible for this domain and do not add a term only because it is available.\n\nAdmissible exact terms:\nedges\ngwesp(decay=0.5, fixed=TRUE)\ngwesp(decay=0.25, fixed=TRUE)\ngwdsp(decay=0.5, fixed=TRUE)\ngwdegree(decay=0.5, fixed=TRUE)\ngwdegree(decay=0.25, fixed=TRUE)\nnodematch(\"department\")\nabsdiff(\"id_hash\")\nnodecov(\"id_hash\")\nnodematch(\"locker_zone\")\nabsdiff(\"ticket_number\")\nnodecov(\"ticket_number\")\n\nPropose three different single edits of the CURRENT MODEL, ordered from most to least promising. Each edit adds one term, removes one term, or replaces one term. Never remove edges. Never include two decay settings from the same geometrically weighted family, or two nodematch variants of the same attribute.\n\nReturn JSON only: {\"diagnosis\":\"one or two sentences on what the current theory fails to explain or which part of it is unsupported\",\"edits\":[{\"edit_type\":\"add|remove|replace\",\"term_removed\":null,\"term_added\":null,\"rationale\":\"brief reason\"}]}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1004
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1794616199-9tzkRRoFPw1CbrA1nGFv",
+ "content": "{\"diagnosis\":\"The current model is already adequate and strongly supported on all included terms, so the main remaining gap is whether any omitted covariate captures additional lunch-partner sorting that improves likelihood enough to offset BIC. Prior trials suggest locker-zone, gwdegree(0.5), and ticket-number similarity do not help, so the safest refinements are guarded tests of alternative degree shaping or numeric nodal effects not yet tried.\",\"edits\":[{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"gwdegree(decay=0.25, fixed=TRUE)\",\"rationale\":\"The largest residual is still in the extreme degree tail (observed high-degree nodes exceed simulations), so a stronger degree-shaping term than the previously tried gwdegree(0.5) is the most plausible omitted mechanism and may improve fit to hubs enough to justify itself.\"},{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"nodecov(\\\"ticket_number\\\")\",\"rationale\":\"If lunch activity varies with a latent individual trait correlated with raffle participation/visibility rather than dyadic similarity, a main-effect nodecov could capture degree propensity that absdiff(ticket_number) would miss; this is a cautious likelihood-focused probe of an untested form.\"},{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"nodecov(\\\"id_hash\\\")\",\"rationale\":\"This attribute is nominally meaningless, so any improvement would likely be spurious, but as a low-priority guarded check it tests for residual degree heterogeneity linked to an unmodeled ordering or coding artifact without displacing the well-supported core mechanisms.\"}]}",
+ "parsed": {
+  "diagnosis": "The current model is already adequate and strongly supported on all included terms, so the main remaining gap is whether any omitted covariate captures additional lunch-partner sorting that improves likelihood enough to offset BIC. Prior trials suggest locker-zone, gwdegree(0.5), and ticket-number similarity do not help, so the safest refinements are guarded tests of alternative degree shaping or numeric nodal effects not yet tried.",
+  "edits": [
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "gwdegree(decay=0.25, fixed=TRUE)",
+    "rationale": "The largest residual is still in the extreme degree tail (observed high-degree nodes exceed simulations), so a stronger degree-shaping term than the previously tried gwdegree(0.5) is the most plausible omitted mechanism and may improve fit to hubs enough to justify itself."
+   },
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "nodecov(\"ticket_number\")",
+    "rationale": "If lunch activity varies with a latent individual trait correlated with raffle participation/visibility rather than dyadic similarity, a main-effect nodecov could capture degree propensity that absdiff(ticket_number) would miss; this is a cautious likelihood-focused probe of an untested form."
+   },
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "nodecov(\"id_hash\")",
+    "rationale": "This attribute is nominally meaningless, so any improvement would likely be spurious, but as a low-priority guarded check it tests for residual degree heterogeneity linked to an unmodeled ordering or coding artifact without displacing the well-supported core mechanisms."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 2342,
+  "completion_tokens": 334,
+  "reasoning_tokens": 0,
+  "total_tokens": 2676,
+  "cost_usd": 0.006833
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 7.537491321563721
+  }
+ ],
+ "seconds": 7.5382161140441895,
+ "prompt_sha256": "cc212a354bb7630f22db898ec46b99391c4641797297904317aa2ae17750710f"
+}

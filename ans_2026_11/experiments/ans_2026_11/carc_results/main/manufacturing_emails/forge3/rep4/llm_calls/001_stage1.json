@@ -1,0 +1,138 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are FORGE Stage I. Infer plausible network-formation mechanisms from the supplied domain context and observed network evidence, map them to admissible ERGM terms, and construct parsimonious candidate specifications. Return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "Dataset:\nmanufacturing_emails\n\nDomain description:\nNodes are employees in a manufacturing organization and a directed edge records aggregated internal email communication. No public scientific node covariates are available.\n\nObserved network evidence:\n{\n  \"basic\": {\n    \"density\": 0.20860688262030155,\n    \"directed\": true,\n    \"edges\": 5783,\n    \"isolates\": 0,\n    \"nodes\": 167\n  },\n  \"structural\": {\n    \"closure\": {\n      \"average_local_transitivity_undirected_collapse\": 0.591863208548695,\n      \"global_transitivity_undirected_collapse\": 0.5412664316573972,\n      \"triangle_count_undirected_collapse\": 37209\n    },\n    \"components\": {\n      \"count\": 1,\n      \"largest_fraction\": 1\n    },\n    \"degree\": {\n      \"cv\": 0.8255662283447495,\n      \"max\": 256,\n      \"mean\": 69.25748502994014,\n      \"median\": 69,\n      \"min\": 1,\n      \"sd\": 57.17664070081063\n    },\n    \"directed\": {\n      \"indegree\": {\n        \"cv\": 0.7758656870873253,\n        \"max\": 120,\n        \"mean\": 34.628742514970064,\n        \"sd\": 26.86725310434732\n      },\n      \"outdegree\": {\n        \"cv\": 0.9099291509956302,\n        \"max\": 137,\n        \"mean\": 34.62874251497007,\n        \"sd\": 31.509702276693\n      },\n      \"reciprocity_edge_fraction\": 0.8760159086979077\n    }\n  }\n}\n\nAvailable node/edge attributes:\n{\n  \"excluded_nonstructural_fields\": [],\n  \"node\": [],\n  \"usable_edge_covariates\": [],\n  \"usable_node_covariates\": []\n}\n\nAdmissible exact ERGM terms:\n[\n  \"edges\",\n  \"gwesp(decay=0.25, fixed=TRUE)\",\n  \"gwdsp(decay=0.25, fixed=TRUE)\",\n  \"gwesp(decay=0.5, fixed=TRUE)\",\n  \"gwdsp(decay=0.5, fixed=TRUE)\",\n  \"mutual\",\n  \"gwidegree(decay=0.25, fixed=TRUE)\",\n  \"gwodegree(decay=0.25, fixed=TRUE)\",\n  \"gwidegree(decay=0.5, fixed=TRUE)\",\n  \"gwodegree(decay=0.5, fixed=TRUE)\",\n  \"ttriple\",\n  \"ctriple\",\n  \"gwesp(decay=1, fixed=TRUE)\",\n  \"gwdsp(decay=1, fixed=TRUE)\",\n  \"gwidegree(decay=1, fixed=TRUE)\",\n  \"gwodegree(decay=1, fixed=TRUE)\",\n  \"isolates\",\n  \"idegree(0)\",\n  \"odegree(0)\",\n  \"twopath\",\n  \"dgwesp(decay=0.5, fixed=TRUE, type=\\\"ITP\\\")\",\n  \"dgwesp(decay=0.5, fixed=TRUE, type=\\\"OSP\\\")\",\n  \"dgwesp(decay=0.5, fixed=TRUE, type=\\\"ISP\\\")\"\n]\n\nFirst identify plausible formation mechanisms.\n\nFor every proposed mechanism:\n1. state the mechanism;\n2. cite the exact observed evidence that motivates it;\n3. provide the context-field keys used as evidence;\n4. translate the mechanism into one exact admissible ERGM term.\n\nThen construct 1--3 candidate ERGM specifications.\n\nRules:\n- every specification must include edges;\n- only use exact terms from the admissible universe;\n- do not invent attributes;\n- do not infer a mechanism solely because a corresponding ERGM term is available;\n- prefer mechanisms supported by domain context or observed network evidence;\n- avoid redundant terms;\n- use at most eight terms in a specification;\n- order specifications from most to least preferred.\n\nEvidence-key rules:\n- use dot-separated paths rooted at domain_description, basic, structural, or attributes;\n- every evidence_keys entry must resolve to a real field in the supplied context;\n- cite observed values faithfully; do not fabricate or alter numerical evidence.\n\nReturn exactly one JSON object with this schema (the ellipses describe values and\nare not literal output):\n\n{\n  \"network_summary\": \"one-sentence understanding of the network\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"...\",\n      \"evidence_keys\": [\n        \"...\"\n      ],\n      \"evidence\": \"...\",\n      \"term\": \"...\",\n      \"confidence\": \"high|medium|low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"...\"\n      ],\n      \"rationale\": \"...\"\n    }\n  ]\n}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 4001
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1794537317-lQG0q7BIHqJpQpiGlyOm",
+ "content": "{\n  \"network_summary\": \"A moderately dense, fully connected directed internal email network in a manufacturing organization with extremely high reciprocity, strong triadic closure, and noticeable in/out-degree heterogeneity but no available covariates.\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"Baseline propensity for internal email ties in a moderately dense directed communication network.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"basic.directed\",\n        \"basic.density\",\n        \"basic.edges\",\n        \"basic.nodes\"\n      ],\n      \"evidence\": \"The domain describes aggregated internal email communication among employees, yielding a directed network with 167 nodes, 5783 edges, and density 0.20860688262030155, so a baseline edge term is required to capture overall tie propensity.\",\n      \"term\": \"edges\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Strong reciprocity: email communication tends to be mutual between employees.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"structural.directed.reciprocity_edge_fraction\"\n      ],\n      \"evidence\": \"Because ties represent internal email communication, reciprocation is substantively plausible, and the observed reciprocity_edge_fraction is 0.8760159086979077, indicating a very large share of directed edges participate in mutual dyads.\",\n      \"term\": \"mutual\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Triadic closure and clustered communication groups, where contacts of contacts are also likely to exchange email.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"structural.closure.average_local_transitivity_undirected_collapse\",\n        \"structural.closure.global_transitivity_undirected_collapse\",\n        \"structural.closure.triangle_count_undirected_collapse\"\n      ],\n      \"evidence\": \"Aggregated internal email often organizes around teams and workgroups, and the network shows strong closure with average_local_transitivity_undirected_collapse 0.591863208548695, global_transitivity_undirected_collapse 0.5412664316573972, and triangle_count_undirected_collapse 37209.\",\n      \"term\": \"gwesp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Degree heterogeneity in receiving email, consistent with some employees attracting substantially more incoming communication than others.\",\n      \"evidence_keys\": [\n        \"structural.directed.indegree.mean\",\n        \"structural.directed.indegree.sd\",\n        \"structural.directed.indegree.cv\",\n        \"structural.directed.indegree.max\"\n      ],\n      \"evidence\": \"Indegree is dispersed, with mean 34.628742514970064, sd 26.86725310434732, cv 0.7758656870873253, and maximum 120, indicating substantial heterogeneity in how much incoming email employees receive.\",\n      \"term\": \"gwidegree(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Degree heterogeneity in sending email, consistent with some employees sending to many more colleagues than others.\",\n      \"evidence_keys\": [\n        \"structural.directed.outdegree.mean\",\n        \"structural.directed.outdegree.sd\",\n        \"structural.directed.outdegree.cv\",\n        \"structural.directed.outdegree.max\"\n      ],\n      \"evidence\": \"Outdegree is also dispersed, with mean 34.62874251497007, sd 31.509702276693, cv 0.9099291509956302, and maximum 137, indicating substantial heterogeneity in outgoing email activity.\",\n      \"term\": \"gwodegree(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"mutual\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"gwidegree(decay=0.5, fixed=TRUE)\",\n        \"gwodegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Most preferred parsimonious specification: it captures the clear baseline density, very strong reciprocity, strong triadic closure, and heterogeneity in both incoming and outgoing communication while avoiding redundant alternative closure terms.\"\n    },\n    {\n      \"rank\": 2,\n      \"terms\": [\n        \"edges\",\n        \"mutual\",\n        \"gwesp(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"A simpler specification focused on the two strongest supported higher-order mechanisms in this email network: mutual exchange and clustered/team-based closure, alongside baseline density.\"\n    },\n    {\n      \"rank\": 3,\n      \"terms\": [\n        \"edges\",\n        \"mutual\",\n        \"dgwesp(decay=0.5, fixed=TRUE, type=\\\"OSP\\\")\",\n        \"gwidegree(decay=0.5, fixed=TRUE)\",\n        \"gwodegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Alternative directed closure specification using edgewise shared partners in a directed orientation, paired with reciprocity and degree heterogeneity; useful if one wants closure expressed more explicitly for a directed email process rather than via the generic gwesp term.\"\n    }\n  ]\n}",
+ "parsed": {
+  "network_summary": "A moderately dense, fully connected directed internal email network in a manufacturing organization with extremely high reciprocity, strong triadic closure, and noticeable in/out-degree heterogeneity but no available covariates.",
+  "hypotheses": [
+   {
+    "mechanism": "Baseline propensity for internal email ties in a moderately dense directed communication network.",
+    "evidence_keys": [
+     "domain_description",
+     "basic.directed",
+     "basic.density",
+     "basic.edges",
+     "basic.nodes"
+    ],
+    "evidence": "The domain describes aggregated internal email communication among employees, yielding a directed network with 167 nodes, 5783 edges, and density 0.20860688262030155, so a baseline edge term is required to capture overall tie propensity.",
+    "term": "edges",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Strong reciprocity: email communication tends to be mutual between employees.",
+    "evidence_keys": [
+     "domain_description",
+     "structural.directed.reciprocity_edge_fraction"
+    ],
+    "evidence": "Because ties represent internal email communication, reciprocation is substantively plausible, and the observed reciprocity_edge_fraction is 0.8760159086979077, indicating a very large share of directed edges participate in mutual dyads.",
+    "term": "mutual",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Triadic closure and clustered communication groups, where contacts of contacts are also likely to exchange email.",
+    "evidence_keys": [
+     "domain_description",
+     "structural.closure.average_local_transitivity_undirected_collapse",
+     "structural.closure.global_transitivity_undirected_collapse",
+     "structural.closure.triangle_count_undirected_collapse"
+    ],
+    "evidence": "Aggregated internal email often organizes around teams and workgroups, and the network shows strong closure with average_local_transitivity_undirected_collapse 0.591863208548695, global_transitivity_undirected_collapse 0.5412664316573972, and triangle_count_undirected_collapse 37209.",
+    "term": "gwesp(decay=0.5, fixed=TRUE)",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Degree heterogeneity in receiving email, consistent with some employees attracting substantially more incoming communication than others.",
+    "evidence_keys": [
+     "structural.directed.indegree.mean",
+     "structural.directed.indegree.sd",
+     "structural.directed.indegree.cv",
+     "structural.directed.indegree.max"
+    ],
+    "evidence": "Indegree is dispersed, with mean 34.628742514970064, sd 26.86725310434732, cv 0.7758656870873253, and maximum 120, indicating substantial heterogeneity in how much incoming email employees receive.",
+    "term": "gwidegree(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Degree heterogeneity in sending email, consistent with some employees sending to many more colleagues than others.",
+    "evidence_keys": [
+     "structural.directed.outdegree.mean",
+     "structural.directed.outdegree.sd",
+     "structural.directed.outdegree.cv",
+     "structural.directed.outdegree.max"
+    ],
+    "evidence": "Outdegree is also dispersed, with mean 34.62874251497007, sd 31.509702276693, cv 0.9099291509956302, and maximum 137, indicating substantial heterogeneity in outgoing email activity.",
+    "term": "gwodegree(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   }
+  ],
+  "specifications": [
+   {
+    "rank": 1,
+    "terms": [
+     "edges",
+     "mutual",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "gwidegree(decay=0.5, fixed=TRUE)",
+     "gwodegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Most preferred parsimonious specification: it captures the clear baseline density, very strong reciprocity, strong triadic closure, and heterogeneity in both incoming and outgoing communication while avoiding redundant alternative closure terms."
+   },
+   {
+    "rank": 2,
+    "terms": [
+     "edges",
+     "mutual",
+     "gwesp(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "A simpler specification focused on the two strongest supported higher-order mechanisms in this email network: mutual exchange and clustered/team-based closure, alongside baseline density."
+   },
+   {
+    "rank": 3,
+    "terms": [
+     "edges",
+     "mutual",
+     "dgwesp(decay=0.5, fixed=TRUE, type=\"OSP\")",
+     "gwidegree(decay=0.5, fixed=TRUE)",
+     "gwodegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Alternative directed closure specification using edgewise shared partners in a directed orientation, paired with reciprocity and degree heterogeneity; useful if one wants closure expressed more explicitly for a directed email process rather than via the generic gwesp term."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 1111,
+  "completion_tokens": 1157,
+  "reasoning_tokens": 0,
+  "total_tokens": 2268,
+  "cost_usd": 0.0201325
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 14.373637437820435
+  }
+ ],
+ "seconds": 14.375306606292725,
+ "prompt_sha256": "a9a4ecbaf3c7b05939eca525bb6b477252a1232071ecaaa5a1146bd5bc103de9"
+}

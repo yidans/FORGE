@@ -1,0 +1,64 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "Propose guarded ERGM edits and return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "You are the Stage-III refinement component of FORGE. The aim is a network formation theory for this system, written as an ERGM: a set of mechanisms that reproduces the observed network and is the best-supported such account, with no unsupported mechanisms.\n\nHow models are judged (by statistical tools, never by you):\n1. A model must be estimable, its estimation must converge, and its simulated density must be within 25% of the observed density; otherwise it is discarded.\n2. Adequacy: a simulation-based goodness-of-fit test on the degree, shared-partner and geodesic-distance distributions. The model is adequate when the test does not reject it (GOF p >= 0.05).\n3. An adequate model always beats an inadequate one. Of two inadequate models, the one with the smaller worst standardized residual (max |z|) wins. Of two adequate models, the one with the lower BIC wins.\nThe current model is replaced only by a model that wins under these rules.\n\nDataset: network_54485\n\nDomain description: Nodes are synthetic actors and a directed edge represents a binary relation from one actor to another. Each actor has two categorical labels (group, team) and two numeric attributes (x, score). Only graph-derived evidence and the displayed actor attributes are supplied.\n\nObserved network evidence:\n{\"basic\": {\"density\": 0.039705882352941174, \"directed\": true, \"edges\": 567, \"isolates\": 0, \"nodes\": 120}, \"structural\": {\"closure\": {\"average_local_transitivity_undirected_collapse\": 0.07084889647389647, \"global_transitivity_undirected_collapse\": 0.0734779566130161, \"triangle_count_undirected_collapse\": 105}, \"components\": {\"count\": 1, \"largest_fraction\": 1}, \"degree\": {\"cv\": 0.348908459947128, \"max\": 17, \"mean\": 9.45, \"median\": 9, \"min\": 2, \"sd\": 3.297184946500359}, \"directed\": {\"indegree\": {\"cv\": 0.49001516140484824, \"max\": 11, \"mean\": 4.725, \"sd\": 2.3153216376379078}, \"outdegree\": {\"cv\": 0.42678950941432425, \"max\": 10, \"mean\": 4.725, \"sd\": 2.016580431982682}, \"reciprocity_edge_fraction\": 0.20458553791887124}}}\n\nAvailable attributes and dyadic covariates:\n{\"excluded_nonstructural_fields\": [], \"node\": {\"group\": {\"expected_chance_within_group_baseline\": 0.24369747899159663, \"known_count\": 120, \"level_count\": 4, \"levels\": [{\"count\": 30, \"level\": \"1\"}, {\"count\": 30, \"level\": \"2\"}, {\"count\": 30, \"level\": \"3\"}, {\"count\": 30, \"level\": \"4\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 1.0131971051511282, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.24691358024691357}, \"score\": {\"known_count\": 120, \"max\": 2.78, \"mean\": 0.04241666666666673, \"median\": 0.105, \"min\": -2.26, \"missing_count\": 0, \"sd\": 1.017065308491394, \"type\": \"numeric\"}, \"team\": {\"expected_chance_within_group_baseline\": 0.3277310924369748, \"known_count\": 120, \"level_count\": 3, \"levels\": [{\"count\": 40, \"level\": \"1\"}, {\"count\": 40, \"level\": \"2\"}, {\"count\": 40, \"level\": \"3\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 1.0332383665716998, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.3386243386243386}, \"x\": {\"known_count\": 120, \"max\": 1.69, \"mean\": -0.1835833333333333, \"median\": -0.2, \"min\": -2.5, \"missing_count\": 0, \"sd\": 0.9291604558207717, \"type\": \"numeric\"}}, \"usable_edge_covariates\": [], \"usable_node_covariates\": [\"group\", \"score\", \"team\", \"x\"]}\n\nFormation mechanisms hypothesised in Stage I:\n- Reciprocity: actors tend to return ties, so mutual dyads occur more often than expected in a sparse directed graph.: mutual\n- Local transitive closure: ties are more likely between actors who share partners, which produces triadic clustering beyond what density alone predicts.: gwesp(decay=0.5, fixed=TRUE)\n- Team homophily: actors prefer ties within the same team.: nodematch(\"team\")\n- Group homophily: ties are slightly more common within the same group.: nodematch(\"group\")\n- Heterogeneous sociality in receiving ties: some actors attract more in-ties than others, which gives modest dispersion in indegree.: gwidegree(decay=0.5, fixed=TRUE)\n- Sender activity based on a numeric attribute: actors with higher x or score may send more or fewer ties.: nodecov(\"score\")\n\nCURRENT MODEL (3 terms, limit 8): edges + mutual + nodematch(\"team\")\nStatus: [ADEQUATE; GOF p=0.49; max|z|=2.39; BIC=4684.5]\n\nFitted coefficients of the current model:\nedges: estimate=-3.3977, se=0.0572, estimate/se=-59.37\nmutual: estimate=+2.0305, se=0.1668, estimate/se=+12.17\nnodematch.team: estimate=+0.0477, se=0.078, estimate/se=+0.61\n\nGoodness-of-fit residuals of the current model, by statistic family (positive z: the observed network has more of this than the model simulates):\n[ideg] largest |z| = 1.32\n  9: observed=6, simulated_mean=3.56, z=+1.32\n  0: observed=2, simulated_mean=1, z=+0.94\n  6: observed=13, simulated_mean=16.3, z=-0.83\n  1: observed=7, simulated_mean=5.16, z=+0.81\n[odeg] largest |z| = 2.39\n  5: observed=31, simulated_mean=21.2, z=+2.39\n  6: observed=9, simulated_mean=16.1, z=-1.92\n  2: observed=8, simulated_mean=11.5, z=-1.09\n  0: observed=0, simulated_mean=1.01, z=-0.91\n[espart] largest |z| = 0.59\n  .OTP3: observed=0, simulated_mean=0.54, z=-0.59\n  .OTP0: observed=473, simulated_mean=467, z=+0.31\n  .OTP1: observed=85, simulated_mean=89.3, z=-0.30\n  .OTP2: observed=9, simulated_mean=8.24, z=+0.24\n[dist] largest |z| = 0.27\n  7: observed=4, simulated_mean=8.21, z=-0.27\n  8: observed=0, simulated_mean=0.76, z=-0.22\n  6: observed=87, simulated_mean=96.5, z=-0.13\n  3: observed=5699, simulated_mean=5.66e+03, z=+0.09\n\nEvery model evaluated so far in this search (never propose any of these again):\n#1 [ADEQUATE; GOF p=0.6; max|z|=2.12; BIC=4693.6] edges + mutual + gwesp(decay=0.5, fixed=TRUE) + nodematch(\"team\")\n#2 [ADEQUATE; GOF p=0.46; max|z|=2.35; BIC=4709.5] edges + mutual + gwesp(decay=0.5, fixed=TRUE) + gwidegree(decay=0.5, fixed=TRUE) + nodecov(\"score\") + nodematch(\"team\")\n#3 [ADEQUATE; GOF p=0.58; max|z|=2.19; BIC=4702.7] edges + mutual + gwesp(decay=0.25, fixed=TRUE) + nodematch(\"group\") + nodematch(\"team\")\n#4 [ADEQUATE; GOF p=0.49; max|z|=2.39; BIC=4684.5] edges + mutual + nodematch(\"team\")   <-- CURRENT MODEL\n\nThe current model IS adequate, so the task is now support and parsimony (lower BIC):\n- add a substantively plausible mechanism that the domain description or the attribute and dyadic-covariate evidence points to and that the model does not yet represent; such effects can carry large likelihood gains that the structural goodness-of-fit statistics cannot see; or\n- remove or replace a term whose |estimate/se| is small, since BIC charges for every term that is not pulling its weight.\n\nAlso: learn from the evaluated models above (which terms helped, which made estimation fail); when the model is at the term limit use replace or remove; prefer mechanisms that are substantively plausible for this domain and do not add a term only because it is available.\n\nAdmissible exact terms:\nedges\nmutual\ngwesp(decay=0.5, fixed=TRUE)\ngwesp(decay=0.25, fixed=TRUE)\ngwdsp(decay=0.5, fixed=TRUE)\ngwidegree(decay=0.5, fixed=TRUE)\ngwodegree(decay=0.5, fixed=TRUE)\nnodematch(\"group\")\nabsdiff(\"score\")\nnodecov(\"score\")\nnodematch(\"team\")\nabsdiff(\"x\")\nnodecov(\"x\")\n\nPropose three different single edits of the CURRENT MODEL, ordered from most to least promising. Each edit adds one term, removes one term, or replaces one term. Never remove edges. Never include two decay settings from the same geometrically weighted family, or two nodematch variants of the same attribute.\n\nReturn JSON only: {\"diagnosis\":\"one or two sentences on what the current theory fails to explain or which part of it is unsupported\",\"edits\":[{\"edit_type\":\"add|remove|replace\",\"term_removed\":null,\"term_added\":null,\"rationale\":\"brief reason\"}]}"
+  }
+ ],
+ "settings": {
+  "model": "anthropic/claude-sonnet-5.5",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1003
+ },
+ "parameters_dropped": [],
+ "model_returned": "anthropic/claude-sonnet-5.5",
+ "provider": "Claude Platform on AWS",
+ "response_id": "gen-1794959170-qw1bJftiaCb9PpLhljkV",
+ "content": "{\"diagnosis\":\"nodematch(\\\"team\\\") is unsupported (estimate/se=0.61) and costs BIC. The only visible misfit is outdegree dispersion, with too many actors at outdegree 5 and too few at 6, which suggests sender-side heterogeneity or attribute-driven activity.\",\"edits\":[{\"edit_type\":\"remove\",\"term_removed\":\"nodematch(\\\"team\\\")\",\"term_added\":null,\"rationale\":\"The team effect is negligible (z=0.61, observed/chance ratio about 1.03). Dropping it saves BIC with almost no loss of fit.\"},{\"edit_type\":\"replace\",\"term_removed\":\"nodematch(\\\"team\\\")\",\"term_added\":\"nodecov(\\\"x\\\")\",\"rationale\":\"The attribute x is unused so far. A sender or receiver popularity effect may carry real likelihood gain, and it replaces a term that contributes nothing.\"},{\"edit_type\":\"replace\",\"term_removed\":\"nodematch(\\\"team\\\")\",\"term_added\":\"gwodegree(decay=0.5, fixed=TRUE)\",\"rationale\":\"This targets the outdegree misfit (too many at 5, too few at 6), where the outdegree distribution is more concentrated than the model predicts, and it drops the weak team term.\"}]}",
+ "parsed": {
+  "diagnosis": "nodematch(\"team\") is unsupported (estimate/se=0.61) and costs BIC. The only visible misfit is outdegree dispersion, with too many actors at outdegree 5 and too few at 6, which suggests sender-side heterogeneity or attribute-driven activity.",
+  "edits": [
+   {
+    "edit_type": "remove",
+    "term_removed": "nodematch(\"team\")",
+    "term_added": null,
+    "rationale": "The team effect is negligible (z=0.61, observed/chance ratio about 1.03). Dropping it saves BIC with almost no loss of fit."
+   },
+   {
+    "edit_type": "replace",
+    "term_removed": "nodematch(\"team\")",
+    "term_added": "nodecov(\"x\")",
+    "rationale": "The attribute x is unused so far. A sender or receiver popularity effect may carry real likelihood gain, and it replaces a term that contributes nothing."
+   },
+   {
+    "edit_type": "replace",
+    "term_removed": "nodematch(\"team\")",
+    "term_added": "gwodegree(decay=0.5, fixed=TRUE)",
+    "rationale": "This targets the outdegree misfit (too many at 5, too few at 6), where the outdegree distribution is more concentrated than the model predicts, and it drops the weak team term."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 3336,
+  "completion_tokens": 419,
+  "reasoning_tokens": 0,
+  "total_tokens": 3755,
+  "cost_usd": 0.010862
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 3.602355718612671
+  }
+ ],
+ "seconds": 3.602839231491089,
+ "prompt_sha256": "524d396b2f421d6bfcfa3911771f4a40d1576725af444bf1ef88dafd260b8da5"
+}

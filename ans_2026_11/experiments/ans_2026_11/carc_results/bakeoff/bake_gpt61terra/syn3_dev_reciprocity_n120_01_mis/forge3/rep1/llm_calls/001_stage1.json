@@ -1,0 +1,120 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are FORGE Stage I. Infer plausible network-formation mechanisms from the supplied domain context and observed network evidence, map them to admissible ERGM terms, and construct parsimonious candidate specifications. Return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "Dataset:\nnetwork_84448\n\nDomain description:\nNodes are employees of a mid-sized company and a directed edge i->j means that employee i regularly asks employee j for work advice. Recorded employee attributes: badge_color is the colour of the ID badge, assigned at random when the card is printed; department is the department the employee works in; id_hash is a hash of the employee ID number (standardized) and carries no meaning; tenure is the number of years with the company (standardized).\n\nObserved network evidence:\n{\n  \"basic\": {\n    \"density\": 0.03277310924369748,\n    \"directed\": true,\n    \"edges\": 468,\n    \"isolates\": 0,\n    \"nodes\": 120\n  },\n  \"structural\": {\n    \"closure\": {\n      \"average_local_transitivity_undirected_collapse\": 0.074003034003034,\n      \"global_transitivity_undirected_collapse\": 0.060894386298763085,\n      \"triangle_count_undirected_collapse\": 64\n    },\n    \"components\": {\n      \"count\": 1,\n      \"largest_fraction\": 1\n    },\n    \"degree\": {\n      \"cv\": 0.39211956794797975,\n      \"max\": 15,\n      \"mean\": 7.8,\n      \"median\": 8,\n      \"min\": 2,\n      \"sd\": 3.058532629994242\n    },\n    \"directed\": {\n      \"indegree\": {\n        \"cv\": 0.4764058982671776,\n        \"max\": 10,\n        \"mean\": 3.9,\n        \"sd\": 1.8579830032419926\n      },\n      \"outdegree\": {\n        \"cv\": 0.5164705269454818,\n        \"max\": 11,\n        \"mean\": 3.8999999999999995,\n        \"sd\": 2.014235055087379\n      },\n      \"reciprocity_edge_fraction\": 0.15384615384615385\n    }\n  }\n}\n\nAvailable node/edge attributes:\n{\n  \"excluded_nonstructural_fields\": [],\n  \"node\": {\n    \"badge_color\": {\n      \"expected_chance_within_group_baseline\": 0.24369747899159663,\n      \"known_count\": 120,\n      \"level_count\": 4,\n      \"levels\": [\n        {\n          \"count\": 30,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"3\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"4\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 0.8943412908930151,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.21794871794871795\n    },\n    \"department\": {\n      \"expected_chance_within_group_baseline\": 0.3277310924369748,\n      \"known_count\": 120,\n      \"level_count\": 3,\n      \"levels\": [\n        {\n          \"count\": 40,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"3\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 0.9127766820074512,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.29914529914529914\n    },\n    \"id_hash\": {\n      \"known_count\": 120,\n      \"max\": 2.1,\n      \"mean\": -0.018499999999999992,\n      \"median\": -0.1,\n      \"min\": -3.04,\n      \"missing_count\": 0,\n      \"sd\": 1.0326979025751883,\n      \"type\": \"numeric\"\n    },\n    \"tenure\": {\n      \"known_count\": 120,\n      \"max\": 2.31,\n      \"mean\": -0.005333333333333336,\n      \"median\": 0.07,\n      \"min\": -2.77,\n      \"missing_count\": 0,\n      \"sd\": 0.946911772427561,\n      \"type\": \"numeric\"\n    }\n  },\n  \"usable_edge_covariates\": [],\n  \"usable_node_covariates\": [\n    \"badge_color\",\n    \"department\",\n    \"id_hash\",\n    \"tenure\"\n  ]\n}\n\nAdmissible exact ERGM terms:\n[\n  \"edges\",\n  \"mutual\",\n  \"gwesp(decay=0.5, fixed=TRUE)\",\n  \"gwesp(decay=0.25, fixed=TRUE)\",\n  \"gwdsp(decay=0.5, fixed=TRUE)\",\n  \"gwidegree(decay=0.5, fixed=TRUE)\",\n  \"gwodegree(decay=0.5, fixed=TRUE)\",\n  \"nodematch(\\\"badge_color\\\")\",\n  \"nodematch(\\\"department\\\")\",\n  \"absdiff(\\\"id_hash\\\")\",\n  \"nodecov(\\\"id_hash\\\")\",\n  \"absdiff(\\\"tenure\\\")\",\n  \"nodecov(\\\"tenure\\\")\"\n]\n\nFirst identify plausible formation mechanisms.\n\nFor every proposed mechanism:\n1. state the mechanism;\n2. cite the exact observed evidence that motivates it;\n3. provide the context-field keys used as evidence;\n4. translate the mechanism into one exact admissible ERGM term.\n\nThen construct 1--3 candidate ERGM specifications.\n\nRules:\n- every specification must include edges;\n- only use exact terms from the admissible universe;\n- do not invent attributes;\n- do not infer a mechanism solely because a corresponding ERGM term is available;\n- prefer mechanisms supported by domain context or observed network evidence;\n- avoid redundant terms;\n- use at most eight terms in a specification;\n- order specifications from most to least preferred.\n\nEvidence-key rules:\n- use dot-separated paths rooted at domain_description, basic, structural, or attributes;\n- every evidence_keys entry must resolve to a real field in the supplied context;\n- cite observed values faithfully; do not fabricate or alter numerical evidence.\n\nReturn exactly one JSON object with this schema (the ellipses describe values and\nare not literal output):\n\n{\n  \"network_summary\": \"one-sentence understanding of the network\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"...\",\n      \"evidence_keys\": [\n        \"...\"\n      ],\n      \"evidence\": \"...\",\n      \"term\": \"...\",\n      \"confidence\": \"high|medium|low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"...\"\n      ],\n      \"rationale\": \"...\"\n    }\n  ]\n}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-6.1-terra",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1001
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-6.1-terra",
+ "provider": "OpenAI",
+ "response_id": "gen-1794531610-QmxN02RQLqtTLRuRhBwV",
+ "content": "{\n  \"network_summary\": \"The network records directed work-advice seeking among 120 employees and is sparse but connected.\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"Advice ties are selective rather than forming between most employee pairs.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"basic.density\",\n        \"basic.edges\",\n        \"basic.nodes\"\n      ],\n      \"evidence\": \"An edge represents regular work-advice seeking; the network has 468 edges among 120 employees and a density of 0.03277310924369748.\",\n      \"term\": \"edges\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Employees who exchange advice may reciprocate advice-seeking ties.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"basic.density\",\n        \"structural.directed.reciprocity_edge_fraction\"\n      ],\n      \"evidence\": \"The reciprocity edge fraction is 0.15384615384615385, substantially above the network density of 0.03277310924369748.\",\n      \"term\": \"mutual\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Company experience may affect employees' overall involvement in advice seeking and provision.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"attributes.tenure.known_count\",\n        \"attributes.tenure.sd\"\n      ],\n      \"evidence\": \"Tenure measures years with the company, a plausible source of work experience; it is known for all 120 employees and has a standardized SD of 0.946911772427561. No tenure\u2013tie association is reported.\",\n      \"term\": \"nodecov(\\\"tenure\\\")\",\n      \"confidence\": \"low\"\n    },\n    {\n      \"mechanism\": \"Advice seeking may differ within versus across departments.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"attributes.department.within_group_edge_fraction\",\n        \"attributes.department.expected_chance_within_group_baseline\"\n      ],\n      \"evidence\": \"The within-department edge fraction is 0.29914529914529914, below the chance baseline of 0.3277310924369748. This descriptive difference does not establish a department effect.\",\n      \"term\": \"nodematch(\\\"department\\\")\",\n      \"confidence\": \"low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"mutual\"\n      ],\n      \"rationale\": \"A parsimonious baseline for sparse advice ties and the observed reciprocity.\"\n    },\n    {\n      \"rank\": 2,\n      \"terms\": [\n        \"edges\",\n        \"mutual\",\n        \"nodecov(\\\"tenure\\\")\"\n      ],\n      \"rationale\": \"Adds a substantively plausible experience effect. The nodecov term pools sender and receiver contributions rather than distinguishing advice seeking from advice provision.\"\n    },\n    {\n      \"rank\": 3,\n      \"terms\": [\n        \"edges\",\n        \"mutual\",\n        \"nodecov(\\\"tenure\\\")\",\n        \"nodematch(\\\"department\\\")\"\n      ],\n      \"rationale\": \"Also tests department mixing, though the observed within-department fraction is only modestly below its chance baseline.\"\n    }\n  ]\n}",
+ "parsed": {
+  "network_summary": "The network records directed work-advice seeking among 120 employees and is sparse but connected.",
+  "hypotheses": [
+   {
+    "mechanism": "Advice ties are selective rather than forming between most employee pairs.",
+    "evidence_keys": [
+     "domain_description",
+     "basic.density",
+     "basic.edges",
+     "basic.nodes"
+    ],
+    "evidence": "An edge represents regular work-advice seeking; the network has 468 edges among 120 employees and a density of 0.03277310924369748.",
+    "term": "edges",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Employees who exchange advice may reciprocate advice-seeking ties.",
+    "evidence_keys": [
+     "domain_description",
+     "basic.density",
+     "structural.directed.reciprocity_edge_fraction"
+    ],
+    "evidence": "The reciprocity edge fraction is 0.15384615384615385, substantially above the network density of 0.03277310924369748.",
+    "term": "mutual",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Company experience may affect employees' overall involvement in advice seeking and provision.",
+    "evidence_keys": [
+     "domain_description",
+     "attributes.tenure.known_count",
+     "attributes.tenure.sd"
+    ],
+    "evidence": "Tenure measures years with the company, a plausible source of work experience; it is known for all 120 employees and has a standardized SD of 0.946911772427561. No tenure\u2013tie association is reported.",
+    "term": "nodecov(\"tenure\")",
+    "confidence": "low"
+   },
+   {
+    "mechanism": "Advice seeking may differ within versus across departments.",
+    "evidence_keys": [
+     "domain_description",
+     "attributes.department.within_group_edge_fraction",
+     "attributes.department.expected_chance_within_group_baseline"
+    ],
+    "evidence": "The within-department edge fraction is 0.29914529914529914, below the chance baseline of 0.3277310924369748. This descriptive difference does not establish a department effect.",
+    "term": "nodematch(\"department\")",
+    "confidence": "low"
+   }
+  ],
+  "specifications": [
+   {
+    "rank": 1,
+    "terms": [
+     "edges",
+     "mutual"
+    ],
+    "rationale": "A parsimonious baseline for sparse advice ties and the observed reciprocity."
+   },
+   {
+    "rank": 2,
+    "terms": [
+     "edges",
+     "mutual",
+     "nodecov(\"tenure\")"
+    ],
+    "rationale": "Adds a substantively plausible experience effect. The nodecov term pools sender and receiver contributions rather than distinguishing advice seeking from advice provision."
+   },
+   {
+    "rank": 3,
+    "terms": [
+     "edges",
+     "mutual",
+     "nodecov(\"tenure\")",
+     "nodematch(\"department\")"
+    ],
+    "rationale": "Also tests department mixing, though the observed within-department fraction is only modestly below its chance baseline."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 1548,
+  "completion_tokens": 1217,
+  "reasoning_tokens": 516,
+  "total_tokens": 2765,
+  "cost_usd": 0.00801925
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 14.541388750076294
+  }
+ ],
+ "seconds": 14.54249119758606,
+ "prompt_sha256": "13ee5bde2784383f74b2488381d51ee5e81a81edc1e904fdcead9321f6b30891"
+}

@@ -1,0 +1,64 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "Propose guarded ERGM edits and return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "You are the Stage-III refinement component of FORGE. The aim is a network formation theory for this system, written as an ERGM: a set of mechanisms that reproduces the observed network and is the best-supported such account, with no unsupported mechanisms.\n\nHow models are judged (by statistical tools, never by you):\n1. A model must be estimable, its estimation must converge, and its simulated density must be within 25% of the observed density; otherwise it is discarded.\n2. Adequacy: a simulation-based goodness-of-fit test on the degree, shared-partner and geodesic-distance distributions. The model is adequate when the test does not reject it (GOF p >= 0.05).\n3. An adequate model always beats an inadequate one. Of two inadequate models, the one with the smaller worst standardized residual (max |z|) wins. Of two adequate models, the one with the lower BIC wins.\nThe current model is replaced only by a model that wins under these rules.\n\nDataset: manufacturing_emails\n\nDomain description: Nodes are employees in a manufacturing organization and a directed edge records aggregated internal email communication. No public scientific node covariates are available.\n\nObserved network evidence:\n{\"basic\": {\"density\": 0.20860688262030155, \"directed\": true, \"edges\": 5783, \"isolates\": 0, \"nodes\": 167}, \"structural\": {\"closure\": {\"average_local_transitivity_undirected_collapse\": 0.591863208548695, \"global_transitivity_undirected_collapse\": 0.5412664316573972, \"triangle_count_undirected_collapse\": 37209}, \"components\": {\"count\": 1, \"largest_fraction\": 1}, \"degree\": {\"cv\": 0.8255662283447495, \"max\": 256, \"mean\": 69.25748502994014, \"median\": 69, \"min\": 1, \"sd\": 57.17664070081063}, \"directed\": {\"indegree\": {\"cv\": 0.7758656870873253, \"max\": 120, \"mean\": 34.628742514970064, \"sd\": 26.86725310434732}, \"outdegree\": {\"cv\": 0.9099291509956302, \"max\": 137, \"mean\": 34.62874251497007, \"sd\": 31.509702276693}, \"reciprocity_edge_fraction\": 0.8760159086979077}}}\n\nAvailable attributes and dyadic covariates:\n{\"excluded_nonstructural_fields\": [], \"node\": [], \"usable_edge_covariates\": [], \"usable_node_covariates\": []}\n\nFormation mechanisms hypothesised in Stage I:\n- Baseline propensity for internal email ties after accounting for other structural tendencies.: edges\n- Strong reciprocation of communication: if one employee emails another, the reverse tie is very likely.: mutual\n- Triadic closure and clustered communication circles, where employees connected through shared contacts are more likely to communicate directly.: gwesp(decay=0.5, fixed=TRUE)\n- Degree heterogeneity in incoming communication, with some employees receiving emails from many others while some receive very few.: gwidegree(decay=0.5, fixed=TRUE)\n- Degree heterogeneity in outgoing communication, with some employees sending emails broadly while others contact relatively few coworkers.: gwodegree(decay=0.5, fixed=TRUE)\n- Open shared-partner structure beyond closed triangles, where employees can have common contacts even when not all such two-paths are closed.: gwdsp(decay=0.5, fixed=TRUE)\n\nCURRENT MODEL (2 terms, limit 8): edges + gwesp(decay=0.5, fixed=TRUE)\nStatus: [not adequate; GOF p=0.01; max|z|=388.00; BIC=28349.4]\n\nFitted coefficients of the current model:\nedges: estimate=-8.1167, se=0.5203, estimate/se=-15.60\ngwesp.OTP.fixed.0.5: estimate=+3.8407, se=0.2958, estimate/se=+12.98\n\nGoodness-of-fit residuals of the current model, by statistic family (positive z: the observed network has more of this than the model simulates):\n[ideg] largest |z| = 14.70\n  48: observed=9, simulated_mean=0.13, z=+14.70\n  57: observed=4, simulated_mean=0, z=+8.00\n  3: observed=4, simulated_mean=0.12, z=+6.50\n  54: observed=3, simulated_mean=0, z=+6.00\n[odeg] largest |z| = 40.38\n  1: observed=25, simulated_mean=0.15, z=+40.38\n  48: observed=4, simulated_mean=0.02, z=+7.66\n  19: observed=5, simulated_mean=0.26, z=+6.95\n  46: observed=4, simulated_mean=0.13, z=+6.24\n[espart] largest |z| = 388.00\n  .OTP23: observed=194, simulated_mean=0, z=+388.00\n  .OTP24: observed=188, simulated_mean=0, z=+376.00\n  .OTP27: observed=187, simulated_mean=0, z=+374.00\n  .OTP29: observed=187, simulated_mean=0, z=+374.00\n[dist] largest |z| = 231.58\n  4: observed=165, simulated_mean=0.19, z=+231.58\n  3: observed=2099, simulated_mean=188, z=+23.12\n  2: observed=13096, simulated_mean=1.79e+04, z=-11.82\n  1: observed=5783, simulated_mean=4.92e+03, z=+9.13\n\nEvery model evaluated so far in this search (never propose any of these again):\n#1 [DENSITY_REJECT] edges + gwesp(decay=0.5, fixed=TRUE) + mutual + gwidegree(decay=0.5, fixed=TRUE) + gwodegree(decay=0.5, fixed=TRUE)\n#2 [DENSITY_REJECT] edges + gwesp(decay=0.5, fixed=TRUE) + mutual + gwodegree(decay=0.5, fixed=TRUE)\n#3 [NOT_CONVERGED] edges + gwesp(decay=0.5, fixed=TRUE) + gwdsp(decay=0.5, fixed=TRUE) + mutual\n#4 [not adequate; GOF p=0.01; max|z|=13158.00; BIC=28403.4] edges\n#5 [NOT_CONVERGED] edges + mutual\n#6 [not adequate; GOF p=0.01; max|z|=388.00; BIC=28349.4] edges + gwesp(decay=0.5, fixed=TRUE)   <-- CURRENT MODEL\n#7 [NOT_CONVERGED] edges + gwesp(decay=0.5, fixed=TRUE) + gwdsp(decay=0.5, fixed=TRUE)\n#8 [DENSITY_REJECT] edges + gwesp(decay=0.5, fixed=TRUE) + mutual\n#9 [DENSITY_REJECT] edges + gwesp(decay=0.5, fixed=TRUE) + gwodegree(decay=0.25, fixed=TRUE)\n\nThe current model is NOT adequate, so the task is to explain the structural misfit:\n- find the statistic family with the largest residuals and ask which formation mechanism would generate the structure the model fails to reproduce (for example popularity or activity differences for degree tails, closure or brokerage for shared partners, reach for distances);\n- add a term for that mechanism, or replace a term that represents the wrong version of it;\n- attribute and covariate terms rarely repair a structural misfit on their own.\n\nAlso: learn from the evaluated models above (which terms helped, which made estimation fail); when the model is at the term limit use replace or remove; prefer mechanisms that are substantively plausible for this domain and do not add a term only because it is available.\n\nAdmissible exact terms:\nedges\ngwesp(decay=0.25, fixed=TRUE)\ngwdsp(decay=0.25, fixed=TRUE)\ngwesp(decay=0.5, fixed=TRUE)\ngwdsp(decay=0.5, fixed=TRUE)\nmutual\ngwidegree(decay=0.25, fixed=TRUE)\ngwodegree(decay=0.25, fixed=TRUE)\ngwidegree(decay=0.5, fixed=TRUE)\ngwodegree(decay=0.5, fixed=TRUE)\nttriple\nctriple\ngwesp(decay=1, fixed=TRUE)\ngwdsp(decay=1, fixed=TRUE)\ngwidegree(decay=1, fixed=TRUE)\ngwodegree(decay=1, fixed=TRUE)\nisolates\nidegree(0)\nodegree(0)\ntwopath\ndgwesp(decay=0.5, fixed=TRUE, type=\"ITP\")\ndgwesp(decay=0.5, fixed=TRUE, type=\"OSP\")\ndgwesp(decay=0.5, fixed=TRUE, type=\"ISP\")\n\nPropose three different single edits of the CURRENT MODEL, ordered from most to least promising. Each edit adds one term, removes one term, or replaces one term. Never remove edges. Never include two decay settings from the same geometrically weighted family, or two nodematch variants of the same attribute.\n\nReturn JSON only: {\"diagnosis\":\"one or two sentences on what the current theory fails to explain or which part of it is unsupported\",\"edits\":[{\"edit_type\":\"add|remove|replace\",\"term_removed\":null,\"term_added\":null,\"rationale\":\"brief reason\"}]}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 3007
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1794537524-9SWyhQyQfT61Lda3uYda",
+ "content": "{\"diagnosis\":\"The dominant misfit is in edgewise shared partners and geodesic distances: the model produces far too little high shared-partner structure and too little reach beyond very short paths, so pure closed-triad clustering is too narrow a theory of email formation here. The severe outdegree/indegree misfit also suggests unmodeled sender and receiver heterogeneity, but reciprocity appears risky because prior attempts with mutual caused density or convergence problems.\",\"edits\":[{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"gwdsp(decay=1, fixed=TRUE)\",\"rationale\":\"Largest residuals are in shared-partner counts; adding a dyadwise shared-partner term targets open two-path/brokerage structure that gwesp alone misses and may improve distances without invoking the unstable mutual term. Using decay 1 is a guarded variant since the same addition at decay 0.5 did not converge.\"},{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"gwodegree(decay=1, fixed=TRUE)\",\"rationale\":\"Outdegree GOF is extremely poor, especially the excess of nodes with outdegree 1 and other activity heterogeneity; a sender-heterogeneity term directly targets this while using a different decay than the density-rejected 0.25 version.\"},{\"edit_type\":\"replace\",\"term_removed\":\"gwesp(decay=0.5, fixed=TRUE)\",\"term_added\":\"dgwesp(decay=0.5, fixed=TRUE, type=\\\"OSP\\\")\",\"rationale\":\"If the problem is that the current closure term uses the wrong directed shared-partner configuration, replacing it with directed OSP can better match directed email clustering patterns while keeping a closure mechanism in the model.\"}]}",
+ "parsed": {
+  "diagnosis": "The dominant misfit is in edgewise shared partners and geodesic distances: the model produces far too little high shared-partner structure and too little reach beyond very short paths, so pure closed-triad clustering is too narrow a theory of email formation here. The severe outdegree/indegree misfit also suggests unmodeled sender and receiver heterogeneity, but reciprocity appears risky because prior attempts with mutual caused density or convergence problems.",
+  "edits": [
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "gwdsp(decay=1, fixed=TRUE)",
+    "rationale": "Largest residuals are in shared-partner counts; adding a dyadwise shared-partner term targets open two-path/brokerage structure that gwesp alone misses and may improve distances without invoking the unstable mutual term. Using decay 1 is a guarded variant since the same addition at decay 0.5 did not converge."
+   },
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "gwodegree(decay=1, fixed=TRUE)",
+    "rationale": "Outdegree GOF is extremely poor, especially the excess of nodes with outdegree 1 and other activity heterogeneity; a sender-heterogeneity term directly targets this while using a different decay than the density-rejected 0.25 version."
+   },
+   {
+    "edit_type": "replace",
+    "term_removed": "gwesp(decay=0.5, fixed=TRUE)",
+    "term_added": "dgwesp(decay=0.5, fixed=TRUE, type=\"OSP\")",
+    "rationale": "If the problem is that the current closure term uses the wrong directed shared-partner configuration, replacing it with directed OSP can better match directed email clustering patterns while keeping a closure mechanism in the model."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 2224,
+  "completion_tokens": 366,
+  "reasoning_tokens": 0,
+  "total_tokens": 2590,
+  "cost_usd": 0.01105
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 6.717605829238892
+  }
+ ],
+ "seconds": 6.71840500831604,
+ "prompt_sha256": "5a1354c8714e3b8f4dba750d4a5ddd09eba801e790ad45e3339cf7468646bdd5"
+}

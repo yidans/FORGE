@@ -1,0 +1,64 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "Propose guarded ERGM edits and return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "You are the Stage-III refinement component of FORGE. The aim is a network formation theory for this system, written as an ERGM: a set of mechanisms that reproduces the observed network and is the best-supported such account, with no unsupported mechanisms.\n\nHow models are judged (by statistical tools, never by you):\n1. A model must be estimable, its estimation must converge, and its simulated density must be within 25% of the observed density; otherwise it is discarded.\n2. Adequacy: a simulation-based goodness-of-fit test on the degree, shared-partner and geodesic-distance distributions. The model is adequate when the test does not reject it (GOF p >= 0.05).\n3. An adequate model always beats an inadequate one. Of two inadequate models, the one with the smaller worst standardized residual (max |z|) wins. Of two adequate models, the one with the lower BIC wins.\nThe current model is replaced only by a model that wins under these rules.\n\nDataset: network_60612\n\nDomain description: Nodes are actors and a directed edge represents a binary relation from one actor to another. Each actor has three categorical labels (attr1, attr2, attr3). Only graph-derived evidence and the displayed actor attributes are supplied.\n\nObserved network evidence:\n{\"basic\": {\"density\": 0.019540942928039703, \"directed\": true, \"edges\": 1197, \"isolates\": 9, \"nodes\": 248}, \"structural\": {\"closure\": {\"average_local_transitivity_undirected_collapse\": 0.2011929887284834, \"global_transitivity_undirected_collapse\": 0.18127413127413128, \"triangle_count_undirected_collapse\": 626}, \"components\": {\"count\": 10, \"largest_fraction\": 0.9637096774193549}, \"degree\": {\"cv\": 0.7335803783427365, \"max\": 35, \"mean\": 9.653225806451612, \"median\": 8, \"min\": 0, \"sd\": 7.081417039324641}, \"directed\": {\"indegree\": {\"cv\": 0.722720917492954, \"max\": 17, \"mean\": 4.826612903225806, \"sd\": 3.488294105802685}, \"outdegree\": {\"cv\": 0.8386965607658579, \"max\": 19, \"mean\": 4.826612903225806, \"sd\": 4.048063642083596}, \"reciprocity_edge_fraction\": 0.3659147869674185}}}\n\nAvailable attributes and dyadic covariates:\n{\"excluded_nonstructural_fields\": [], \"node\": {\"attr1\": {\"expected_chance_within_group_baseline\": 0.1693548387096774, \"known_count\": 248, \"level_count\": 6, \"levels\": [{\"count\": 52, \"level\": \"2\"}, {\"count\": 49, \"level\": \"4\"}, {\"count\": 46, \"level\": \"3\"}, {\"count\": 34, \"level\": \"5\"}, {\"count\": 34, \"level\": \"1\"}, {\"count\": 33, \"level\": \"6\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 3.872379361101166, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.6558061821219716}, \"attr2\": {\"expected_chance_within_group_baseline\": 0.4196813373383832, \"known_count\": 248, \"level_count\": 4, \"levels\": [{\"count\": 129, \"level\": \"4\"}, {\"count\": 95, \"level\": \"1\"}, {\"count\": 13, \"level\": \"3\"}, {\"count\": 11, \"level\": \"2\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 1.8154363659264856, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.7619047619047619}, \"attr3\": {\"expected_chance_within_group_baseline\": 0.4979757085020243, \"known_count\": 248, \"level_count\": 2, \"levels\": [{\"count\": 124, \"level\": \"1\"}, {\"count\": 124, \"level\": \"2\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 1.1424699961285327, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.568922305764411}}, \"ordinal_attributes\": [\"attr1\"], \"usable_edge_covariates\": [], \"usable_node_covariates\": [\"attr1\", \"attr2\", \"attr3\"]}\n\nFormation mechanisms hypothesised in Stage I:\n- Baseline sparsity: tie formation is generally rare.: edges\n- Reciprocal exchange: actors tend to return ties they receive.: mutual\n- Triadic closure / clustering: ties are more likely when actors share partners.: gwesp(decay=0.5, fixed=TRUE)\n- Degree concentration on receivers: some actors attract disproportionately many incoming ties.: gwidegree(decay=0.5, fixed=TRUE)\n- Degree concentration on senders: some actors send disproportionately many outgoing ties.: gwodegree(decay=0.5, fixed=TRUE)\n- Strong homophily on attr1: actors preferentially connect to others with the same attr1 category.: nodematch(\"attr1\")\n- Similarity by ordered attr1 levels may matter beyond exact matching, with ties more likely between actors closer on attr1.: absdiff(\"attr1\")\n- Moderate homophily on attr2: actors preferentially connect within the same attr2 category.: nodematch(\"attr2\")\n- Weak but present homophily on attr3: actors may slightly prefer same-category partners on attr3.: nodematch(\"attr3\")\n\nCURRENT MODEL (1 terms, limit 8): edges\nStatus: [not adequate; GOF p=0.01; max|z|=109.86; BIC=11802.5]\n\nFitted coefficients of the current model:\nedges: estimate=-3.9155, se=0.0292, estimate/se=-134.14\n\nGoodness-of-fit residuals of the current model, by statistic family (positive z: the observed network has more of this than the model simulates):\n[ideg] largest |z| = 9.41\n  0: observed=19, simulated_mean=2.03, z=+9.41\n  1: observed=29, simulated_mean=10, z=+6.61\n  12: observed=5, simulated_mean=0.64, z=+4.14\n  17: observed=2, simulated_mean=0, z=+4.00\n[odeg] largest |z| = 28.69\n  0: observed=50, simulated_mean=2.23, z=+28.69\n  14: observed=4, simulated_mean=0.11, z=+6.59\n  18: observed=2, simulated_mean=0, z=+4.00\n  6: observed=14, simulated_mean=34.6, z=-3.98\n[espart] largest |z| = 109.86\n  .OTP3: observed=65, simulated_mean=0.11, z=+109.86\n  .OTP2: observed=222, simulated_mean=5.04, z=+91.83\n  .OTP4: observed=21, simulated_mean=0, z=+42.00\n  .OTP1: observed=516, simulated_mean=101, z=+33.11\n[dist] largest |z| = 26.19\n  Inf: observed=16524, simulated_mean=1.09e+03, z=+26.19\n  4: observed=14733, simulated_mean=2.53e+04, z=-21.71\n  7: observed=524, simulated_mean=77.2, z=+7.04\n  8: observed=70, simulated_mean=4.41, z=+5.99\n\nEvery model evaluated so far in this search (never propose any of these again):\n#1 [NOT_CONVERGED] edges + gwesp(decay=0.5, fixed=TRUE) + mutual + gwidegree(decay=0.5, fixed=TRUE) + gwodegree(decay=0.5, fixed=TRUE) + nodematch(\"attr1\") + nodematch(\"attr2\")\n#2 [NOT_CONVERGED] edges + gwesp(decay=0.5, fixed=TRUE) + mutual + gwidegree(decay=0.5, fixed=TRUE) + gwodegree(decay=0.5, fixed=TRUE) + nodematch(\"attr2\") + absdiff(\"attr1\")\n#3 [NOT_CONVERGED] edges + gwesp(decay=0.5, fixed=TRUE) + mutual + nodematch(\"attr1\") + nodematch(\"attr2\") + nodematch(\"attr3\")\n#4 [not adequate; GOF p=0.01; max|z|=109.86; BIC=11802.5] edges   <-- CURRENT MODEL\n\nThe current model is NOT adequate, so the task is to explain the structural misfit:\n- find the statistic family with the largest residuals and ask which formation mechanism would generate the structure the model fails to reproduce (for example popularity or activity differences for degree tails, closure or brokerage for shared partners, reach for distances);\n- add a term for that mechanism, or replace a term that represents the wrong version of it;\n- attribute and covariate terms rarely repair a structural misfit on their own.\n\nAlso: learn from the evaluated models above (which terms helped, which made estimation fail); when the model is at the term limit use replace or remove; prefer mechanisms that are substantively plausible for this domain and do not add a term only because it is available.\n\nAdmissible exact terms:\nedges\ngwesp(decay=0.25, fixed=TRUE)\ngwdsp(decay=0.25, fixed=TRUE)\ngwesp(decay=0.5, fixed=TRUE)\ngwdsp(decay=0.5, fixed=TRUE)\nmutual\ngwidegree(decay=0.25, fixed=TRUE)\ngwodegree(decay=0.25, fixed=TRUE)\ngwidegree(decay=0.5, fixed=TRUE)\ngwodegree(decay=0.5, fixed=TRUE)\nttriple\nctriple\nnodematch(\"attr1\")\nnodeifactor(\"attr1\")\nnodeofactor(\"attr1\")\nnodemix(\"attr1\")\nnodematch(\"attr2\")\nnodeifactor(\"attr2\")\nnodeofactor(\"attr2\")\nnodemix(\"attr2\")\nnodematch(\"attr3\")\nnodeifactor(\"attr3\")\nnodeofactor(\"attr3\")\nnodemix(\"attr3\")\ngwesp(decay=1, fixed=TRUE)\ngwdsp(decay=1, fixed=TRUE)\ngwidegree(decay=1, fixed=TRUE)\ngwodegree(decay=1, fixed=TRUE)\nisolates\nidegree(0)\nodegree(0)\ntwopath\ndgwesp(decay=0.5, fixed=TRUE, type=\"ITP\")\ndgwesp(decay=0.5, fixed=TRUE, type=\"OSP\")\ndgwesp(decay=0.5, fixed=TRUE, type=\"ISP\")\nnodematch(\"attr1\", diff=TRUE)\nnodematch(\"attr2\", diff=TRUE)\nnodematch(\"attr3\", diff=TRUE)\nabsdiff(\"attr1\")\n\nPropose three different single edits of the CURRENT MODEL, ordered from most to least promising. Each edit adds one term, removes one term, or replaces one term. Never remove edges. Never include two decay settings from the same geometrically weighted family, or two nodematch variants of the same attribute.\n\nReturn JSON only: {\"diagnosis\":\"one or two sentences on what the current theory fails to explain or which part of it is unsupported\",\"edits\":[{\"edit_type\":\"add|remove|replace\",\"term_removed\":null,\"term_added\":null,\"rationale\":\"brief reason\"}]}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1002
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1794777857-UJnsXC3m7J1S5jJ00YMX",
+ "content": "{\"diagnosis\":\"The largest misfit is in the edgewise shared-partner distribution, where the edges-only model badly underproduces ties embedded in shared-partner configurations; this indicates missing triadic closure/clustering. Degree and distance misfit are also present, but attribute terms alone are unlikely to repair such severe structural underproduction.\",\"edits\":[{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"gwesp(decay=0.5, fixed=TRUE)\",\"rationale\":\"Most directly targets the worst residual family (shared partners) by adding triadic closure, which should also improve path-length fit; although a larger model with gwesp failed before, gwesp alone is the cleanest guarded next step from edges.\"},{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"mutual\",\"rationale\":\"Observed reciprocity is substantial, and adding reciprocal exchange is a simple structural correction that can improve local clustering and reach without the instability of a larger specification.\"},{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"gwdsp(decay=0.5, fixed=TRUE)\",\"rationale\":\"If the shared-partner excess reflects open two-path/brokerage structure rather than closed triangles, dyadwise shared partners is a guarded alternative to gwesp for the same dominant GOF failure.\"}]}",
+ "parsed": {
+  "diagnosis": "The largest misfit is in the edgewise shared-partner distribution, where the edges-only model badly underproduces ties embedded in shared-partner configurations; this indicates missing triadic closure/clustering. Degree and distance misfit are also present, but attribute terms alone are unlikely to repair such severe structural underproduction.",
+  "edits": [
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "gwesp(decay=0.5, fixed=TRUE)",
+    "rationale": "Most directly targets the worst residual family (shared partners) by adding triadic closure, which should also improve path-length fit; although a larger model with gwesp failed before, gwesp alone is the cleanest guarded next step from edges."
+   },
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "mutual",
+    "rationale": "Observed reciprocity is substantial, and adding reciprocal exchange is a simple structural correction that can improve local clustering and reach without the instability of a larger specification."
+   },
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "gwdsp(decay=0.5, fixed=TRUE)",
+    "rationale": "If the shared-partner excess reflects open two-path/brokerage structure rather than closed triangles, dyadwise shared partners is a guarded alternative to gwesp for the same dominant GOF failure."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 2691,
+  "completion_tokens": 279,
+  "reasoning_tokens": 0,
+  "total_tokens": 2970,
+  "cost_usd": 0.0109125
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 5.298004627227783
+  }
+ ],
+ "seconds": 5.298909902572632,
+ "prompt_sha256": "f06412b6b70fdcf3339f2f58426cb61182d962beaaca816bc8e2ad2368a1d41c"
+}

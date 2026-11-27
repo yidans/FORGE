@@ -1,0 +1,137 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are FORGE Stage I. Infer plausible network-formation mechanisms from the supplied domain context and observed network evidence, map them to admissible ERGM terms, and construct parsimonious candidate specifications. Return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "Dataset:\nnetwork_91848\n\nDomain description:\nNodes are employees of a mid-sized company and an undirected edge means that the two employees regularly have lunch together. Recorded employee attributes: badge_color is the colour of the ID badge, assigned at random when the card is printed; id_hash is a hash of the employee ID number (standardized) and carries no meaning; locker_zone is the locker area, assigned by lottery; ticket_number is the number drawn in the annual staff raffle (standardized).\n\nObserved network evidence:\n{\n  \"basic\": {\n    \"density\": 0.11876750700280111,\n    \"directed\": false,\n    \"edges\": 848,\n    \"isolates\": 0,\n    \"nodes\": 120\n  },\n  \"structural\": {\n    \"closure\": {\n      \"average_local_transitivity_undirected_collapse\": 0.20930909612266457,\n      \"global_transitivity_undirected_collapse\": 0.1831679237792775,\n      \"triangle_count_undirected_collapse\": 769\n    },\n    \"components\": {\n      \"count\": 1,\n      \"largest_fraction\": 1\n    },\n    \"degree\": {\n      \"cv\": 0.3502400030663674,\n      \"max\": 27,\n      \"mean\": 14.133333333333333,\n      \"median\": 14,\n      \"min\": 4,\n      \"sd\": 4.950058710004659\n    }\n  }\n}\n\nAvailable node/edge attributes:\n{\n  \"excluded_nonstructural_fields\": [],\n  \"node\": {\n    \"badge_color\": {\n      \"expected_chance_within_group_baseline\": 0.24369747899159663,\n      \"known_count\": 120,\n      \"level_count\": 4,\n      \"levels\": [\n        {\n          \"count\": 30,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"3\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"4\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 1.035540013012362,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.25235849056603776\n    },\n    \"id_hash\": {\n      \"known_count\": 120,\n      \"max\": 2.13,\n      \"mean\": -0.13933333333333334,\n      \"median\": -0.145,\n      \"min\": -3.19,\n      \"missing_count\": 0,\n      \"sd\": 1.0692742636856045,\n      \"type\": \"numeric\"\n    },\n    \"locker_zone\": {\n      \"expected_chance_within_group_baseline\": 0.3277310924369748,\n      \"known_count\": 120,\n      \"level_count\": 3,\n      \"levels\": [\n        {\n          \"count\": 40,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"3\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 1.011097000483793,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.3313679245283019\n    },\n    \"ticket_number\": {\n      \"known_count\": 120,\n      \"max\": 2.55,\n      \"mean\": 0.007000000000000007,\n      \"median\": 0.09,\n      \"min\": -2.76,\n      \"missing_count\": 0,\n      \"sd\": 0.9378014697358155,\n      \"type\": \"numeric\"\n    }\n  },\n  \"usable_edge_covariates\": [],\n  \"usable_node_covariates\": [\n    \"badge_color\",\n    \"id_hash\",\n    \"locker_zone\",\n    \"ticket_number\"\n  ]\n}\n\nAdmissible exact ERGM terms:\n[\n  \"edges\",\n  \"gwesp(decay=0.5, fixed=TRUE)\",\n  \"gwesp(decay=0.25, fixed=TRUE)\",\n  \"gwdsp(decay=0.5, fixed=TRUE)\",\n  \"gwdegree(decay=0.5, fixed=TRUE)\",\n  \"gwdegree(decay=0.25, fixed=TRUE)\",\n  \"nodematch(\\\"badge_color\\\")\",\n  \"absdiff(\\\"id_hash\\\")\",\n  \"nodecov(\\\"id_hash\\\")\",\n  \"nodematch(\\\"locker_zone\\\")\",\n  \"absdiff(\\\"ticket_number\\\")\",\n  \"nodecov(\\\"ticket_number\\\")\"\n]\n\nFirst identify plausible formation mechanisms.\n\nFor every proposed mechanism:\n1. state the mechanism;\n2. cite the exact observed evidence that motivates it;\n3. provide the context-field keys used as evidence;\n4. translate the mechanism into one exact admissible ERGM term.\n\nThen construct 1--3 candidate ERGM specifications.\n\nRules:\n- every specification must include edges;\n- only use exact terms from the admissible universe;\n- do not invent attributes;\n- do not infer a mechanism solely because a corresponding ERGM term is available;\n- prefer mechanisms supported by domain context or observed network evidence;\n- avoid redundant terms;\n- use at most eight terms in a specification;\n- order specifications from most to least preferred.\n\nEvidence-key rules:\n- use dot-separated paths rooted at domain_description, basic, structural, or attributes;\n- every evidence_keys entry must resolve to a real field in the supplied context;\n- cite observed values faithfully; do not fabricate or alter numerical evidence.\n\nReturn exactly one JSON object with this schema (the ellipses describe values and\nare not literal output):\n\n{\n  \"network_summary\": \"one-sentence understanding of the network\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"...\",\n      \"evidence_keys\": [\n        \"...\"\n      ],\n      \"evidence\": \"...\",\n      \"term\": \"...\",\n      \"confidence\": \"high|medium|low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"...\"\n      ],\n      \"rationale\": \"...\"\n    }\n  ]\n}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 4096,
+  "seed": 1001
+ },
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1794520246-2dWnWTry3KESqfr9caEz",
+ "content": "{\n  \"network_summary\": \"An undirected lunch network among 120 employees is moderately sparse but fully connected, with clear evidence of triadic closure and modest degree variation, while the recorded attributes appear intentionally random and show near-chance mixing patterns.\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"Triadic closure: employees who share lunch partners are more likely to also lunch together, forming triangles.\",\n      \"evidence_keys\": [\n        \"structural.closure.average_local_transitivity_undirected_collapse\",\n        \"structural.closure.global_transitivity_undirected_collapse\",\n        \"structural.closure.triangle_count_undirected_collapse\"\n      ],\n      \"evidence\": \"The network shows substantial closure, with average local transitivity 0.20930909612266457, global transitivity 0.1831679237792775, and 769 triangles, indicating that shared partners are associated with edge formation.\",\n      \"term\": \"gwesp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Shared-partner opportunity structure beyond closed triangles may shape lunch ties, reflecting clustering tendencies among employees with overlapping local circles.\",\n      \"evidence_keys\": [\n        \"structural.closure.average_local_transitivity_undirected_collapse\",\n        \"structural.closure.global_transitivity_undirected_collapse\",\n        \"structural.components.count\",\n        \"basic.isolates\"\n      ],\n      \"evidence\": \"The network is fully connected in one component with no isolates, and it has nontrivial local and global transitivity (0.20930909612266457 and 0.1831679237792775), suggesting many ties are embedded in neighborhoods with shared partners, not just isolated dyads.\",\n      \"term\": \"gwdsp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Moderate degree heterogeneity: some employees are more socially active lunch partners than others, but there are no extreme hubs.\",\n      \"evidence_keys\": [\n        \"structural.degree.cv\",\n        \"structural.degree.sd\",\n        \"structural.degree.mean\",\n        \"structural.degree.min\",\n        \"structural.degree.max\",\n        \"structural.degree.median\"\n      ],\n      \"evidence\": \"Degree variation is present but not extreme: mean 14.133333333333333, median 14, sd 4.950058710004659, cv 0.3502400030663674, min 4, and max 27. This supports modeling a dispersed degree distribution without implying very strong hub dominance.\",\n      \"term\": \"gwdegree(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Potential weak badge-color homophily should be treated cautiously because mixing is only slightly above chance and badge color is assigned at random.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"attributes.node.badge_color.within_group_edge_fraction\",\n        \"attributes.node.badge_color.expected_chance_within_group_baseline\",\n        \"attributes.node.badge_color.observed_to_chance_ratio\"\n      ],\n      \"evidence\": \"Badge color is described as assigned at random when the card is printed. Observed within-group edge fraction is 0.25235849056603776 versus a chance baseline of 0.24369747899159663, for an observed-to-chance ratio of 1.035540013012362, which is only a very small deviation from chance.\",\n      \"term\": \"nodematch(\\\"badge_color\\\")\",\n      \"confidence\": \"low\"\n    },\n    {\n      \"mechanism\": \"Potential weak locker-zone homophily should also be treated cautiously because locker zones are assigned by lottery and observed assorting is nearly at chance.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"attributes.node.locker_zone.within_group_edge_fraction\",\n        \"attributes.node.locker_zone.expected_chance_within_group_baseline\",\n        \"attributes.node.locker_zone.observed_to_chance_ratio\"\n      ],\n      \"evidence\": \"Locker zone is assigned by lottery. Observed within-group edge fraction is 0.3313679245283019 versus a chance baseline of 0.3277310924369748, for an observed-to-chance ratio of 1.011097000483793, providing only minimal evidence beyond chance.\",\n      \"term\": \"nodematch(\\\"locker_zone\\\")\",\n      \"confidence\": \"low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Most preferred parsimonious specification: it captures the strongest empirical pattern, triadic closure, while also accommodating the observed moderate spread in degrees. It avoids attribute terms because the available attributes are described as random or meaningless and their observed mixing is near chance.\"\n    },\n    {\n      \"rank\": 2,\n      \"terms\": [\n        \"edges\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"gwdsp(decay=0.5, fixed=TRUE)\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Adds a shared-partner term to the preferred structural core to allow clustering effects beyond closed triangles. This is reasonable given the connected, locally clustered network, but is less preferred because gwesp and gwdsp can be partially overlapping.\"\n    },\n    {\n      \"rank\": 3,\n      \"terms\": [\n        \"edges\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\",\n        \"nodematch(\\\"badge_color\\\")\"\n      ],\n      \"rationale\": \"A cautious sensitivity specification that augments the structural core with the least implausible attribute effect. Badge color shows only a slight above-chance within-group edge rate despite being randomly assigned, so this term is included only as a low-priority check rather than a substantively preferred mechanism.\"\n    }\n  ]\n}",
+ "parsed": {
+  "network_summary": "An undirected lunch network among 120 employees is moderately sparse but fully connected, with clear evidence of triadic closure and modest degree variation, while the recorded attributes appear intentionally random and show near-chance mixing patterns.",
+  "hypotheses": [
+   {
+    "mechanism": "Triadic closure: employees who share lunch partners are more likely to also lunch together, forming triangles.",
+    "evidence_keys": [
+     "structural.closure.average_local_transitivity_undirected_collapse",
+     "structural.closure.global_transitivity_undirected_collapse",
+     "structural.closure.triangle_count_undirected_collapse"
+    ],
+    "evidence": "The network shows substantial closure, with average local transitivity 0.20930909612266457, global transitivity 0.1831679237792775, and 769 triangles, indicating that shared partners are associated with edge formation.",
+    "term": "gwesp(decay=0.5, fixed=TRUE)",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Shared-partner opportunity structure beyond closed triangles may shape lunch ties, reflecting clustering tendencies among employees with overlapping local circles.",
+    "evidence_keys": [
+     "structural.closure.average_local_transitivity_undirected_collapse",
+     "structural.closure.global_transitivity_undirected_collapse",
+     "structural.components.count",
+     "basic.isolates"
+    ],
+    "evidence": "The network is fully connected in one component with no isolates, and it has nontrivial local and global transitivity (0.20930909612266457 and 0.1831679237792775), suggesting many ties are embedded in neighborhoods with shared partners, not just isolated dyads.",
+    "term": "gwdsp(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Moderate degree heterogeneity: some employees are more socially active lunch partners than others, but there are no extreme hubs.",
+    "evidence_keys": [
+     "structural.degree.cv",
+     "structural.degree.sd",
+     "structural.degree.mean",
+     "structural.degree.min",
+     "structural.degree.max",
+     "structural.degree.median"
+    ],
+    "evidence": "Degree variation is present but not extreme: mean 14.133333333333333, median 14, sd 4.950058710004659, cv 0.3502400030663674, min 4, and max 27. This supports modeling a dispersed degree distribution without implying very strong hub dominance.",
+    "term": "gwdegree(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Potential weak badge-color homophily should be treated cautiously because mixing is only slightly above chance and badge color is assigned at random.",
+    "evidence_keys": [
+     "domain_description",
+     "attributes.node.badge_color.within_group_edge_fraction",
+     "attributes.node.badge_color.expected_chance_within_group_baseline",
+     "attributes.node.badge_color.observed_to_chance_ratio"
+    ],
+    "evidence": "Badge color is described as assigned at random when the card is printed. Observed within-group edge fraction is 0.25235849056603776 versus a chance baseline of 0.24369747899159663, for an observed-to-chance ratio of 1.035540013012362, which is only a very small deviation from chance.",
+    "term": "nodematch(\"badge_color\")",
+    "confidence": "low"
+   },
+   {
+    "mechanism": "Potential weak locker-zone homophily should also be treated cautiously because locker zones are assigned by lottery and observed assorting is nearly at chance.",
+    "evidence_keys": [
+     "domain_description",
+     "attributes.node.locker_zone.within_group_edge_fraction",
+     "attributes.node.locker_zone.expected_chance_within_group_baseline",
+     "attributes.node.locker_zone.observed_to_chance_ratio"
+    ],
+    "evidence": "Locker zone is assigned by lottery. Observed within-group edge fraction is 0.3313679245283019 versus a chance baseline of 0.3277310924369748, for an observed-to-chance ratio of 1.011097000483793, providing only minimal evidence beyond chance.",
+    "term": "nodematch(\"locker_zone\")",
+    "confidence": "low"
+   }
+  ],
+  "specifications": [
+   {
+    "rank": 1,
+    "terms": [
+     "edges",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "gwdegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Most preferred parsimonious specification: it captures the strongest empirical pattern, triadic closure, while also accommodating the observed moderate spread in degrees. It avoids attribute terms because the available attributes are described as random or meaningless and their observed mixing is near chance."
+   },
+   {
+    "rank": 2,
+    "terms": [
+     "edges",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "gwdsp(decay=0.5, fixed=TRUE)",
+     "gwdegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Adds a shared-partner term to the preferred structural core to allow clustering effects beyond closed triangles. This is reasonable given the connected, locally clustered network, but is less preferred because gwesp and gwdsp can be partially overlapping."
+   },
+   {
+    "rank": 3,
+    "terms": [
+     "edges",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "gwdegree(decay=0.5, fixed=TRUE)",
+     "nodematch(\"badge_color\")"
+    ],
+    "rationale": "A cautious sensitivity specification that augments the structural core with the least implausible attribute effect. Badge color shows only a slight above-chance within-group edge rate despite being randomly assigned, so this term is included only as a low-priority check rather than a substantively preferred mechanism."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 1414,
+  "completion_tokens": 1329,
+  "reasoning_tokens": 0,
+  "total_tokens": 2743,
+  "cost_usd": 0.02347
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 19.324079990386963
+  }
+ ],
+ "seconds": 19.324305772781372,
+ "prompt_sha256": "9465b82032a578dd0fb9a6fb16810d5f4cfea58a6f5a4f09909e9aacd385246a"
+}

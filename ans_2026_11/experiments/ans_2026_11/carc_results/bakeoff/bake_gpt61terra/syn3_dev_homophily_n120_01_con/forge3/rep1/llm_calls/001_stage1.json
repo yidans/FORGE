@@ -1,0 +1,102 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are FORGE Stage I. Infer plausible network-formation mechanisms from the supplied domain context and observed network evidence, map them to admissible ERGM terms, and construct parsimonious candidate specifications. Return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "Dataset:\nnetwork_88148\n\nDomain description:\nNodes are employees of a mid-sized company and an undirected edge means that the two employees regularly have lunch together. Recorded employee attributes: department is the department the employee works in; id_hash is a hash of the employee ID number (standardized) and carries no meaning; locker_zone is the locker area, assigned by lottery; ticket_number is the number drawn in the annual staff raffle (standardized).\n\nObserved network evidence:\n{\n  \"basic\": {\n    \"density\": 0.044257703081232495,\n    \"directed\": false,\n    \"edges\": 316,\n    \"isolates\": 2,\n    \"nodes\": 120\n  },\n  \"structural\": {\n    \"closure\": {\n      \"average_local_transitivity_undirected_collapse\": 0.03736772486772486,\n      \"global_transitivity_undirected_collapse\": 0.03984819734345351,\n      \"triangle_count_undirected_collapse\": 21\n    },\n    \"components\": {\n      \"count\": 3,\n      \"largest_fraction\": 0.9833333333333333\n    },\n    \"degree\": {\n      \"cv\": 0.37552164937767457,\n      \"max\": 10,\n      \"mean\": 5.266666666666667,\n      \"median\": 5,\n      \"min\": 0,\n      \"sd\": 1.9777473533890861\n    }\n  }\n}\n\nAvailable node/edge attributes:\n{\n  \"excluded_nonstructural_fields\": [],\n  \"node\": {\n    \"department\": {\n      \"expected_chance_within_group_baseline\": 0.24369747899159663,\n      \"known_count\": 120,\n      \"level_count\": 4,\n      \"levels\": [\n        {\n          \"count\": 30,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"3\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"4\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 2.2075512876473153,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.5379746835443038\n    },\n    \"id_hash\": {\n      \"known_count\": 120,\n      \"max\": 3.05,\n      \"mean\": 0.05150000000000002,\n      \"median\": -0.005,\n      \"min\": -2.02,\n      \"missing_count\": 0,\n      \"sd\": 0.9018772671722115,\n      \"type\": \"numeric\"\n    },\n    \"locker_zone\": {\n      \"expected_chance_within_group_baseline\": 0.3277310924369748,\n      \"known_count\": 120,\n      \"level_count\": 3,\n      \"levels\": [\n        {\n          \"count\": 40,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"3\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 0.9752515417072378,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.31962025316455694\n    },\n    \"ticket_number\": {\n      \"known_count\": 120,\n      \"max\": 2.06,\n      \"mean\": -0.011416666666666665,\n      \"median\": -0.01,\n      \"min\": -2.57,\n      \"missing_count\": 0,\n      \"sd\": 0.9690160441589886,\n      \"type\": \"numeric\"\n    }\n  },\n  \"usable_edge_covariates\": [],\n  \"usable_node_covariates\": [\n    \"department\",\n    \"id_hash\",\n    \"locker_zone\",\n    \"ticket_number\"\n  ]\n}\n\nAdmissible exact ERGM terms:\n[\n  \"edges\",\n  \"gwesp(decay=0.5, fixed=TRUE)\",\n  \"gwesp(decay=0.25, fixed=TRUE)\",\n  \"gwdsp(decay=0.5, fixed=TRUE)\",\n  \"gwdegree(decay=0.5, fixed=TRUE)\",\n  \"gwdegree(decay=0.25, fixed=TRUE)\",\n  \"nodematch(\\\"department\\\")\",\n  \"absdiff(\\\"id_hash\\\")\",\n  \"nodecov(\\\"id_hash\\\")\",\n  \"nodematch(\\\"locker_zone\\\")\",\n  \"absdiff(\\\"ticket_number\\\")\",\n  \"nodecov(\\\"ticket_number\\\")\"\n]\n\nFirst identify plausible formation mechanisms.\n\nFor every proposed mechanism:\n1. state the mechanism;\n2. cite the exact observed evidence that motivates it;\n3. provide the context-field keys used as evidence;\n4. translate the mechanism into one exact admissible ERGM term.\n\nThen construct 1--3 candidate ERGM specifications.\n\nRules:\n- every specification must include edges;\n- only use exact terms from the admissible universe;\n- do not invent attributes;\n- do not infer a mechanism solely because a corresponding ERGM term is available;\n- prefer mechanisms supported by domain context or observed network evidence;\n- avoid redundant terms;\n- use at most eight terms in a specification;\n- order specifications from most to least preferred.\n\nEvidence-key rules:\n- use dot-separated paths rooted at domain_description, basic, structural, or attributes;\n- every evidence_keys entry must resolve to a real field in the supplied context;\n- cite observed values faithfully; do not fabricate or alter numerical evidence.\n\nReturn exactly one JSON object with this schema (the ellipses describe values and\nare not literal output):\n\n{\n  \"network_summary\": \"one-sentence understanding of the network\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"...\",\n      \"evidence_keys\": [\n        \"...\"\n      ],\n      \"evidence\": \"...\",\n      \"term\": \"...\",\n      \"confidence\": \"high|medium|low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"...\"\n      ],\n      \"rationale\": \"...\"\n    }\n  ]\n}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-6.1-terra",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1001
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-6.1-terra",
+ "provider": "OpenAI",
+ "response_id": "gen-1794531251-IL6FXc27vqEqN2p3uEpV",
+ "content": "{\n  \"network_summary\": \"The undirected lunch network is sparse, largely connected, and shows substantial within-department mixing.\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"Limited time and opportunities constrain the number of regular lunch partners.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"basic.density\",\n        \"basic.edges\",\n        \"basic.nodes\"\n      ],\n      \"evidence\": \"Edges represent regular lunch relationships; the network has 316 edges among 120 employees, with density 0.044257703081232495.\",\n      \"term\": \"edges\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Employees in the same department have more opportunities to form regular lunch ties.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"attributes.department.within_group_edge_fraction\",\n        \"attributes.department.expected_chance_within_group_baseline\",\n        \"attributes.department.observed_to_chance_ratio\"\n      ],\n      \"evidence\": \"Within-department ties account for 0.5379746835443038 of edges, versus a chance baseline of 0.24369747899159663; the observed-to-chance ratio is 2.2075512876473153.\",\n      \"term\": \"nodematch(\\\"department\\\")\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Routine lunch schedules may constrain variation in employees' numbers of lunch partners.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"structural.degree.mean\",\n        \"structural.degree.sd\",\n        \"structural.degree.max\",\n        \"basic.isolates\"\n      ],\n      \"evidence\": \"For regular lunch relationships, mean degree is 5.266666666666667, degree standard deviation is 1.9777473533890861, maximum degree is 10, and there are 2 isolates. This suggests modest degree variation but does not establish a scheduling mechanism.\",\n      \"term\": \"gwdegree(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"nodematch(\\\"department\\\")\"\n      ],\n      \"rationale\": \"A parsimonious baseline captures sparsity and the strongly elevated within-department edge fraction.\"\n    },\n    {\n      \"rank\": 2,\n      \"terms\": [\n        \"edges\",\n        \"nodematch(\\\"department\\\")\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Adds a degree-distribution term to assess whether the modest observed degree variation remains after accounting for department mixing.\"\n    }\n  ]\n}",
+ "parsed": {
+  "network_summary": "The undirected lunch network is sparse, largely connected, and shows substantial within-department mixing.",
+  "hypotheses": [
+   {
+    "mechanism": "Limited time and opportunities constrain the number of regular lunch partners.",
+    "evidence_keys": [
+     "domain_description",
+     "basic.density",
+     "basic.edges",
+     "basic.nodes"
+    ],
+    "evidence": "Edges represent regular lunch relationships; the network has 316 edges among 120 employees, with density 0.044257703081232495.",
+    "term": "edges",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Employees in the same department have more opportunities to form regular lunch ties.",
+    "evidence_keys": [
+     "domain_description",
+     "attributes.department.within_group_edge_fraction",
+     "attributes.department.expected_chance_within_group_baseline",
+     "attributes.department.observed_to_chance_ratio"
+    ],
+    "evidence": "Within-department ties account for 0.5379746835443038 of edges, versus a chance baseline of 0.24369747899159663; the observed-to-chance ratio is 2.2075512876473153.",
+    "term": "nodematch(\"department\")",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Routine lunch schedules may constrain variation in employees' numbers of lunch partners.",
+    "evidence_keys": [
+     "domain_description",
+     "structural.degree.mean",
+     "structural.degree.sd",
+     "structural.degree.max",
+     "basic.isolates"
+    ],
+    "evidence": "For regular lunch relationships, mean degree is 5.266666666666667, degree standard deviation is 1.9777473533890861, maximum degree is 10, and there are 2 isolates. This suggests modest degree variation but does not establish a scheduling mechanism.",
+    "term": "gwdegree(decay=0.5, fixed=TRUE)",
+    "confidence": "low"
+   }
+  ],
+  "specifications": [
+   {
+    "rank": 1,
+    "terms": [
+     "edges",
+     "nodematch(\"department\")"
+    ],
+    "rationale": "A parsimonious baseline captures sparsity and the strongly elevated within-department edge fraction."
+   },
+   {
+    "rank": 2,
+    "terms": [
+     "edges",
+     "nodematch(\"department\")",
+     "gwdegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Adds a degree-distribution term to assess whether the modest observed degree variation remains after accounting for department mixing."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 1411,
+  "completion_tokens": 1099,
+  "reasoning_tokens": 516,
+  "total_tokens": 2510,
+  "cost_usd": 0.007258
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 13.568793296813965
+  }
+ ],
+ "seconds": 13.569800853729248,
+ "prompt_sha256": "c0c4c43c7b3af6fc08239a4838b8b26e582f415cb0d7cd5b0efbd37cc1c3ec46"
+}

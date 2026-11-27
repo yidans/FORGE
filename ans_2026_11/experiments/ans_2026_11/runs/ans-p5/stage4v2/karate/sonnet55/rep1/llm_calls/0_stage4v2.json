@@ -1,0 +1,85 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are Forge Stage IV, a post-hoc ERGM interpretation component. Use only the supplied fitted terms and coefficient estimates. Do not invent mechanisms, terms, statistical significance, or causal claims. Return one valid JSON object only."
+  },
+  {
+   "role": "user",
+   "content": "Network: karate\nInformal domain description Q: Nodes are members of a university karate club and an undirected edge records that two members interacted with each other outside the club. The faction each member belonged to is the observed attribute.\nDirected: no\nModel adequate under the goodness-of-fit check: True\nFinal GOF max |z|: 2.19\n\nExact fitted terms:\n- edges\n- nodematch(\"Faction\")\n- gwdsp(decay=1, fixed=TRUE)\n\nExact fitted coefficient estimates:\n- edges = -6.2463\n- nodematch.Faction = 3.5609\n- gwdsp.fixed.1 = 0.2738\n\nEvaluated labels and their only admissible supporting term families:\n- reciprocity: mutual only\n- closure: gwesp, dgwesp, ttriple, or ctriple\n- two_path: gwdsp or twopath\n- homophily: nodematch, nodemix, or absdiff\n- actor_attribute: nodefactor, nodeifactor, nodeofactor, nodecov, nodeicov, or nodeocov\n- degree: gwdegree, gwidegree, gwodegree, degree, idegree, odegree, or isolates\n- dyadic_covariate: edgecov only\n\nIdentify only mechanisms supported by at least one fitted term. For every identified\nmechanism, cite exact supplied term strings and report the coefficient direction as\nincrease, decrease, mixed, or unclear. Give every fitted term other than edges exactly one\nentry in term_interpretations, with one plain-language sentence on what the estimate says.\nProvide a cautious non-causal synthesis. Explicitly note poor GOF when the model is not adequate.\n\nDefinitions fixed for this version:\n- Direction always means the sign of the coefficient, not the direction of the substantive effect: increase = positive, decrease = negative, mixed = coefficients of both signs (within one term, or across the terms cited for one mechanism), unclear = the sign cannot be determined.\n- Fixed reading of gwdegree, gwidegree and gwodegree (decay fixed): a positive coefficient means a more even degree distribution (ties tend to go to actors with low degree); a negative coefficient means a more concentrated degree distribution (ties tend to go to actors that already have high degree) (Hunter 2007; Levy 2016). Use this reading in the sentence for such a term; gwidegree refers to incoming ties, gwodegree to outgoing ties.\n\nReturn exactly:\n{\"mechanisms\":[{\"label\":\"reciprocity|closure|two_path|homophily|actor_attribute|degree|dyadic_covariate\",\"terms\":[\"exact fitted term\"],\"direction\":\"increase|decrease|mixed|unclear\"}],\"term_interpretations\":[{\"term\":\"exact fitted term\",\"mechanism_labels\":[\"allowed label\"],\"direction\":\"increase|decrease|mixed|unclear\",\"interpretation\":\"one sentence\"}],\"summary\":\"short grounded synthesis\",\"limitations\":[\"specific limitation\"]}"
+  }
+ ],
+ "settings": {
+  "model": "anthropic/claude-sonnet-5.5",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 20661139
+ },
+ "parameters_dropped": [],
+ "model_returned": "anthropic/claude-sonnet-5.5",
+ "provider": "Claude Platform on AWS",
+ "response_id": "gen-1795579221-oHeYv4MzgayPjM7oGsko",
+ "content": "{\"mechanisms\":[{\"label\":\"homophily\",\"terms\":[\"nodematch(\\\"Faction\\\")\"],\"direction\":\"increase\"},{\"label\":\"two_path\",\"terms\":[\"gwdsp(decay=1, fixed=TRUE)\"],\"direction\":\"increase\"}],\"term_interpretations\":[{\"term\":\"nodematch(\\\"Faction\\\")\",\"mechanism_labels\":[\"homophily\"],\"direction\":\"increase\",\"interpretation\":\"The positive estimate (3.5609) indicates that ties between members of the same faction are more likely than ties between members of different factions, given the other terms in the model.\"},{\"term\":\"gwdsp(decay=1, fixed=TRUE)\",\"mechanism_labels\":[\"two_path\"],\"direction\":\"increase\",\"interpretation\":\"The positive estimate (0.2738) indicates a tendency toward more pairs of members sharing multiple common partners (geometrically weighted dyadwise shared partners) than expected from the other terms.\"}],\"summary\":\"The fitted model links interaction ties to faction homophily, with same-faction ties favored, and to a mild positive tendency for shared-partner (two-path) structure. The strongly negative edges coefficient (-6.2463) reflects a low baseline tie probability, and the GOF check was adequate (max |z| = 2.19). These are associations, not causal claims.\",\"limitations\":[\"The gwdsp term captures shared-partner counts generally and does not by itself identify triadic closure, since no gwesp term was fitted.\",\"Faction is the only attribute modeled, so other actor or dyad-level influences are not assessed.\",\"No standard errors or significance information were supplied, so the certainty of the estimates cannot be judged.\",\"GOF is adequate but max |z| = 2.19 is near the margin, so some features of the network may be imperfectly reproduced.\",\"The network is small and cross-sectional, so the estimates describe this single observed network and say nothing about how ties formed over time.\"]}",
+ "parsed": {
+  "mechanisms": [
+   {
+    "label": "homophily",
+    "terms": [
+     "nodematch(\"Faction\")"
+    ],
+    "direction": "increase"
+   },
+   {
+    "label": "two_path",
+    "terms": [
+     "gwdsp(decay=1, fixed=TRUE)"
+    ],
+    "direction": "increase"
+   }
+  ],
+  "term_interpretations": [
+   {
+    "term": "nodematch(\"Faction\")",
+    "mechanism_labels": [
+     "homophily"
+    ],
+    "direction": "increase",
+    "interpretation": "The positive estimate (3.5609) indicates that ties between members of the same faction are more likely than ties between members of different factions, given the other terms in the model."
+   },
+   {
+    "term": "gwdsp(decay=1, fixed=TRUE)",
+    "mechanism_labels": [
+     "two_path"
+    ],
+    "direction": "increase",
+    "interpretation": "The positive estimate (0.2738) indicates a tendency toward more pairs of members sharing multiple common partners (geometrically weighted dyadwise shared partners) than expected from the other terms."
+   }
+  ],
+  "summary": "The fitted model links interaction ties to faction homophily, with same-faction ties favored, and to a mild positive tendency for shared-partner (two-path) structure. The strongly negative edges coefficient (-6.2463) reflects a low baseline tie probability, and the GOF check was adequate (max |z| = 2.19). These are associations, not causal claims.",
+  "limitations": [
+   "The gwdsp term captures shared-partner counts generally and does not by itself identify triadic closure, since no gwesp term was fitted.",
+   "Faction is the only attribute modeled, so other actor or dyad-level influences are not assessed.",
+   "No standard errors or significance information were supplied, so the certainty of the estimates cannot be judged.",
+   "GOF is adequate but max |z| = 2.19 is near the margin, so some features of the network may be imperfectly reproduced.",
+   "The network is small and cross-sectional, so the estimates describe this single observed network and say nothing about how ties formed over time."
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 1095,
+  "completion_tokens": 634,
+  "reasoning_tokens": 0,
+  "total_tokens": 1729,
+  "cost_usd": 0.00853
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 4.838930130004883
+  }
+ ],
+ "seconds": 4.840713024139404,
+ "prompt_sha256": "d8bed3318e8acf7943d7e1b5ee9bc00bde1e1d941583d6b21e9cf687bfb8723f"
+}

@@ -1,0 +1,149 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are Forge Stage IV, a post-hoc ERGM interpretation component. Use only the supplied fitted terms and coefficient estimates. Do not invent mechanisms, terms, statistical significance, or causal claims. Return one valid JSON object only."
+  },
+  {
+   "role": "user",
+   "content": "Network: chemnet\nInformal domain description Q: Nodes are organizations involved in German toxic chemicals policy making in the 1980s and a directed edge i->j records that organization i reports exchanging political or strategic information with organization j. Scientific or technical information sent, scientific or technical information received, and influence reputation nominations among the same organizations are available as dyadic covariates. Organization type (government, interest group, international organization, political party, scientific organization) and the position of each organization on six policy issues (coded -1, 0, or 1) are observed attributes.\nDirected: yes\nModel adequate under the goodness-of-fit check: True\nFinal GOF max |z|: 4.25\n\nExact fitted terms:\n- edges\n- mutual\n- gwodegree(decay=0.5, fixed=TRUE)\n- nodematch(\"type\")\n- gwesp(decay=1, fixed=TRUE)\n- edgecov(\"scito\")\n- edgecov(\"scifrom\")\n- edgecov(\"infrep\")\n\nExact fitted coefficient estimates:\n- edges = -5.3422\n- mutual = 0.7333\n- gwodeg.fixed.0.5 = 0.7946\n- nodematch.type = 0.7582\n- gwesp.OTP.fixed.1 = 0.9875\n- edgecov.scito = 2.1867\n- edgecov.scifrom = 1.9690\n- edgecov.infrep = 1.2200\n\nEvaluated labels and their only admissible supporting term families:\n- reciprocity: mutual only\n- closure: gwesp, dgwesp, ttriple, or ctriple\n- two_path: gwdsp or twopath\n- homophily: nodematch, nodemix, or absdiff\n- actor_attribute: nodefactor, nodeifactor, nodeofactor, nodecov, nodeicov, or nodeocov\n- degree: gwdegree, gwidegree, gwodegree, degree, idegree, odegree, or isolates\n- dyadic_covariate: edgecov only\n\nIdentify only mechanisms supported by at least one fitted term. For every identified\nmechanism, cite exact supplied term strings and report the coefficient direction as\nincrease, decrease, mixed, or unclear. Give every fitted term other than edges exactly one\nentry in term_interpretations, with one plain-language sentence on what the estimate says.\nProvide a cautious non-causal synthesis. Explicitly note poor GOF when the model is not adequate.\n\nReturn exactly:\n{\"mechanisms\":[{\"label\":\"reciprocity|closure|two_path|homophily|actor_attribute|degree|dyadic_covariate\",\"terms\":[\"exact fitted term\"],\"direction\":\"increase|decrease|mixed|unclear\"}],\"term_interpretations\":[{\"term\":\"exact fitted term\",\"mechanism_labels\":[\"allowed label\"],\"direction\":\"increase|decrease|mixed|unclear\",\"interpretation\":\"one sentence\"}],\"summary\":\"short grounded synthesis\",\"limitations\":[\"specific limitation\"]}"
+  }
+ ],
+ "settings": {
+  "model": "anthropic/claude-sonnet-5.5",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 20661144
+ },
+ "parameters_dropped": [],
+ "model_returned": "anthropic/claude-sonnet-5.5",
+ "provider": "Claude Platform on AWS",
+ "response_id": "gen-1795578459-XTodUt50pKhBl5btiJ2r",
+ "content": "{\"mechanisms\":[{\"label\":\"reciprocity\",\"terms\":[\"mutual\"],\"direction\":\"increase\"},{\"label\":\"closure\",\"terms\":[\"gwesp(decay=1, fixed=TRUE)\"],\"direction\":\"increase\"},{\"label\":\"homophily\",\"terms\":[\"nodematch(\\\"type\\\")\"],\"direction\":\"increase\"},{\"label\":\"degree\",\"terms\":[\"gwodegree(decay=0.5, fixed=TRUE)\"],\"direction\":\"increase\"},{\"label\":\"dyadic_covariate\",\"terms\":[\"edgecov(\\\"scito\\\")\",\"edgecov(\\\"scifrom\\\")\",\"edgecov(\\\"infrep\\\")\"],\"direction\":\"increase\"}],\"term_interpretations\":[{\"term\":\"mutual\",\"mechanism_labels\":[\"reciprocity\"],\"direction\":\"increase\",\"interpretation\":\"The positive estimate (0.7333) means reciprocated political/strategic information exchange ties are more common than expected given the other terms in the model.\"},{\"term\":\"gwodegree(decay=0.5, fixed=TRUE)\",\"mechanism_labels\":[\"degree\"],\"direction\":\"increase\",\"interpretation\":\"The positive estimate (0.7946) indicates that the out-degree distribution departs from what the other terms imply, with the positive sign on the geometrically weighted out-degree statistic; its exact structural reading is cautious.\"},{\"term\":\"nodematch(\\\"type\\\")\",\"mechanism_labels\":[\"homophily\"],\"direction\":\"increase\",\"interpretation\":\"The positive estimate (0.7582) means ties are more likely between organizations of the same type, conditional on the other terms.\"},{\"term\":\"gwesp(decay=1, fixed=TRUE)\",\"mechanism_labels\":[\"closure\"],\"direction\":\"increase\",\"interpretation\":\"The positive estimate (0.9875) means ties are more likely when they complete shared-partner structures, which suggests local clustering beyond the other terms.\"},{\"term\":\"edgecov(\\\"scito\\\")\",\"mechanism_labels\":[\"dyadic_covariate\"],\"direction\":\"increase\",\"interpretation\":\"The positive estimate (2.1867) means a political information tie is more likely where scientific/technical information was sent along the same dyad.\"},{\"term\":\"edgecov(\\\"scifrom\\\")\",\"mechanism_labels\":[\"dyadic_covariate\"],\"direction\":\"increase\",\"interpretation\":\"The positive estimate (1.9690) means a political information tie is more likely where scientific/technical information was received along the same dyad.\"},{\"term\":\"edgecov(\\\"infrep\\\")\",\"mechanism_labels\":[\"dyadic_covariate\"],\"direction\":\"increase\",\"interpretation\":\"The positive estimate (1.2200) means a political information tie is more likely where an influence reputation nomination is present on the dyad.\"}],\"summary\":\"The fitted model associates political/strategic information exchange with reciprocity, clustering through shared partners, same-type pairing, and overlap with scientific/technical exchange and influence reputation ties. The gwodegree term also has a positive estimate, though its structural meaning is less direct. These are descriptive associations conditional on the specified terms, not causal effects. The goodness-of-fit check was adequate.\",\"limitations\":[\"Associations are conditional on this specific model and are not causal or temporal.\",\"Although GOF was judged adequate, the maximum |z| of 4.25 shows that some features of the observed network may still be imperfectly reproduced.\",\"The gwodegree coefficient is hard to read substantively because it is a geometrically weighted out-degree term, so its interpretation is cautious.\",\"No standard errors or significance information were supplied, so the uncertainty of the estimates cannot be assessed.\",\"The dyadic covariates (scientific/technical exchange and influence reputation) are themselves relational data, so their effects show co-occurrence of ties, not direction of influence.\",\"Organization attribute effects other than type matching, such as policy issue positions, were not in the fitted terms and cannot be interpreted.\"]}",
+ "parsed": {
+  "mechanisms": [
+   {
+    "label": "reciprocity",
+    "terms": [
+     "mutual"
+    ],
+    "direction": "increase"
+   },
+   {
+    "label": "closure",
+    "terms": [
+     "gwesp(decay=1, fixed=TRUE)"
+    ],
+    "direction": "increase"
+   },
+   {
+    "label": "homophily",
+    "terms": [
+     "nodematch(\"type\")"
+    ],
+    "direction": "increase"
+   },
+   {
+    "label": "degree",
+    "terms": [
+     "gwodegree(decay=0.5, fixed=TRUE)"
+    ],
+    "direction": "increase"
+   },
+   {
+    "label": "dyadic_covariate",
+    "terms": [
+     "edgecov(\"scito\")",
+     "edgecov(\"scifrom\")",
+     "edgecov(\"infrep\")"
+    ],
+    "direction": "increase"
+   }
+  ],
+  "term_interpretations": [
+   {
+    "term": "mutual",
+    "mechanism_labels": [
+     "reciprocity"
+    ],
+    "direction": "increase",
+    "interpretation": "The positive estimate (0.7333) means reciprocated political/strategic information exchange ties are more common than expected given the other terms in the model."
+   },
+   {
+    "term": "gwodegree(decay=0.5, fixed=TRUE)",
+    "mechanism_labels": [
+     "degree"
+    ],
+    "direction": "increase",
+    "interpretation": "The positive estimate (0.7946) indicates that the out-degree distribution departs from what the other terms imply, with the positive sign on the geometrically weighted out-degree statistic; its exact structural reading is cautious."
+   },
+   {
+    "term": "nodematch(\"type\")",
+    "mechanism_labels": [
+     "homophily"
+    ],
+    "direction": "increase",
+    "interpretation": "The positive estimate (0.7582) means ties are more likely between organizations of the same type, conditional on the other terms."
+   },
+   {
+    "term": "gwesp(decay=1, fixed=TRUE)",
+    "mechanism_labels": [
+     "closure"
+    ],
+    "direction": "increase",
+    "interpretation": "The positive estimate (0.9875) means ties are more likely when they complete shared-partner structures, which suggests local clustering beyond the other terms."
+   },
+   {
+    "term": "edgecov(\"scito\")",
+    "mechanism_labels": [
+     "dyadic_covariate"
+    ],
+    "direction": "increase",
+    "interpretation": "The positive estimate (2.1867) means a political information tie is more likely where scientific/technical information was sent along the same dyad."
+   },
+   {
+    "term": "edgecov(\"scifrom\")",
+    "mechanism_labels": [
+     "dyadic_covariate"
+    ],
+    "direction": "increase",
+    "interpretation": "The positive estimate (1.9690) means a political information tie is more likely where scientific/technical information was received along the same dyad."
+   },
+   {
+    "term": "edgecov(\"infrep\")",
+    "mechanism_labels": [
+     "dyadic_covariate"
+    ],
+    "direction": "increase",
+    "interpretation": "The positive estimate (1.2200) means a political information tie is more likely where an influence reputation nomination is present on the dyad."
+   }
+  ],
+  "summary": "The fitted model associates political/strategic information exchange with reciprocity, clustering through shared partners, same-type pairing, and overlap with scientific/technical exchange and influence reputation ties. The gwodegree term also has a positive estimate, though its structural meaning is less direct. These are descriptive associations conditional on the specified terms, not causal effects. The goodness-of-fit check was adequate.",
+  "limitations": [
+   "Associations are conditional on this specific model and are not causal or temporal.",
+   "Although GOF was judged adequate, the maximum |z| of 4.25 shows that some features of the observed network may still be imperfectly reproduced.",
+   "The gwodegree coefficient is hard to read substantively because it is a geometrically weighted out-degree term, so its interpretation is cautious.",
+   "No standard errors or significance information were supplied, so the uncertainty of the estimates cannot be assessed.",
+   "The dyadic covariates (scientific/technical exchange and influence reputation) are themselves relational data, so their effects show co-occurrence of ties, not direction of influence.",
+   "Organization attribute effects other than type matching, such as policy issue positions, were not in the fitted terms and cannot be interpreted."
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 1093,
+  "completion_tokens": 1839,
+  "reasoning_tokens": 539,
+  "total_tokens": 2932,
+  "cost_usd": 0.020576
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 12.35066294670105
+  }
+ ],
+ "seconds": 12.352012157440186,
+ "prompt_sha256": "410eedb566b74c804bdf71b1ce087132f2dd3113e82a42a7bea2330a3770320d"
+}

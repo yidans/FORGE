@@ -1,0 +1,140 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are FORGE Stage I. Infer plausible network-formation mechanisms from the supplied domain context and observed network evidence, map them to admissible ERGM terms, and construct parsimonious candidate specifications. Return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "Dataset:\nkapferer\n\nDomain description:\nNodes are workers in a Zambian tailor shop and an undirected edge records a reported work interaction. Public node names are identifiers rather than scientific covariates.\n\nObserved network evidence:\n{\n  \"basic\": {\n    \"density\": 0.21322537112010798,\n    \"directed\": false,\n    \"edges\": 158,\n    \"isolates\": 0,\n    \"nodes\": 39\n  },\n  \"structural\": {\n    \"closure\": {\n      \"average_local_transitivity_undirected_collapse\": 0.4580302713295041,\n      \"global_transitivity_undirected_collapse\": 0.3850574712643678,\n      \"triangle_count_undirected_collapse\": 201\n    },\n    \"components\": {\n      \"count\": 1,\n      \"largest_fraction\": 1\n    },\n    \"degree\": {\n      \"cv\": 0.5964744751248414,\n      \"max\": 24,\n      \"mean\": 8.102564102564102,\n      \"median\": 8,\n      \"min\": 1,\n      \"sd\": 4.832972670242305\n    }\n  }\n}\n\nAvailable node/edge attributes:\n{\n  \"excluded_nonstructural_fields\": [\n    \"names (identifier)\"\n  ],\n  \"node\": [],\n  \"usable_edge_covariates\": [],\n  \"usable_node_covariates\": []\n}\n\nAdmissible exact ERGM terms:\n[\n  \"edges\",\n  \"gwesp(decay=0.25, fixed=TRUE)\",\n  \"gwdsp(decay=0.25, fixed=TRUE)\",\n  \"gwesp(decay=0.5, fixed=TRUE)\",\n  \"gwdsp(decay=0.5, fixed=TRUE)\",\n  \"gwdegree(decay=0.25, fixed=TRUE)\",\n  \"gwdegree(decay=0.5, fixed=TRUE)\",\n  \"twopath\",\n  \"gwesp(decay=1, fixed=TRUE)\",\n  \"gwdsp(decay=1, fixed=TRUE)\",\n  \"gwdegree(decay=1, fixed=TRUE)\",\n  \"isolates\",\n  \"degree(1)\"\n]\n\nFirst identify plausible formation mechanisms.\n\nFor every proposed mechanism:\n1. state the mechanism;\n2. cite the exact observed evidence that motivates it;\n3. provide the context-field keys used as evidence;\n4. translate the mechanism into one exact admissible ERGM term.\n\nThen construct 1--3 candidate ERGM specifications.\n\nRules:\n- every specification must include edges;\n- only use exact terms from the admissible universe;\n- do not invent attributes;\n- do not infer a mechanism solely because a corresponding ERGM term is available;\n- prefer mechanisms supported by domain context or observed network evidence;\n- avoid redundant terms;\n- use at most eight terms in a specification;\n- order specifications from most to least preferred.\n\nEvidence-key rules:\n- use dot-separated paths rooted at domain_description, basic, structural, or attributes;\n- every evidence_keys entry must resolve to a real field in the supplied context;\n- cite observed values faithfully; do not fabricate or alter numerical evidence.\n\nReturn exactly one JSON object with this schema (the ellipses describe values and\nare not literal output):\n\n{\n  \"network_summary\": \"one-sentence understanding of the network\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"...\",\n      \"evidence_keys\": [\n        \"...\"\n      ],\n      \"evidence\": \"...\",\n      \"term\": \"...\",\n      \"confidence\": \"high|medium|low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"...\"\n      ],\n      \"rationale\": \"...\"\n    }\n  ]\n}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1001
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1794608236-zPuNlyphgzZmfN6Q0kLB",
+ "content": "{\n  \"network_summary\": \"An undirected, fully connected work-interaction network among 39 tailor-shop workers shows moderate density, strong triadic closure, no isolates, and noticeable but not extreme degree heterogeneity.\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"Baseline propensity for workers to report work interactions in a moderately dense shop-floor network.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"basic.nodes\",\n        \"basic.edges\",\n        \"basic.density\",\n        \"basic.directed\"\n      ],\n      \"evidence\": \"The domain describes an undirected work-interaction network among workers in a Zambian tailor shop; the observed network has 39 nodes, 158 undirected edges, and density 0.21322537112010798, indicating a non-sparse baseline level of interaction that should be captured with an edge term.\",\n      \"term\": \"edges\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Triadic closure driven by coordinated work relations and repeated interaction among coworkers.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"structural.closure.average_local_transitivity_undirected_collapse\",\n        \"structural.closure.global_transitivity_undirected_collapse\",\n        \"structural.closure.triangle_count_undirected_collapse\"\n      ],\n      \"evidence\": \"Because ties represent work interactions in a shared workplace, coworkers who each interact with a common third worker plausibly also interact directly. This is supported by high observed closure: average local transitivity 0.4580302713295041, global transitivity 0.3850574712643678, and 201 triangles.\",\n      \"term\": \"gwesp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Degree heterogeneity from variation in workers' interaction volume, with some workers acting as highly connected coordinators or central coworkers.\",\n      \"evidence_keys\": [\n        \"structural.degree.mean\",\n        \"structural.degree.sd\",\n        \"structural.degree.cv\",\n        \"structural.degree.max\",\n        \"structural.degree.min\",\n        \"structural.degree.median\"\n      ],\n      \"evidence\": \"The degree distribution is dispersed rather than uniform: mean degree 8.102564102564102, SD 4.832972670242305, CV 0.5964744751248414, maximum 24, minimum 1, and median 8. This suggests nontrivial heterogeneity in workers' numbers of interactions.\",\n      \"term\": \"gwdegree(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Shared partners may create opportunities for interaction beyond closed triangles, reflecting clustering around common tasks or coworkers.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"structural.closure.global_transitivity_undirected_collapse\",\n        \"structural.closure.triangle_count_undirected_collapse\",\n        \"structural.components.count\"\n      ],\n      \"evidence\": \"In a single connected workplace network, workers can share collaborators even when every shared-partner configuration is not closed. The network has one component, substantial clustering (global transitivity 0.3850574712643678), and 201 triangles, making shared-partner dependence plausible alongside closure.\",\n      \"term\": \"gwdsp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Absence of isolates due to workplace integration, since all workers participate in at least some reported work interaction.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"basic.isolates\",\n        \"structural.components.count\",\n        \"structural.degree.min\"\n      ],\n      \"evidence\": \"All nodes are integrated into the workplace interaction structure: the network has 0 isolates, one connected component, and minimum degree 1. This supports explicitly accounting for the lack of isolated workers if needed.\",\n      \"term\": \"isolates\",\n      \"confidence\": \"medium\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Most parsimonious specification matching the strongest evidence: baseline interaction propensity, strong triadic closure in workplace relations, and clear degree heterogeneity.\"\n    },\n    {\n      \"rank\": 2,\n      \"terms\": [\n        \"edges\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\",\n        \"isolates\"\n      ],\n      \"rationale\": \"Adds explicit control for the observed absence of isolates in a fully connected worker network while retaining the primary closure and degree-heterogeneity mechanisms.\"\n    },\n    {\n      \"rank\": 3,\n      \"terms\": [\n        \"edges\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"gwdsp(decay=0.5, fixed=TRUE)\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"A broader dependence specification that allows both closed and open shared-partner effects alongside degree heterogeneity, appropriate if workplace coordination generates clustering not fully captured by triangle closure alone.\"\n    }\n  ]\n}",
+ "parsed": {
+  "network_summary": "An undirected, fully connected work-interaction network among 39 tailor-shop workers shows moderate density, strong triadic closure, no isolates, and noticeable but not extreme degree heterogeneity.",
+  "hypotheses": [
+   {
+    "mechanism": "Baseline propensity for workers to report work interactions in a moderately dense shop-floor network.",
+    "evidence_keys": [
+     "domain_description",
+     "basic.nodes",
+     "basic.edges",
+     "basic.density",
+     "basic.directed"
+    ],
+    "evidence": "The domain describes an undirected work-interaction network among workers in a Zambian tailor shop; the observed network has 39 nodes, 158 undirected edges, and density 0.21322537112010798, indicating a non-sparse baseline level of interaction that should be captured with an edge term.",
+    "term": "edges",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Triadic closure driven by coordinated work relations and repeated interaction among coworkers.",
+    "evidence_keys": [
+     "domain_description",
+     "structural.closure.average_local_transitivity_undirected_collapse",
+     "structural.closure.global_transitivity_undirected_collapse",
+     "structural.closure.triangle_count_undirected_collapse"
+    ],
+    "evidence": "Because ties represent work interactions in a shared workplace, coworkers who each interact with a common third worker plausibly also interact directly. This is supported by high observed closure: average local transitivity 0.4580302713295041, global transitivity 0.3850574712643678, and 201 triangles.",
+    "term": "gwesp(decay=0.5, fixed=TRUE)",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Degree heterogeneity from variation in workers' interaction volume, with some workers acting as highly connected coordinators or central coworkers.",
+    "evidence_keys": [
+     "structural.degree.mean",
+     "structural.degree.sd",
+     "structural.degree.cv",
+     "structural.degree.max",
+     "structural.degree.min",
+     "structural.degree.median"
+    ],
+    "evidence": "The degree distribution is dispersed rather than uniform: mean degree 8.102564102564102, SD 4.832972670242305, CV 0.5964744751248414, maximum 24, minimum 1, and median 8. This suggests nontrivial heterogeneity in workers' numbers of interactions.",
+    "term": "gwdegree(decay=0.5, fixed=TRUE)",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Shared partners may create opportunities for interaction beyond closed triangles, reflecting clustering around common tasks or coworkers.",
+    "evidence_keys": [
+     "domain_description",
+     "structural.closure.global_transitivity_undirected_collapse",
+     "structural.closure.triangle_count_undirected_collapse",
+     "structural.components.count"
+    ],
+    "evidence": "In a single connected workplace network, workers can share collaborators even when every shared-partner configuration is not closed. The network has one component, substantial clustering (global transitivity 0.3850574712643678), and 201 triangles, making shared-partner dependence plausible alongside closure.",
+    "term": "gwdsp(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Absence of isolates due to workplace integration, since all workers participate in at least some reported work interaction.",
+    "evidence_keys": [
+     "domain_description",
+     "basic.isolates",
+     "structural.components.count",
+     "structural.degree.min"
+    ],
+    "evidence": "All nodes are integrated into the workplace interaction structure: the network has 0 isolates, one connected component, and minimum degree 1. This supports explicitly accounting for the lack of isolated workers if needed.",
+    "term": "isolates",
+    "confidence": "medium"
+   }
+  ],
+  "specifications": [
+   {
+    "rank": 1,
+    "terms": [
+     "edges",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "gwdegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Most parsimonious specification matching the strongest evidence: baseline interaction propensity, strong triadic closure in workplace relations, and clear degree heterogeneity."
+   },
+   {
+    "rank": 2,
+    "terms": [
+     "edges",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "gwdegree(decay=0.5, fixed=TRUE)",
+     "isolates"
+    ],
+    "rationale": "Adds explicit control for the observed absence of isolates in a fully connected worker network while retaining the primary closure and degree-heterogeneity mechanisms."
+   },
+   {
+    "rank": 3,
+    "terms": [
+     "edges",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "gwdsp(decay=0.5, fixed=TRUE)",
+     "gwdegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "A broader dependence specification that allows both closed and open shared-partner effects alongside degree heterogeneity, appropriate if workplace coordination generates clustering not fully captured by triangle closure alone."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 851,
+  "completion_tokens": 1160,
+  "reasoning_tokens": 0,
+  "total_tokens": 2011,
+  "cost_usd": 0.0195275
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 15.577563047409058
+  }
+ ],
+ "seconds": 15.578801155090332,
+ "prompt_sha256": "cb4433e9a67ba4c2775af5b3d682047bfbc3d5652b0018ca61228b7a1ba2b944"
+}

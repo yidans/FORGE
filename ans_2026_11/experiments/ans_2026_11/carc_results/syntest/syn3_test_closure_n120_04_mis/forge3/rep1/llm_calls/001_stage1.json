@@ -1,0 +1,160 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are FORGE Stage I. Infer plausible network-formation mechanisms from the supplied domain context and observed network evidence, map them to admissible ERGM terms, and construct parsimonious candidate specifications. Return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "Dataset:\nnetwork_61959\n\nDomain description:\nNodes are employees of a mid-sized company and an undirected edge means that the two employees regularly have lunch together. Recorded employee attributes: badge_color is the colour of the ID badge, assigned at random when the card is printed; department is the department the employee works in; id_hash is a hash of the employee ID number (standardized) and carries no meaning; tenure is the number of years with the company (standardized).\n\nObserved network evidence:\n{\n  \"basic\": {\n    \"density\": 0.10882352941176471,\n    \"directed\": false,\n    \"edges\": 777,\n    \"isolates\": 0,\n    \"nodes\": 120\n  },\n  \"structural\": {\n    \"closure\": {\n      \"average_local_transitivity_undirected_collapse\": 0.216749021512825,\n      \"global_transitivity_undirected_collapse\": 0.18485962866624808,\n      \"triangle_count_undirected_collapse\": 687\n    },\n    \"components\": {\n      \"count\": 1,\n      \"largest_fraction\": 1\n    },\n    \"degree\": {\n      \"cv\": 0.4321925015853241,\n      \"max\": 29,\n      \"mean\": 12.95,\n      \"median\": 12,\n      \"min\": 1,\n      \"sd\": 5.596892895529947\n    }\n  }\n}\n\nAvailable node/edge attributes:\n{\n  \"excluded_nonstructural_fields\": [],\n  \"node\": {\n    \"badge_color\": {\n      \"expected_chance_within_group_baseline\": 0.24369747899159663,\n      \"known_count\": 120,\n      \"level_count\": 4,\n      \"levels\": [\n        {\n          \"count\": 30,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"3\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"4\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 1.0245417831624728,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.24967824967824967\n    },\n    \"department\": {\n      \"expected_chance_within_group_baseline\": 0.3277310924369748,\n      \"known_count\": 120,\n      \"level_count\": 3,\n      \"levels\": [\n        {\n          \"count\": 40,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"3\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 0.9738969738969738,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.31917631917631917\n    },\n    \"id_hash\": {\n      \"known_count\": 120,\n      \"max\": 2.23,\n      \"mean\": -0.07933333333333335,\n      \"median\": -0.135,\n      \"min\": -3.03,\n      \"missing_count\": 0,\n      \"sd\": 0.964203623438006,\n      \"type\": \"numeric\"\n    },\n    \"tenure\": {\n      \"known_count\": 120,\n      \"max\": 2.74,\n      \"mean\": 0.0012500000000000065,\n      \"median\": -0.08499999999999999,\n      \"min\": -2.28,\n      \"missing_count\": 0,\n      \"sd\": 0.9272934887540807,\n      \"type\": \"numeric\"\n    }\n  },\n  \"usable_edge_covariates\": [],\n  \"usable_node_covariates\": [\n    \"badge_color\",\n    \"department\",\n    \"id_hash\",\n    \"tenure\"\n  ]\n}\n\nAdmissible exact ERGM terms:\n[\n  \"edges\",\n  \"gwesp(decay=0.5, fixed=TRUE)\",\n  \"gwesp(decay=0.25, fixed=TRUE)\",\n  \"gwdsp(decay=0.5, fixed=TRUE)\",\n  \"gwdegree(decay=0.5, fixed=TRUE)\",\n  \"gwdegree(decay=0.25, fixed=TRUE)\",\n  \"nodematch(\\\"badge_color\\\")\",\n  \"nodematch(\\\"department\\\")\",\n  \"absdiff(\\\"id_hash\\\")\",\n  \"nodecov(\\\"id_hash\\\")\",\n  \"absdiff(\\\"tenure\\\")\",\n  \"nodecov(\\\"tenure\\\")\"\n]\n\nFirst identify plausible formation mechanisms.\n\nFor every proposed mechanism:\n1. state the mechanism;\n2. cite the exact observed evidence that motivates it;\n3. provide the context-field keys used as evidence;\n4. translate the mechanism into one exact admissible ERGM term.\n\nThen construct 1--3 candidate ERGM specifications.\n\nRules:\n- every specification must include edges;\n- only use exact terms from the admissible universe;\n- do not invent attributes;\n- do not infer a mechanism solely because a corresponding ERGM term is available;\n- prefer mechanisms supported by domain context or observed network evidence;\n- avoid redundant terms;\n- use at most eight terms in a specification;\n- order specifications from most to least preferred.\n\nEvidence-key rules:\n- use dot-separated paths rooted at domain_description, basic, structural, or attributes;\n- every evidence_keys entry must resolve to a real field in the supplied context;\n- cite observed values faithfully; do not fabricate or alter numerical evidence.\n\nReturn exactly one JSON object with this schema (the ellipses describe values and\nare not literal output):\n\n{\n  \"network_summary\": \"one-sentence understanding of the network\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"...\",\n      \"evidence_keys\": [\n        \"...\"\n      ],\n      \"evidence\": \"...\",\n      \"term\": \"...\",\n      \"confidence\": \"high|medium|low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"...\"\n      ],\n      \"rationale\": \"...\"\n    }\n  ]\n}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1001
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1794615928-qCZ09fpCZt6tSXkO85Dr",
+ "content": "{\n  \"network_summary\": \"An undirected lunch network among 120 employees is moderately sparse but fully connected, with clear evidence of triadic closure and some degree heterogeneity, while observed mixing by badge color and department is close to chance.\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"Triadic closure: employees who share common lunch partners are more likely to lunch together, forming closed triangles.\",\n      \"evidence_keys\": [\n        \"structural.closure.average_local_transitivity_undirected_collapse\",\n        \"structural.closure.global_transitivity_undirected_collapse\",\n        \"structural.closure.triangle_count_undirected_collapse\"\n      ],\n      \"evidence\": \"The network shows substantial closure, with average local transitivity 0.216749021512825, global transitivity 0.18485962866624808, and 687 triangles, which is consistent with triadic closure in recurring lunch groups.\",\n      \"term\": \"gwesp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Shared-partner opportunity structure beyond fully closed triangles: lunch ties may be more likely when two employees have overlapping lunch circles even if all such opportunities are not closed.\",\n      \"evidence_keys\": [\n        \"structural.closure.average_local_transitivity_undirected_collapse\",\n        \"structural.closure.global_transitivity_undirected_collapse\",\n        \"structural.closure.triangle_count_undirected_collapse\"\n      ],\n      \"evidence\": \"Closure is present but not extreme: average local transitivity is 0.216749021512825 and global transitivity is 0.18485962866624808, suggesting some open two-path structure alongside the 687 observed triangles.\",\n      \"term\": \"gwdsp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Degree heterogeneity: some employees are more socially active or broadly connected lunch companions than others.\",\n      \"evidence_keys\": [\n        \"structural.degree.mean\",\n        \"structural.degree.sd\",\n        \"structural.degree.cv\",\n        \"structural.degree.max\",\n        \"structural.degree.min\",\n        \"structural.degree.median\"\n      ],\n      \"evidence\": \"Degree varies meaningfully across employees, with mean 12.95, sd 5.596892895529947, cv 0.4321925015853241, min 1, median 12, and max 29, indicating nontrivial heterogeneity in propensity to form lunch ties.\",\n      \"term\": \"gwdegree(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Tenure homophily: employees with similar time at the company may be more likely to lunch together because they share career stage or social cohort.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"attributes.node.tenure.type\",\n        \"attributes.node.tenure.sd\"\n      ],\n      \"evidence\": \"The domain identifies tenure as years with the company, a socially meaningful attribute for workplace interaction, and it varies across employees (sd 0.9272934887540807), making similarity-based lunch ties plausible.\",\n      \"term\": \"absdiff(\\\"tenure\\\")\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Badge-color homophily is not strongly supported and, if included, should only be treated as a weak check because badge color is randomly assigned.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"attributes.node.badge_color.expected_chance_within_group_baseline\",\n        \"attributes.node.badge_color.within_group_edge_fraction\",\n        \"attributes.node.badge_color.observed_to_chance_ratio\"\n      ],\n      \"evidence\": \"Badge color is described as randomly assigned when cards are printed, and observed within-group mixing (0.24967824967824967) is very close to the chance baseline (0.24369747899159663), with observed-to-chance ratio 1.0245417831624728.\",\n      \"term\": \"nodematch(\\\"badge_color\\\")\",\n      \"confidence\": \"low\"\n    },\n    {\n      \"mechanism\": \"Department homophily is not strongly supported in the observed network and, if included, should only be as a weak exploratory effect.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"attributes.node.department.expected_chance_within_group_baseline\",\n        \"attributes.node.department.within_group_edge_fraction\",\n        \"attributes.node.department.observed_to_chance_ratio\"\n      ],\n      \"evidence\": \"Department is a substantively meaningful workplace attribute, but observed within-department mixing (0.31917631917631917) is slightly below its chance baseline (0.3277310924369748), with observed-to-chance ratio 0.9738969738969738, so evidence for department homophily is weak.\",\n      \"term\": \"nodematch(\\\"department\\\")\",\n      \"confidence\": \"low\"\n    },\n    {\n      \"mechanism\": \"ID-hash similarity should not drive tie formation because the attribute is explicitly meaningless; any such effect would be a diagnostic check rather than a substantive mechanism.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"attributes.node.id_hash.type\",\n        \"attributes.node.id_hash.sd\"\n      ],\n      \"evidence\": \"The domain states that id_hash is a standardized hash of employee ID number and carries no meaning, so it is not a plausible substantive basis for lunch ties despite having variation (sd 0.964203623438006).\",\n      \"term\": \"absdiff(\\\"id_hash\\\")\",\n      \"confidence\": \"low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\",\n        \"absdiff(\\\"tenure\\\")\"\n      ],\n      \"rationale\": \"Most preferred parsimonious model: includes baseline density, the strongest supported structural mechanism of triadic closure, degree heterogeneity evident in the degree distribution, and one substantively plausible employee attribute effect based on tenure similarity.\"\n    },\n    {\n      \"rank\": 2,\n      \"terms\": [\n        \"edges\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Purely structural specification supported directly by the observed network evidence; appropriate if one wants to avoid weaker attribute effects and keep the model highly parsimonious.\"\n    },\n    {\n      \"rank\": 3,\n      \"terms\": [\n        \"edges\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\",\n        \"absdiff(\\\"tenure\\\")\",\n        \"nodematch(\\\"department\\\")\"\n      ],\n      \"rationale\": \"Adds a weak exploratory department effect to the preferred structural-plus-tenure model because department is contextually meaningful, while acknowledging that observed mixing by department is near chance and thus lower-priority.\"\n    }\n  ]\n}",
+ "parsed": {
+  "network_summary": "An undirected lunch network among 120 employees is moderately sparse but fully connected, with clear evidence of triadic closure and some degree heterogeneity, while observed mixing by badge color and department is close to chance.",
+  "hypotheses": [
+   {
+    "mechanism": "Triadic closure: employees who share common lunch partners are more likely to lunch together, forming closed triangles.",
+    "evidence_keys": [
+     "structural.closure.average_local_transitivity_undirected_collapse",
+     "structural.closure.global_transitivity_undirected_collapse",
+     "structural.closure.triangle_count_undirected_collapse"
+    ],
+    "evidence": "The network shows substantial closure, with average local transitivity 0.216749021512825, global transitivity 0.18485962866624808, and 687 triangles, which is consistent with triadic closure in recurring lunch groups.",
+    "term": "gwesp(decay=0.5, fixed=TRUE)",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Shared-partner opportunity structure beyond fully closed triangles: lunch ties may be more likely when two employees have overlapping lunch circles even if all such opportunities are not closed.",
+    "evidence_keys": [
+     "structural.closure.average_local_transitivity_undirected_collapse",
+     "structural.closure.global_transitivity_undirected_collapse",
+     "structural.closure.triangle_count_undirected_collapse"
+    ],
+    "evidence": "Closure is present but not extreme: average local transitivity is 0.216749021512825 and global transitivity is 0.18485962866624808, suggesting some open two-path structure alongside the 687 observed triangles.",
+    "term": "gwdsp(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Degree heterogeneity: some employees are more socially active or broadly connected lunch companions than others.",
+    "evidence_keys": [
+     "structural.degree.mean",
+     "structural.degree.sd",
+     "structural.degree.cv",
+     "structural.degree.max",
+     "structural.degree.min",
+     "structural.degree.median"
+    ],
+    "evidence": "Degree varies meaningfully across employees, with mean 12.95, sd 5.596892895529947, cv 0.4321925015853241, min 1, median 12, and max 29, indicating nontrivial heterogeneity in propensity to form lunch ties.",
+    "term": "gwdegree(decay=0.5, fixed=TRUE)",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Tenure homophily: employees with similar time at the company may be more likely to lunch together because they share career stage or social cohort.",
+    "evidence_keys": [
+     "domain_description",
+     "attributes.node.tenure.type",
+     "attributes.node.tenure.sd"
+    ],
+    "evidence": "The domain identifies tenure as years with the company, a socially meaningful attribute for workplace interaction, and it varies across employees (sd 0.9272934887540807), making similarity-based lunch ties plausible.",
+    "term": "absdiff(\"tenure\")",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Badge-color homophily is not strongly supported and, if included, should only be treated as a weak check because badge color is randomly assigned.",
+    "evidence_keys": [
+     "domain_description",
+     "attributes.node.badge_color.expected_chance_within_group_baseline",
+     "attributes.node.badge_color.within_group_edge_fraction",
+     "attributes.node.badge_color.observed_to_chance_ratio"
+    ],
+    "evidence": "Badge color is described as randomly assigned when cards are printed, and observed within-group mixing (0.24967824967824967) is very close to the chance baseline (0.24369747899159663), with observed-to-chance ratio 1.0245417831624728.",
+    "term": "nodematch(\"badge_color\")",
+    "confidence": "low"
+   },
+   {
+    "mechanism": "Department homophily is not strongly supported in the observed network and, if included, should only be as a weak exploratory effect.",
+    "evidence_keys": [
+     "domain_description",
+     "attributes.node.department.expected_chance_within_group_baseline",
+     "attributes.node.department.within_group_edge_fraction",
+     "attributes.node.department.observed_to_chance_ratio"
+    ],
+    "evidence": "Department is a substantively meaningful workplace attribute, but observed within-department mixing (0.31917631917631917) is slightly below its chance baseline (0.3277310924369748), with observed-to-chance ratio 0.9738969738969738, so evidence for department homophily is weak.",
+    "term": "nodematch(\"department\")",
+    "confidence": "low"
+   },
+   {
+    "mechanism": "ID-hash similarity should not drive tie formation because the attribute is explicitly meaningless; any such effect would be a diagnostic check rather than a substantive mechanism.",
+    "evidence_keys": [
+     "domain_description",
+     "attributes.node.id_hash.type",
+     "attributes.node.id_hash.sd"
+    ],
+    "evidence": "The domain states that id_hash is a standardized hash of employee ID number and carries no meaning, so it is not a plausible substantive basis for lunch ties despite having variation (sd 0.964203623438006).",
+    "term": "absdiff(\"id_hash\")",
+    "confidence": "low"
+   }
+  ],
+  "specifications": [
+   {
+    "rank": 1,
+    "terms": [
+     "edges",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "gwdegree(decay=0.5, fixed=TRUE)",
+     "absdiff(\"tenure\")"
+    ],
+    "rationale": "Most preferred parsimonious model: includes baseline density, the strongest supported structural mechanism of triadic closure, degree heterogeneity evident in the degree distribution, and one substantively plausible employee attribute effect based on tenure similarity."
+   },
+   {
+    "rank": 2,
+    "terms": [
+     "edges",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "gwdegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Purely structural specification supported directly by the observed network evidence; appropriate if one wants to avoid weaker attribute effects and keep the model highly parsimonious."
+   },
+   {
+    "rank": 3,
+    "terms": [
+     "edges",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "gwdegree(decay=0.5, fixed=TRUE)",
+     "absdiff(\"tenure\")",
+     "nodematch(\"department\")"
+    ],
+    "rationale": "Adds a weak exploratory department effect to the preferred structural-plus-tenure model because department is contextually meaningful, while acknowledging that observed mixing by department is near chance and thus lower-priority."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 1409,
+  "completion_tokens": 1538,
+  "reasoning_tokens": 0,
+  "total_tokens": 2947,
+  "cost_usd": 0.0265925
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 17.876260995864868
+  }
+ ],
+ "seconds": 17.877265691757202,
+ "prompt_sha256": "a3d7d9a4881fc244c1450541529de4cff60c874b90e9ee766473ff015d39c50d"
+}

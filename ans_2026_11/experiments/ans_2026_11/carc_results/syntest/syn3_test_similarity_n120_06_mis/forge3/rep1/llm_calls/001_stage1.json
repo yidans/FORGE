@@ -1,0 +1,146 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are FORGE Stage I. Infer plausible network-formation mechanisms from the supplied domain context and observed network evidence, map them to admissible ERGM terms, and construct parsimonious candidate specifications. Return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "Dataset:\nnetwork_69433\n\nDomain description:\nNodes are employees of a mid-sized company and an undirected edge means that the two employees regularly have lunch together. Recorded employee attributes: badge_color is the colour of the ID badge, assigned at random when the card is printed; department is the department the employee works in; id_hash is a hash of the employee ID number (standardized) and carries no meaning; tenure is the number of years with the company (standardized).\n\nObserved network evidence:\n{\n  \"basic\": {\n    \"density\": 0.0376750700280112,\n    \"directed\": false,\n    \"edges\": 269,\n    \"isolates\": 2,\n    \"nodes\": 120\n  },\n  \"structural\": {\n    \"closure\": {\n      \"average_local_transitivity_undirected_collapse\": 0.05155543530543531,\n      \"global_transitivity_undirected_collapse\": 0.041329011345218804,\n      \"triangle_count_undirected_collapse\": 17\n    },\n    \"components\": {\n      \"count\": 3,\n      \"largest_fraction\": 0.9833333333333333\n    },\n    \"degree\": {\n      \"cv\": 0.49831794425154313,\n      \"max\": 12,\n      \"mean\": 4.4833333333333325,\n      \"median\": 4,\n      \"min\": 0,\n      \"sd\": 2.2341254500610845\n    }\n  }\n}\n\nAvailable node/edge attributes:\n{\n  \"excluded_nonstructural_fields\": [],\n  \"node\": {\n    \"badge_color\": {\n      \"expected_chance_within_group_baseline\": 0.24369747899159663,\n      \"known_count\": 120,\n      \"level_count\": 4,\n      \"levels\": [\n        {\n          \"count\": 30,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"3\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"4\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 1.1135751826688887,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.27137546468401486\n    },\n    \"department\": {\n      \"expected_chance_within_group_baseline\": 0.3277310924369748,\n      \"known_count\": 120,\n      \"level_count\": 3,\n      \"levels\": [\n        {\n          \"count\": 40,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"3\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 0.8847583643122676,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.2899628252788104\n    },\n    \"id_hash\": {\n      \"known_count\": 120,\n      \"max\": 2.66,\n      \"mean\": -0.027333333333333303,\n      \"median\": -0.025,\n      \"min\": -2.34,\n      \"missing_count\": 0,\n      \"sd\": 1.0372019027724766,\n      \"type\": \"numeric\"\n    },\n    \"tenure\": {\n      \"known_count\": 120,\n      \"max\": 2.14,\n      \"mean\": 0.03816666666666666,\n      \"median\": 0.060000000000000005,\n      \"min\": -1.83,\n      \"missing_count\": 0,\n      \"sd\": 0.8669341162422679,\n      \"type\": \"numeric\"\n    }\n  },\n  \"usable_edge_covariates\": [],\n  \"usable_node_covariates\": [\n    \"badge_color\",\n    \"department\",\n    \"id_hash\",\n    \"tenure\"\n  ]\n}\n\nAdmissible exact ERGM terms:\n[\n  \"edges\",\n  \"gwesp(decay=0.5, fixed=TRUE)\",\n  \"gwesp(decay=0.25, fixed=TRUE)\",\n  \"gwdsp(decay=0.5, fixed=TRUE)\",\n  \"gwdegree(decay=0.5, fixed=TRUE)\",\n  \"gwdegree(decay=0.25, fixed=TRUE)\",\n  \"nodematch(\\\"badge_color\\\")\",\n  \"nodematch(\\\"department\\\")\",\n  \"absdiff(\\\"id_hash\\\")\",\n  \"nodecov(\\\"id_hash\\\")\",\n  \"absdiff(\\\"tenure\\\")\",\n  \"nodecov(\\\"tenure\\\")\"\n]\n\nFirst identify plausible formation mechanisms.\n\nFor every proposed mechanism:\n1. state the mechanism;\n2. cite the exact observed evidence that motivates it;\n3. provide the context-field keys used as evidence;\n4. translate the mechanism into one exact admissible ERGM term.\n\nThen construct 1--3 candidate ERGM specifications.\n\nRules:\n- every specification must include edges;\n- only use exact terms from the admissible universe;\n- do not invent attributes;\n- do not infer a mechanism solely because a corresponding ERGM term is available;\n- prefer mechanisms supported by domain context or observed network evidence;\n- avoid redundant terms;\n- use at most eight terms in a specification;\n- order specifications from most to least preferred.\n\nEvidence-key rules:\n- use dot-separated paths rooted at domain_description, basic, structural, or attributes;\n- every evidence_keys entry must resolve to a real field in the supplied context;\n- cite observed values faithfully; do not fabricate or alter numerical evidence.\n\nReturn exactly one JSON object with this schema (the ellipses describe values and\nare not literal output):\n\n{\n  \"network_summary\": \"one-sentence understanding of the network\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"...\",\n      \"evidence_keys\": [\n        \"...\"\n      ],\n      \"evidence\": \"...\",\n      \"term\": \"...\",\n      \"confidence\": \"high|medium|low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"...\"\n      ],\n      \"rationale\": \"...\"\n    }\n  ]\n}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1001
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1794617459-DBXqrF1hxKYGd4aynKcQ",
+ "content": "{\n  \"network_summary\": \"This is a sparse undirected employee lunch network with a small amount of triadic closure, mild degree heterogeneity, near-complete connectivity apart from a few disconnected nodes/components, and little to no support for strong attribute-based assortativity except at most a weak badge-color pattern that is likely spurious given random assignment.\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"Baseline sparsity: regular lunch ties are relatively selective, so the network should require a negative baseline propensity for edge formation.\",\n      \"evidence_keys\": [\n        \"basic.density\",\n        \"basic.edges\",\n        \"basic.nodes\"\n      ],\n      \"evidence\": \"The network has 269 edges among 120 nodes with density 0.0376750700280112, indicating a sparse lunch network that needs a baseline edge term.\",\n      \"term\": \"edges\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Triadic closure: employees who share lunch partners may be somewhat more likely to also lunch together, reflecting local clustering in social routines.\",\n      \"evidence_keys\": [\n        \"structural.closure.average_local_transitivity_undirected_collapse\",\n        \"structural.closure.global_transitivity_undirected_collapse\",\n        \"structural.closure.triangle_count_undirected_collapse\"\n      ],\n      \"evidence\": \"Closure is present but modest: average local transitivity is 0.05155543530543531, global transitivity is 0.041329011345218804, and there are 17 triangles, supporting a modest transitivity effect.\",\n      \"term\": \"gwesp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Shared-partner opportunity structure beyond fully closed triangles: employees with overlapping lunch circles may show dependence through open shared-partner configurations as well as closed ones.\",\n      \"evidence_keys\": [\n        \"structural.closure.average_local_transitivity_undirected_collapse\",\n        \"structural.closure.global_transitivity_undirected_collapse\",\n        \"structural.components.largest_fraction\"\n      ],\n      \"evidence\": \"The network is mostly connected (largest component fraction 0.9833333333333333) but has only modest transitivity (global transitivity 0.041329011345218804; average local transitivity 0.05155543530543531), which is compatible with local overlap in partner sets that is not always closed into triangles.\",\n      \"term\": \"gwdsp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"low\"\n    },\n    {\n      \"mechanism\": \"Moderate degree dispersion: some employees are more socially active lunch partners than others, but not to an extreme hub-dominated extent.\",\n      \"evidence_keys\": [\n        \"structural.degree.cv\",\n        \"structural.degree.sd\",\n        \"structural.degree.mean\",\n        \"structural.degree.max\",\n        \"structural.degree.median\"\n      ],\n      \"evidence\": \"Degree variation is moderate rather than extreme: mean degree is 4.4833333333333325, sd is 2.2341254500610845, cv is 0.49831794425154313, median is 4, and max is 12, suggesting a smooth degree-distribution effect.\",\n      \"term\": \"gwdegree(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Weak same-badge-color assortment may appear in the data, though this attribute is random and therefore any effect should be treated cautiously.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"attributes.node.badge_color.observed_to_chance_ratio\",\n        \"attributes.node.badge_color.within_group_edge_fraction\",\n        \"attributes.node.badge_color.expected_chance_within_group_baseline\"\n      ],\n      \"evidence\": \"Badge color is described as assigned at random when the card is printed, so there is no strong substantive reason to expect assortativity; however, the observed within-group edge fraction is 0.27137546468401486 versus a chance baseline of 0.24369747899159663, for an observed-to-chance ratio of 1.1135751826688887, indicating at most a weak empirical pattern.\",\n      \"term\": \"nodematch(\\\"badge_color\\\")\",\n      \"confidence\": \"low\"\n    },\n    {\n      \"mechanism\": \"Similarity in tenure may shape lunch ties because employees with similar time in the company often share career stage, routines, or peer cohorts.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"attributes.node.tenure.type\",\n        \"attributes.node.tenure.sd\"\n      ],\n      \"evidence\": \"Tenure is a substantively meaningful employee attribute ('number of years with the company') and is available as a standardized numeric covariate with sd 0.8669341162422679; similar tenure could plausibly organize lunch companionship even though no direct assortativity summary is provided.\",\n      \"term\": \"absdiff(\\\"tenure\\\")\",\n      \"confidence\": \"low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Most preferred parsimonious specification: it captures the strongest network-supported features\u2014overall sparsity, modest triadic closure, and moderate degree heterogeneity\u2014without relying on weak or contextually dubious attribute effects.\"\n    },\n    {\n      \"rank\": 2,\n      \"terms\": [\n        \"edges\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\",\n        \"absdiff(\\\"tenure\\\")\"\n      ],\n      \"rationale\": \"Adds one substantively plausible employee-level mechanism, similarity in tenure, to the core structural model; tenure is meaningful in workplace social organization, though direct evidence is weaker than for the structural terms.\"\n    },\n    {\n      \"rank\": 3,\n      \"terms\": [\n        \"edges\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\",\n        \"nodematch(\\\"badge_color\\\")\"\n      ],\n      \"rationale\": \"A lower-priority alternative that tests the weak empirical badge-color clustering pattern, but it is ranked last because badge color is explicitly random in the domain description and thus has weak substantive justification despite slight over-chance matching.\"\n    }\n  ]\n}",
+ "parsed": {
+  "network_summary": "This is a sparse undirected employee lunch network with a small amount of triadic closure, mild degree heterogeneity, near-complete connectivity apart from a few disconnected nodes/components, and little to no support for strong attribute-based assortativity except at most a weak badge-color pattern that is likely spurious given random assignment.",
+  "hypotheses": [
+   {
+    "mechanism": "Baseline sparsity: regular lunch ties are relatively selective, so the network should require a negative baseline propensity for edge formation.",
+    "evidence_keys": [
+     "basic.density",
+     "basic.edges",
+     "basic.nodes"
+    ],
+    "evidence": "The network has 269 edges among 120 nodes with density 0.0376750700280112, indicating a sparse lunch network that needs a baseline edge term.",
+    "term": "edges",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Triadic closure: employees who share lunch partners may be somewhat more likely to also lunch together, reflecting local clustering in social routines.",
+    "evidence_keys": [
+     "structural.closure.average_local_transitivity_undirected_collapse",
+     "structural.closure.global_transitivity_undirected_collapse",
+     "structural.closure.triangle_count_undirected_collapse"
+    ],
+    "evidence": "Closure is present but modest: average local transitivity is 0.05155543530543531, global transitivity is 0.041329011345218804, and there are 17 triangles, supporting a modest transitivity effect.",
+    "term": "gwesp(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Shared-partner opportunity structure beyond fully closed triangles: employees with overlapping lunch circles may show dependence through open shared-partner configurations as well as closed ones.",
+    "evidence_keys": [
+     "structural.closure.average_local_transitivity_undirected_collapse",
+     "structural.closure.global_transitivity_undirected_collapse",
+     "structural.components.largest_fraction"
+    ],
+    "evidence": "The network is mostly connected (largest component fraction 0.9833333333333333) but has only modest transitivity (global transitivity 0.041329011345218804; average local transitivity 0.05155543530543531), which is compatible with local overlap in partner sets that is not always closed into triangles.",
+    "term": "gwdsp(decay=0.5, fixed=TRUE)",
+    "confidence": "low"
+   },
+   {
+    "mechanism": "Moderate degree dispersion: some employees are more socially active lunch partners than others, but not to an extreme hub-dominated extent.",
+    "evidence_keys": [
+     "structural.degree.cv",
+     "structural.degree.sd",
+     "structural.degree.mean",
+     "structural.degree.max",
+     "structural.degree.median"
+    ],
+    "evidence": "Degree variation is moderate rather than extreme: mean degree is 4.4833333333333325, sd is 2.2341254500610845, cv is 0.49831794425154313, median is 4, and max is 12, suggesting a smooth degree-distribution effect.",
+    "term": "gwdegree(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Weak same-badge-color assortment may appear in the data, though this attribute is random and therefore any effect should be treated cautiously.",
+    "evidence_keys": [
+     "domain_description",
+     "attributes.node.badge_color.observed_to_chance_ratio",
+     "attributes.node.badge_color.within_group_edge_fraction",
+     "attributes.node.badge_color.expected_chance_within_group_baseline"
+    ],
+    "evidence": "Badge color is described as assigned at random when the card is printed, so there is no strong substantive reason to expect assortativity; however, the observed within-group edge fraction is 0.27137546468401486 versus a chance baseline of 0.24369747899159663, for an observed-to-chance ratio of 1.1135751826688887, indicating at most a weak empirical pattern.",
+    "term": "nodematch(\"badge_color\")",
+    "confidence": "low"
+   },
+   {
+    "mechanism": "Similarity in tenure may shape lunch ties because employees with similar time in the company often share career stage, routines, or peer cohorts.",
+    "evidence_keys": [
+     "domain_description",
+     "attributes.node.tenure.type",
+     "attributes.node.tenure.sd"
+    ],
+    "evidence": "Tenure is a substantively meaningful employee attribute ('number of years with the company') and is available as a standardized numeric covariate with sd 0.8669341162422679; similar tenure could plausibly organize lunch companionship even though no direct assortativity summary is provided.",
+    "term": "absdiff(\"tenure\")",
+    "confidence": "low"
+   }
+  ],
+  "specifications": [
+   {
+    "rank": 1,
+    "terms": [
+     "edges",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "gwdegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Most preferred parsimonious specification: it captures the strongest network-supported features\u2014overall sparsity, modest triadic closure, and moderate degree heterogeneity\u2014without relying on weak or contextually dubious attribute effects."
+   },
+   {
+    "rank": 2,
+    "terms": [
+     "edges",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "gwdegree(decay=0.5, fixed=TRUE)",
+     "absdiff(\"tenure\")"
+    ],
+    "rationale": "Adds one substantively plausible employee-level mechanism, similarity in tenure, to the core structural model; tenure is meaningful in workplace social organization, though direct evidence is weaker than for the structural terms."
+   },
+   {
+    "rank": 3,
+    "terms": [
+     "edges",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "gwdegree(decay=0.5, fixed=TRUE)",
+     "nodematch(\"badge_color\")"
+    ],
+    "rationale": "A lower-priority alternative that tests the weak empirical badge-color clustering pattern, but it is ranked last because badge color is explicitly random in the domain description and thus has weak substantive justification despite slight over-chance matching."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 1423,
+  "completion_tokens": 1413,
+  "reasoning_tokens": 0,
+  "total_tokens": 2836,
+  "cost_usd": 0.0247525
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 15.695937871932983
+  }
+ ],
+ "seconds": 15.69721007347107,
+ "prompt_sha256": "8014a7aa465036feec8b5bf71b89c93fbdd6bdd4f18a13d6ee31c835684dde45"
+}

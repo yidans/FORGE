@@ -1,0 +1,84 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are Forge Stage IV, a post-hoc ERGM interpretation component. Use only the supplied fitted terms and coefficient estimates. Do not invent mechanisms, terms, statistical significance, or causal claims. Return one valid JSON object only."
+  },
+  {
+   "role": "user",
+   "content": "Network: addhealth_c3\nInformal domain description Q: Nodes are students in one school community of a United States adolescent health survey and a directed edge i->j records that student i nominates student j as a friend. Sex, race, and grade are observed student attributes.\nDirected: yes\nModel adequate under the goodness-of-fit check: False\nFinal GOF max |z|: 22.11\n\nExact fitted terms:\n- edges\n- mutual\n- gwidegree(decay=0.5, fixed=TRUE)\n\nExact fitted coefficient estimates:\n- edges = -2.4222\n- mutual = 2.9606\n- gwideg.fixed.0.5 = -2.2165\n\nEvaluated labels and their only admissible supporting term families:\n- reciprocity: mutual only\n- closure: gwesp, dgwesp, ttriple, or ctriple\n- two_path: gwdsp or twopath\n- homophily: nodematch, nodemix, or absdiff\n- actor_attribute: nodefactor, nodeifactor, nodeofactor, nodecov, nodeicov, or nodeocov\n- degree: gwdegree, gwidegree, gwodegree, degree, idegree, odegree, or isolates\n- dyadic_covariate: edgecov only\n\nIdentify only mechanisms supported by at least one fitted term. For every identified\nmechanism, cite exact supplied term strings and report the coefficient direction as\nincrease, decrease, mixed, or unclear. Give every fitted term other than edges exactly one\nentry in term_interpretations, with one plain-language sentence on what the estimate says.\nProvide a cautious non-causal synthesis. Explicitly note poor GOF when the model is not adequate.\n\nReturn exactly:\n{\"mechanisms\":[{\"label\":\"reciprocity|closure|two_path|homophily|actor_attribute|degree|dyadic_covariate\",\"terms\":[\"exact fitted term\"],\"direction\":\"increase|decrease|mixed|unclear\"}],\"term_interpretations\":[{\"term\":\"exact fitted term\",\"mechanism_labels\":[\"allowed label\"],\"direction\":\"increase|decrease|mixed|unclear\",\"interpretation\":\"one sentence\"}],\"summary\":\"short grounded synthesis\",\"limitations\":[\"specific limitation\"]}"
+  }
+ ],
+ "settings": {
+  "model": "anthropic/claude-sonnet-5.5",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 20661155
+ },
+ "parameters_dropped": [],
+ "model_returned": "anthropic/claude-sonnet-5.5",
+ "provider": "Claude Platform on AWS",
+ "response_id": "gen-1795578485-pi47vxBHtz0JMHUZ2Uw3",
+ "content": "{\"mechanisms\":[{\"label\":\"reciprocity\",\"terms\":[\"mutual\"],\"direction\":\"increase\"},{\"label\":\"degree\",\"terms\":[\"gwideg.fixed.0.5\"],\"direction\":\"decrease\"}],\"term_interpretations\":[{\"term\":\"mutual\",\"mechanism_labels\":[\"reciprocity\"],\"direction\":\"increase\",\"interpretation\":\"The positive estimate (2.9606) indicates that reciprocated friendship nominations occur more often than expected from the other fitted terms, so a nomination i->j goes with a higher chance of j->i.\"},{\"term\":\"gwideg.fixed.0.5\",\"mechanism_labels\":[\"degree\"],\"direction\":\"decrease\",\"interpretation\":\"The negative estimate (-2.2165) indicates that the in-degree distribution is less concentrated or has fewer high in-degree nodes than the other terms would imply, though the effect is hard to interpret without more detail on this geometrically weighted term.\"}],\"summary\":\"Within this model, friendship ties are strongly associated with reciprocation, and the negative gwidegree estimate points to a dampening of in-degree concentration, meaning less clustering of nominations on a few popular students. The negative edges estimate (-2.4222) is a baseline that indicates sparsity. However, the model fits poorly (GOF max |z| = 22.11, not adequate), so these patterns should be treated as tentative descriptions of association and not as firm explanations of how the network formed.\",\"limitations\":[\"Goodness-of-fit is inadequate (max |z| = 22.11), so the fitted terms do not reproduce important features of the observed network and the estimates may be unreliable.\",\"The model contains no closure, homophily, actor-attribute, or dyadic-covariate terms, so it cannot say anything about triadic closure or about sex, race, or grade effects, even though these attributes are observed.\",\"The coefficients are conditional associations and are not causal; the gwidegree estimate in particular is hard to interpret on its own.\",\"No standard errors or significance information were supplied, so the certainty of the estimates cannot be assessed.\"]}",
+ "parsed": {
+  "mechanisms": [
+   {
+    "label": "reciprocity",
+    "terms": [
+     "mutual"
+    ],
+    "direction": "increase"
+   },
+   {
+    "label": "degree",
+    "terms": [
+     "gwideg.fixed.0.5"
+    ],
+    "direction": "decrease"
+   }
+  ],
+  "term_interpretations": [
+   {
+    "term": "mutual",
+    "mechanism_labels": [
+     "reciprocity"
+    ],
+    "direction": "increase",
+    "interpretation": "The positive estimate (2.9606) indicates that reciprocated friendship nominations occur more often than expected from the other fitted terms, so a nomination i->j goes with a higher chance of j->i."
+   },
+   {
+    "term": "gwideg.fixed.0.5",
+    "mechanism_labels": [
+     "degree"
+    ],
+    "direction": "decrease",
+    "interpretation": "The negative estimate (-2.2165) indicates that the in-degree distribution is less concentrated or has fewer high in-degree nodes than the other terms would imply, though the effect is hard to interpret without more detail on this geometrically weighted term."
+   }
+  ],
+  "summary": "Within this model, friendship ties are strongly associated with reciprocation, and the negative gwidegree estimate points to a dampening of in-degree concentration, meaning less clustering of nominations on a few popular students. The negative edges estimate (-2.4222) is a baseline that indicates sparsity. However, the model fits poorly (GOF max |z| = 22.11, not adequate), so these patterns should be treated as tentative descriptions of association and not as firm explanations of how the network formed.",
+  "limitations": [
+   "Goodness-of-fit is inadequate (max |z| = 22.11), so the fitted terms do not reproduce important features of the observed network and the estimates may be unreliable.",
+   "The model contains no closure, homophily, actor-attribute, or dyadic-covariate terms, so it cannot say anything about triadic closure or about sex, race, or grade effects, even though these attributes are observed.",
+   "The coefficients are conditional associations and are not causal; the gwidegree estimate in particular is hard to interpret on its own.",
+   "No standard errors or significance information were supplied, so the certainty of the estimates cannot be assessed."
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 846,
+  "completion_tokens": 689,
+  "reasoning_tokens": 0,
+  "total_tokens": 1535,
+  "cost_usd": 0.008582
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 5.395795822143555
+  }
+ ],
+ "seconds": 5.396745920181274,
+ "prompt_sha256": "f1475d0334d7da44cba66be0546e499b9c45ae4aabe57190382271f82eeeaebd"
+}

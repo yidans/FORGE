@@ -1,0 +1,64 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "Propose guarded ERGM edits and return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "You are the Stage-III refinement component of FORGE. The aim is a network formation theory for this system, written as an ERGM: a set of mechanisms that reproduces the observed network and is the best-supported such account, with no unsupported mechanisms.\n\nHow models are judged (by statistical tools, never by you):\n1. A model must be estimable, its estimation must converge, and its simulated density must be within 25% of the observed density; otherwise it is discarded.\n2. Adequacy: a simulation-based goodness-of-fit test on the degree, shared-partner and geodesic-distance distributions. The model is adequate when the test does not reject it (GOF p >= 0.05).\n3. An adequate model always beats an inadequate one. Of two inadequate models, the one with the smaller worst standardized residual (max |z|) wins. Of two adequate models, the one with the lower BIC wins.\nThe current model is replaced only by a model that wins under these rules.\n\nDataset: enron_emails\n\nDomain description: Nodes are Enron employees and a directed edge records aggregated email communication. Organizational role is available as a categorical node attribute; names and email identifiers are excluded.\n\nObserved network evidence:\n{\"basic\": {\"density\": 0.08939177952007603, \"directed\": true, \"edges\": 3010, \"isolates\": 2, \"nodes\": 184}, \"structural\": {\"closure\": {\"average_local_transitivity_undirected_collapse\": 0.4917929705538406, \"global_transitivity_undirected_collapse\": 0.3725138241510089, \"triangle_count_undirected_collapse\": 8578}, \"components\": {\"count\": 3, \"largest_fraction\": 0.9891304347826086}, \"degree\": {\"cv\": 0.7171256567954394, \"max\": 160, \"mean\": 32.71739130434783, \"median\": 29, \"min\": 0, \"sd\": 23.462480727763833}, \"directed\": {\"indegree\": {\"cv\": 0.605157351541213, \"max\": 60, \"mean\": 16.358695652173914, \"sd\": 9.899584935538321}, \"outdegree\": {\"cv\": 0.9252494331142985, \"max\": 100, \"mean\": 16.358695652173918, \"sd\": 15.135873878663258}, \"reciprocity_edge_fraction\": 0.6066445182724253}}}\n\nAvailable attributes and dyadic covariates:\n{\"excluded_nonstructural_fields\": [\"email_id (identifier)\", \"person_name (identifier)\", \"dept (high-cardinality label excluded by term guardrail)\"], \"node\": {\"role\": {\"expected_chance_within_group_baseline\": 0.17836778332145403, \"known_count\": 184, \"level_count\": 10, \"levels\": [{\"count\": 54, \"level\": \"Missing\"}, {\"count\": 41, \"level\": \"Employee\"}, {\"count\": 30, \"level\": \"Vice President\"}, {\"count\": 17, \"level\": \"Manager\"}, {\"count\": 14, \"level\": \"Director\"}, {\"count\": 11, \"level\": \"Trader\"}, {\"count\": 6, \"level\": \"Managing Director\"}, {\"count\": 5, \"level\": \"CEO\"}, {\"count\": 5, \"level\": \"President\"}, {\"count\": 1, \"level\": \"In House Lawyer\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 1.0355996163305135, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.18471760797342193}}, \"usable_edge_covariates\": [], \"usable_node_covariates\": [\"role\"]}\n\nFormation mechanisms hypothesised in Stage I:\n- Reciprocal exchange: email communication is conversational, so a message from i to j makes a return message from j to i more likely.: mutual\n- Triadic closure through shared communication partners: coworkers who email a common contact tend to email each other, forming cohesive clusters.: gwesp(decay=0.5, fixed=TRUE)\n- Heterogeneous sender activity: some employees act as broadcasters or hubs and send to many more people than typical employees do.: gwodegree(decay=0.5, fixed=TRUE)\n- Heterogeneous popularity as recipients: some employees receive email from many senders, though this is less dispersed than sending.: gwidegree(decay=0.5, fixed=TRUE)\n- Role homophily: employees may communicate more within the same organizational role, but the evidence for this is weak.: nodematch(\"role\")\n- Role-dependent sending activity: roles such as executives, traders and managers may differ in how much they send.: nodeofactor(\"role\")\n\nCURRENT MODEL (2 terms, limit 8): edges + dgwesp(decay=0.5, fixed=TRUE, type=\"ITP\")\nStatus: [not adequate; GOF p=0.01; max|z|=313.99; BIC=18837.6]\n\nFitted coefficients of the current model:\nedges: estimate=-5.4707, se=0.0939, estimate/se=-58.29\ngwesp.ITP.fixed.0.5: estimate=+1.6562, se=0.0544, estimate/se=+30.46\n\nGoodness-of-fit residuals of the current model, by statistic family (positive z: the observed network has more of this than the model simulates):\n[ideg] largest |z| = 4.69\n  30: observed=4, simulated_mean=0.39, z=+4.69\n  34: observed=2, simulated_mean=0.03, z=+3.73\n  0: observed=3, simulated_mean=0.32, z=+3.55\n  25: observed=6, simulated_mean=1.95, z=+2.49\n[odeg] largest |z| = 9.35\n  0: observed=9, simulated_mean=0.43, z=+9.35\n  30: observed=5, simulated_mean=0.49, z=+5.09\n  34: observed=3, simulated_mean=0.09, z=+5.04\n  5: observed=13, simulated_mean=3.88, z=+4.70\n[espart] largest |z| = 313.99\n  .OTP11: observed=166, simulated_mean=0.03, z=+313.99\n  .OTP12: observed=147, simulated_mean=0, z=+294.00\n  .OTP10: observed=176, simulated_mean=0.12, z=+286.50\n  .OTP13: observed=125, simulated_mean=0, z=+250.00\n[dist] largest |z| = 9.40\n  4: observed=1949, simulated_mean=196, z=+9.40\n  Inf: observed=2171, simulated_mean=137, z=+9.15\n  5: observed=92, simulated_mean=3.27, z=+5.25\n  2: observed=15317, simulated_mean=2.01e+04, z=-3.23\n\nEvery model evaluated so far in this search (never propose any of these again):\n#1 [DENSITY_REJECT] edges + gwesp(decay=0.5, fixed=TRUE) + mutual + gwidegree(decay=0.5, fixed=TRUE) + gwodegree(decay=0.5, fixed=TRUE) + nodematch(\"role\")\n#2 [DENSITY_REJECT] edges + gwesp(decay=0.5, fixed=TRUE) + mutual + gwodegree(decay=0.5, fixed=TRUE)\n#3 [DENSITY_REJECT] edges + gwesp(decay=0.5, fixed=TRUE) + mutual + gwodegree(decay=0.5, fixed=TRUE) + nodematch(\"role\") + nodeofactor(\"role\")\n#4 [not adequate; GOF p=0.01; max|z|=4342.00; BIC=20289.6] edges\n#5 [not adequate; GOF p=0.01; max|z|=4342.00; BIC=17190.7] edges + mutual\n#6 [DENSITY_REJECT] edges + gwesp(decay=0.25, fixed=TRUE)\n#7 [not adequate; GOF p=0.01; max|z|=313.99; BIC=18837.6] edges + dgwesp(decay=0.5, fixed=TRUE, type=\"ITP\")   <-- CURRENT MODEL\n\nThe current model is NOT adequate, so the task is to explain the structural misfit:\n- find the statistic family with the largest residuals and ask which formation mechanism would generate the structure the model fails to reproduce (for example popularity or activity differences for degree tails, closure or brokerage for shared partners, reach for distances);\n- add a term for that mechanism, or replace a term that represents the wrong version of it;\n- attribute and covariate terms rarely repair a structural misfit on their own.\n\nAlso: learn from the evaluated models above (which terms helped, which made estimation fail); when the model is at the term limit use replace or remove; prefer mechanisms that are substantively plausible for this domain and do not add a term only because it is available.\n\nAdmissible exact terms:\nedges\ngwesp(decay=0.25, fixed=TRUE)\ngwdsp(decay=0.25, fixed=TRUE)\ngwesp(decay=0.5, fixed=TRUE)\ngwdsp(decay=0.5, fixed=TRUE)\nmutual\ngwidegree(decay=0.25, fixed=TRUE)\ngwodegree(decay=0.25, fixed=TRUE)\ngwidegree(decay=0.5, fixed=TRUE)\ngwodegree(decay=0.5, fixed=TRUE)\nttriple\nctriple\nnodematch(\"role\")\nnodeifactor(\"role\")\nnodeofactor(\"role\")\ngwesp(decay=1, fixed=TRUE)\ngwdsp(decay=1, fixed=TRUE)\ngwidegree(decay=1, fixed=TRUE)\ngwodegree(decay=1, fixed=TRUE)\nisolates\nidegree(0)\nodegree(0)\ntwopath\ndgwesp(decay=0.5, fixed=TRUE, type=\"ITP\")\ndgwesp(decay=0.5, fixed=TRUE, type=\"OSP\")\ndgwesp(decay=0.5, fixed=TRUE, type=\"ISP\")\n\nPropose three different single edits of the CURRENT MODEL, ordered from most to least promising. Each edit adds one term, removes one term, or replaces one term. Never remove edges. Never include two decay settings from the same geometrically weighted family, or two nodematch variants of the same attribute.\n\nReturn JSON only: {\"diagnosis\":\"one or two sentences on what the current theory fails to explain or which part of it is unsupported\",\"edits\":[{\"edit_type\":\"add|remove|replace\",\"term_removed\":null,\"term_added\":null,\"rationale\":\"brief reason\"}]}"
+  }
+ ],
+ "settings": {
+  "model": "anthropic/claude-sonnet-5.5",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1005
+ },
+ "parameters_dropped": [],
+ "model_returned": "anthropic/claude-sonnet-5.5",
+ "provider": "Claude Platform on AWS",
+ "response_id": "gen-1794957926-C07VbD39jDJ6V9UgVvOm",
+ "content": "{\"diagnosis\":\"The current model has only edges and transitive closure, so it omits reciprocity (about 61% of edges are mutual) and the out-degree and in-degree heterogeneity. The shared-partner residuals are huge because the model sits near degeneracy, and mutual is the missing mechanism most likely to repair this.\",\"edits\":[{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"mutual\",\"rationale\":\"Reciprocity is strong in the data, and adding mutual alone lowered BIC from 20289.6 to 17190.7 relative to edges. Pairing it with directed ITP closure should absorb much of the dyadic dependence that closure is currently forced to explain.\"},{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"gwodegree(decay=0.5, fixed=True)\",\"rationale\":\"Out-degree residuals are the largest degree misfit (0-degree senders, and a wide spread in sending activity with CV 0.93). A sender-activity term should address this.\"},{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"gwidegree(decay=0.5, fixed=True)\",\"rationale\":\"In-degree tail residuals (degrees 30 and 34 are over-represented) point to heterogeneous popularity as recipients, which this term captures.\"}]}",
+ "parsed": {
+  "diagnosis": "The current model has only edges and transitive closure, so it omits reciprocity (about 61% of edges are mutual) and the out-degree and in-degree heterogeneity. The shared-partner residuals are huge because the model sits near degeneracy, and mutual is the missing mechanism most likely to repair this.",
+  "edits": [
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "mutual",
+    "rationale": "Reciprocity is strong in the data, and adding mutual alone lowered BIC from 20289.6 to 17190.7 relative to edges. Pairing it with directed ITP closure should absorb much of the dyadic dependence that closure is currently forced to explain."
+   },
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "gwodegree(decay=0.5, fixed=True)",
+    "rationale": "Out-degree residuals are the largest degree misfit (0-degree senders, and a wide spread in sending activity with CV 0.93). A sender-activity term should address this."
+   },
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "gwidegree(decay=0.5, fixed=True)",
+    "rationale": "In-degree tail residuals (degrees 30 and 34 are over-represented) point to heterogeneous popularity as recipients, which this term captures."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 3561,
+  "completion_tokens": 436,
+  "reasoning_tokens": 0,
+  "total_tokens": 3997,
+  "cost_usd": 0.011482
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 3.6590027809143066
+  }
+ ],
+ "seconds": 3.6598148345947266,
+ "prompt_sha256": "83d922370d5dec9336041586bbf5984755de870104c59879294b040d0799457e"
+}

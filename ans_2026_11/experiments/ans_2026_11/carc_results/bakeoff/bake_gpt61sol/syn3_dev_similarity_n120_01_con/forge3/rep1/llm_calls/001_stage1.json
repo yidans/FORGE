@@ -1,0 +1,109 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are FORGE Stage I. Infer plausible network-formation mechanisms from the supplied domain context and observed network evidence, map them to admissible ERGM terms, and construct parsimonious candidate specifications. Return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "Dataset:\nnetwork_99248\n\nDomain description:\nNodes are employees of a mid-sized company and an undirected edge means that the two employees regularly have lunch together. Recorded employee attributes: badge_color is the colour of the ID badge, assigned at random when the card is printed; locker_zone is the locker area, assigned by lottery; tenure is the number of years with the company (standardized); ticket_number is the number drawn in the annual staff raffle (standardized).\n\nObserved network evidence:\n{\n  \"basic\": {\n    \"density\": 0.039355742296918766,\n    \"directed\": false,\n    \"edges\": 281,\n    \"isolates\": 8,\n    \"nodes\": 120\n  },\n  \"structural\": {\n    \"closure\": {\n      \"average_local_transitivity_undirected_collapse\": 0.03382936507936508,\n      \"global_transitivity_undirected_collapse\": 0.039473684210526314,\n      \"triangle_count_undirected_collapse\": 18\n    },\n    \"components\": {\n      \"count\": 9,\n      \"largest_fraction\": 0.9333333333333333\n    },\n    \"degree\": {\n      \"cv\": 0.5051236419909357,\n      \"max\": 10,\n      \"mean\": 4.683333333333334,\n      \"median\": 5,\n      \"min\": 0,\n      \"sd\": 2.3656623899908826\n    }\n  }\n}\n\nAvailable node/edge attributes:\n{\n  \"excluded_nonstructural_fields\": [],\n  \"node\": {\n    \"badge_color\": {\n      \"expected_chance_within_group_baseline\": 0.24369747899159663,\n      \"known_count\": 120,\n      \"level_count\": 4,\n      \"levels\": [\n        {\n          \"count\": 30,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"3\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"4\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 0.890784145293901,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.21708185053380782\n    },\n    \"locker_zone\": {\n      \"expected_chance_within_group_baseline\": 0.3277310924369748,\n      \"known_count\": 120,\n      \"level_count\": 3,\n      \"levels\": [\n        {\n          \"count\": 40,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"3\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 1.0858654986768865,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.35587188612099646\n    },\n    \"tenure\": {\n      \"known_count\": 120,\n      \"max\": 2.76,\n      \"mean\": -0.029333333333333315,\n      \"median\": -0.004999999999999999,\n      \"min\": -2.73,\n      \"missing_count\": 0,\n      \"sd\": 0.9719647721019948,\n      \"type\": \"numeric\"\n    },\n    \"ticket_number\": {\n      \"known_count\": 120,\n      \"max\": 2.68,\n      \"mean\": 0.05450000000000004,\n      \"median\": 0.18,\n      \"min\": -2.4,\n      \"missing_count\": 0,\n      \"sd\": 1.0149627223356987,\n      \"type\": \"numeric\"\n    }\n  },\n  \"usable_edge_covariates\": [],\n  \"usable_node_covariates\": [\n    \"badge_color\",\n    \"locker_zone\",\n    \"tenure\",\n    \"ticket_number\"\n  ]\n}\n\nAdmissible exact ERGM terms:\n[\n  \"edges\",\n  \"gwesp(decay=0.5, fixed=TRUE)\",\n  \"gwesp(decay=0.25, fixed=TRUE)\",\n  \"gwdsp(decay=0.5, fixed=TRUE)\",\n  \"gwdegree(decay=0.5, fixed=TRUE)\",\n  \"gwdegree(decay=0.25, fixed=TRUE)\",\n  \"nodematch(\\\"badge_color\\\")\",\n  \"nodematch(\\\"locker_zone\\\")\",\n  \"absdiff(\\\"tenure\\\")\",\n  \"nodecov(\\\"tenure\\\")\",\n  \"absdiff(\\\"ticket_number\\\")\",\n  \"nodecov(\\\"ticket_number\\\")\"\n]\n\nFirst identify plausible formation mechanisms.\n\nFor every proposed mechanism:\n1. state the mechanism;\n2. cite the exact observed evidence that motivates it;\n3. provide the context-field keys used as evidence;\n4. translate the mechanism into one exact admissible ERGM term.\n\nThen construct 1--3 candidate ERGM specifications.\n\nRules:\n- every specification must include edges;\n- only use exact terms from the admissible universe;\n- do not invent attributes;\n- do not infer a mechanism solely because a corresponding ERGM term is available;\n- prefer mechanisms supported by domain context or observed network evidence;\n- avoid redundant terms;\n- use at most eight terms in a specification;\n- order specifications from most to least preferred.\n\nEvidence-key rules:\n- use dot-separated paths rooted at domain_description, basic, structural, or attributes;\n- every evidence_keys entry must resolve to a real field in the supplied context;\n- cite observed values faithfully; do not fabricate or alter numerical evidence.\n\nReturn exactly one JSON object with this schema (the ellipses describe values and\nare not literal output):\n\n{\n  \"network_summary\": \"one-sentence understanding of the network\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"...\",\n      \"evidence_keys\": [\n        \"...\"\n      ],\n      \"evidence\": \"...\",\n      \"term\": \"...\",\n      \"confidence\": \"high|medium|low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"...\"\n      ],\n      \"rationale\": \"...\"\n    }\n  ]\n}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-6.1-sol",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1001
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-6.1-sol",
+ "provider": "OpenAI",
+ "response_id": "gen-1794533764-DFEV1oIp1VgxEZ9YYx0i",
+ "content": "{\n  \"network_summary\": \"This sparse, undirected employee lunch network has 120 nodes and 281 edges, with a large connected core, eight isolates, and little evidence of closure beyond the overall edge density.\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"A low baseline propensity for regular lunch companionship limits the number of ties.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"basic.nodes\",\n        \"basic.edges\",\n        \"basic.density\"\n      ],\n      \"evidence\": \"Edges represent employees regularly having lunch together; 281 edges among 120 employees yield a density of 0.039355742296918766.\",\n      \"term\": \"edges\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Uneven participation in workplace lunches produces excess isolation and variation in employees' numbers of lunch companions.\",\n      \"evidence_keys\": [\n        \"basic.isolates\",\n        \"structural.degree.mean\",\n        \"structural.degree.sd\",\n        \"structural.degree.max\",\n        \"structural.components.largest_fraction\"\n      ],\n      \"evidence\": \"There are 8 isolates despite a mean degree of 4.683333333333334; degree SD is 2.3656623899908826, maximum degree is 10, and the largest component contains 0.9333333333333333 of employees. These observations motivate a degree-distribution adjustment, without establishing a specific participation process or coefficient sign.\",\n      \"term\": \"gwdegree(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Sharing a locker area may create incidental encounters that modestly increase the opportunity to become regular lunch companions.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"attributes.node.locker_zone.within_group_edge_fraction\",\n        \"attributes.node.locker_zone.expected_chance_within_group_baseline\",\n        \"attributes.node.locker_zone.observed_to_chance_ratio\"\n      ],\n      \"evidence\": \"Locker areas are assigned by lottery, but shared physical location could still facilitate contact. The within-zone edge fraction is 0.35587188612099646 versus a chance baseline of 0.3277310924369748, giving an observed-to-chance ratio of 1.0858654986768865. This modest difference is exploratory rather than compelling evidence.\",\n      \"term\": \"nodematch(\\\"locker_zone\\\")\",\n      \"confidence\": \"low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Parsimoniously represents sparsity and adjusts for the observed isolation and degree pattern. No closure term is included: global transitivity of 0.039473684210526314 is close to density 0.039355742296918766.\"\n    },\n    {\n      \"rank\": 2,\n      \"terms\": [\n        \"edges\"\n      ],\n      \"rationale\": \"Provides the minimal independent-tie benchmark for testing whether the degree adjustment adds meaningful explanatory value.\"\n    },\n    {\n      \"rank\": 3,\n      \"terms\": [\n        \"edges\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\",\n        \"nodematch(\\\"locker_zone\\\")\"\n      ],\n      \"rationale\": \"Exploratory extension testing whether shared locker location contributes beyond sparsity and degree structure. Badge color and raffle ticket number lack a credible formation mechanism here; no tenure association is supplied to justify an additional term.\"\n    }\n  ]\n}",
+ "parsed": {
+  "network_summary": "This sparse, undirected employee lunch network has 120 nodes and 281 edges, with a large connected core, eight isolates, and little evidence of closure beyond the overall edge density.",
+  "hypotheses": [
+   {
+    "mechanism": "A low baseline propensity for regular lunch companionship limits the number of ties.",
+    "evidence_keys": [
+     "domain_description",
+     "basic.nodes",
+     "basic.edges",
+     "basic.density"
+    ],
+    "evidence": "Edges represent employees regularly having lunch together; 281 edges among 120 employees yield a density of 0.039355742296918766.",
+    "term": "edges",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Uneven participation in workplace lunches produces excess isolation and variation in employees' numbers of lunch companions.",
+    "evidence_keys": [
+     "basic.isolates",
+     "structural.degree.mean",
+     "structural.degree.sd",
+     "structural.degree.max",
+     "structural.components.largest_fraction"
+    ],
+    "evidence": "There are 8 isolates despite a mean degree of 4.683333333333334; degree SD is 2.3656623899908826, maximum degree is 10, and the largest component contains 0.9333333333333333 of employees. These observations motivate a degree-distribution adjustment, without establishing a specific participation process or coefficient sign.",
+    "term": "gwdegree(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Sharing a locker area may create incidental encounters that modestly increase the opportunity to become regular lunch companions.",
+    "evidence_keys": [
+     "domain_description",
+     "attributes.node.locker_zone.within_group_edge_fraction",
+     "attributes.node.locker_zone.expected_chance_within_group_baseline",
+     "attributes.node.locker_zone.observed_to_chance_ratio"
+    ],
+    "evidence": "Locker areas are assigned by lottery, but shared physical location could still facilitate contact. The within-zone edge fraction is 0.35587188612099646 versus a chance baseline of 0.3277310924369748, giving an observed-to-chance ratio of 1.0858654986768865. This modest difference is exploratory rather than compelling evidence.",
+    "term": "nodematch(\"locker_zone\")",
+    "confidence": "low"
+   }
+  ],
+  "specifications": [
+   {
+    "rank": 1,
+    "terms": [
+     "edges",
+     "gwdegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Parsimoniously represents sparsity and adjusts for the observed isolation and degree pattern. No closure term is included: global transitivity of 0.039473684210526314 is close to density 0.039355742296918766."
+   },
+   {
+    "rank": 2,
+    "terms": [
+     "edges"
+    ],
+    "rationale": "Provides the minimal independent-tie benchmark for testing whether the degree adjustment adds meaningful explanatory value."
+   },
+   {
+    "rank": 3,
+    "terms": [
+     "edges",
+     "gwdegree(decay=0.5, fixed=TRUE)",
+     "nodematch(\"locker_zone\")"
+    ],
+    "rationale": "Exploratory extension testing whether shared locker location contributes beyond sparsity and degree structure. Badge color and raffle ticket number lack a credible formation mechanism here; no tenure association is supplied to justify an additional term."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 1422,
+  "completion_tokens": 963,
+  "reasoning_tokens": 190,
+  "total_tokens": 2385,
+  "cost_usd": 0.0131835
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 19.459989547729492
+  }
+ ],
+ "seconds": 19.461239099502563,
+ "prompt_sha256": "a9fc92cbd7cc69a944d7a919d0c5c527c8d67c196a67c5f32a76b8a683b937dd"
+}

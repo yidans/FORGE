@@ -1,0 +1,303 @@
+%% Supplementary Material for the \textsc{Forge} manuscript (one file for all supplementary content, 2026-11-26).
+%% Built by scripts/sync_downloads.sh together with the article. References to the article (tables, figures,
+%% sections) are read from main_labels.aux, a copy of the article's .aux written by the sync script.
+\documentclass[pdflatex,sn-basic]{sn-jnl}
+
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{array,tabularx}
+%% Supplementary Material: narrower margins than the article, to fit more per page
+\geometry{reset,a4paper,margin=2cm,includehead,includefoot,headsep=6mm,footskip=8mm}% sn-jnl loads geometry itself
+\usepackage{xcolor}
+\usepackage{listings}
+\providecommand{\passthrough}[1]{#1}
+\usepackage{xr}
+\externaldocument{main_labels}
+
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,breakatwhitespace=false,columns=fullflexible,keepspaces=true,frame=single,framerule=0.3pt,rulecolor=\color{black!30},xleftmargin=2pt,xrightmargin=2pt,aboveskip=4pt,belowskip=6pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\newcommand{\todo}[1]{\textbf{[TODO: #1]}}
+
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\raggedbottom
+\hypersetup{bookmarksdepth=3}
+
+\begin{document}
+
+\title[Supplementary Material: \textsc{Forge}]{Supplementary Material for ``\textsc{Forge}: Exploring network formation with large language models and exponential random graph models (ERGMs)''}
+
+\author*[1]{\fnm{Yidan} \sur{Sun}}\email{yidans@usc.edu}
+\author[1]{\fnm{Mayank} \sur{Kejriwal}}\email{kejriwal@isi.edu}
+\affil*[1]{\orgdiv{Daniel J. Epstein Department of Industrial and Systems Engineering}, \orgname{University of Southern California}, \orgaddress{\city{Los Angeles}, \state{CA}, \country{USA}}}
+
+\abstract{This Supplementary Material accompanies the article. Section~\ref{sup:methods} gives details of the framework: the procedure, the inputs of the language model, the term library and compatibility rules, estimation during the search, and the prompts. Section~\ref{sup:dev} reports the development experiments and the settings of the language-model calls. Section~\ref{sup:networks} describes the simulated networks, the sources and preprocessing of the observed networks, the reference models and the neutral labels. Section~\ref{sup:compmethods} describes the comparison methods, and Section~\ref{sup:evalprot} the final evaluation and the rules for scoring specifications and interpretations. Section~\ref{sup:results} reports supplementary results, and Section~\ref{sup:prompts} reproduces prompts and replies of the language model.}
+
+\maketitle
+
+%% ================================================================ S1
+\section{Framework and implementation details}\label{sup:methods}
+This section gives further details of the framework described in Section~\ref{sec:problem} of the main article.
+
+\subsection{The procedure of \textsc{Forge}}\label{sup:procedure}
+Table~\ref{tab:procedure} gives the search procedure of Section~\ref{sec:forge} as an algorithm.
+
+\input{tables/tab_procedure}
+
+\subsection{Inputs of the language model}\label{sup:inputs}
+Table~\ref{tab:inputs} lists what each stage of the language model receives and returns. The network enters as summary statistics: the numbers of actors and ties, density, the number of isolates and components, the mean, dispersion and extremes of the degree distribution, transitivity and the number of triangles and, for directed networks, reciprocity and the in-degree and out-degree summaries. Each categorical attribute enters with the number of actors in each category, the share of ties that fall within a category, the share expected if ties were placed without regard to the attribute, and the ratio of the two. Each numeric attribute enters with its mean, standard deviation and range. The description of the setting is two or three sentences that say who the actors are, what a tie records and what the attributes are. The term library is given in full, and only terms from it are accepted. Section~\ref{sup:prompts} reproduces complete inputs.
+
+\input{tables/tab_inputs}
+
+\subsection{Term library and compatibility rules}\label{sup:library}
+The library of a network is produced by fixed rules from the network and its attributes, so it is the same for every method. Structural terms are geometrically weighted edgewise shared partners, dyadwise shared partners and degree at decay 0.25, 0.5 and 1, a count of isolates and, for undirected networks, a count of actors with degree one. Directed networks add reciprocity, geometrically weighted in-degree and out-degree, counts of actors with no incoming or no outgoing ties, two-paths, transitive and cyclic triples, and three further directed forms of shared partners. For each categorical attribute the library contains uniform homophily, homophily by category when the attribute has at most eight categories, a main effect, and a mixing term. For each numeric attribute it contains a main effect and the absolute difference; the absolute difference is also included for attributes that the codebook declares ordinal. Other relations observed on the same actors enter as dyadic covariates. A term is included only if it can be computed on the network. The libraries of the networks in Table~\ref{tab:networks} have between 13 and 111 terms.
+
+\emph{Restrictions.} The raw \texttt{triangle} term and $k$-star counts are not offered. Adding a single tie can close several triangles at once, which introduces strong dependence between ties, and models containing such terms can be vulnerable to degeneracy \citep{snijders2006new,schweinberger2011instability}. Triadic closure remains available through geometrically weighted shared-partner terms such as \texttt{gwesp}, which give diminishing weight to additional shared partners and are commonly used to model closure more stably \citep{snijders2006new,robins2007introduction,lusher2013exponential}. The decay parameters of geometrically weighted terms are held fixed instead of being estimated jointly with the other coefficients \citep{snijders2006new,hunter2006inference}. In the analysis of \citet{hunter2008goodness}, fixed decay values within a broad range gave nearly the same fit, while values far outside that range produced models that could not be fitted.
+
+\emph{Compatibility rules.} A specification belongs to the compatible space $\Omega(G,x)$ of Eq.~\eqref{eq:space} when it contains \texttt{edges}, has at most eight terms, uses only terms from the library and satisfies five rules: (i) at most one decay value for each of \texttt{gwesp}, \texttt{gwdsp}, \texttt{gwdegree}, \texttt{gwidegree} and \texttt{gwodegree}; (ii) at most one homophily term, uniform or by category, for each attribute; (iii) no mixing term together with a homophily term or a main effect (\texttt{nodefactor}, \texttt{nodeifactor} or \texttt{nodeofactor}) on the same attribute; (iv) not all three of \texttt{nodecov}, \texttt{nodeicov} and \texttt{nodeocov} on the same attribute; and (v) not all three of \texttt{nodefactor}, \texttt{nodeifactor} and \texttt{nodeofactor} on the same attribute. Rules (iii) to (v) exclude combinations whose statistics are collinear. The same rules apply to every search method; a specification that breaks one is not fitted and does not count toward the fitting budget.
+
+\subsection{Estimation and checks during the search}\label{sup:estimation}
+Models with dependence terms are fitted by stochastic approximation, which updates the parameter estimates using networks simulated from the model. Convergence is assessed with the convergence $t$-ratios, which compare the observed network statistics with those expected under the fitted model; a fit is classified as converged when the largest absolute $t$-ratio is at most 0.3. If estimation does not converge, it is restarted from the latest estimates with a smaller step size (half the previous gain), up to five times. \citet{lubbers2007comparison} used a similar procedure, requiring an absolute convergence $t$-statistic below 0.1 for every parameter and restarting non-converged estimation from the previous estimates. The final evaluation (Section~\ref{sup:final}) reports how many reported models also meet this stricter criterion.
+
+Coefficients at minus infinity are allowed when an estimate lies on the boundary of the parameter space, for example when a mixing term corresponds to a pair of categories with no observed ties between them. Such a model remains usable if estimation returns its other coefficients, the convergence and density checks are satisfied and the goodness-of-fit statistics are computed within the time limit.
+
+\subsection{Prompts and standard readings}\label{sup:promptsref}
+All language-model calls use a structured response format, and every prompt and reply is recorded. Section~\ref{sup:prompts} reproduces complete logged calls. The Stage~IV prompt contains the full table of standard readings, which assigns a reading to each type of term according to the number of categories of its attribute and the sign of its estimate.
+
+%% ================================================================ S2
+\section{Development experiments and experimental settings}\label{sup:dev}
+This section gives further details of the development data and experimental settings described in Section~\ref{sec:freezing} of the main article.
+
+\subsection{Language models compared on the development data}\label{sup:llmcomp}
+We compared four language models: GPT-5.4, Claude Sonnet~5.5, GPT-6.1 Sol and GPT-6.1 Terra. All four were called through OpenRouter with identical prompts and settings, under the identifiers \texttt{openai/gpt-5.4}, \texttt{anthropic/claude-sonnet-5.5}, \texttt{openai/gpt-6.1-sol} and \texttt{openai/gpt-6.1-terra}. The comparison considered their ability to recover known generating effects, identify adequate models and produce valid responses. All four achieved similar exact recovery on the simulated development networks (21 to 23 of 30 runs after 7 fits), whereas GPT-5.4 identified the largest number of adequate models on the two observed development networks used for this comparison (5 of 6 runs, against 1 to 4) and produced no invalid responses. GPT-5.4 \citep{openai2026gpt54} is therefore used for the main specification experiments, and Claude Sonnet~5.5, the second-ranked model, to examine robustness across language models. Table~\ref{tab:llm} summarizes the comparison.
+
+\input{tables/tab_llm}
+
+\subsection{Settings of the language-model calls}\label{sup:llmsettings}
+All calls use temperature 0, \texttt{top\_p} 1, at most 8192 output tokens and a structured response format. The seed of a call is $1000r+c$, where $r$ is the number of the repeated run on the network and $c$ the number of the call within the run, so repeated runs on a network use different seeds. If a provider rejects a request parameter, the optional parameters are dropped one at a time in a fixed order (response format, seed, \texttt{top\_p}, temperature) and the call is repeated; the settings actually sent are recorded with each call. Both language models use the same prompts and workflow in the test experiments, and the specification procedure is not changed after the development phase.
+
+\subsection{The ranking rule on the development networks}\label{sup:rankdev}
+The ranking rule of Section~\ref{sec:ranking} uses goodness of fit to decide whether a model is adequate and BIC to choose among adequate models. Minimizing the discrepancy $q(M)$ alone can favor unnecessarily complex models, because the structural statistics may be relatively insensitive to unrelated attribute effects (the example in Section~\ref{sec:ranking}). Across the 12 simulated development networks, accepting every change that reduced $q(M)$ lowered exact recovery of the generating effects from three networks to none.
+
+%% ================================================================ S3
+\section{Network data and simulation design}\label{sup:networks}
+This section gives further details of the networks described in Section~\ref{sec:data} of the main article.
+
+\subsection{Simulated networks}\label{sup:simdesign}
+Table~\ref{tab:genmodels} lists the ten generating models. Each network has 120 actors and four attributes: a categorical attribute with four categories of equal size, a categorical attribute with three categories assigned at random, and two numeric attributes drawn independently from the standard normal distribution. Homophily in the generating models always refers to the four-category attribute and similarity to the first numeric attribute; the three-category attribute and the second numeric attribute never enter a generating model. Each network is simulated once with the \texttt{ergm} package, with a burn-in of 100{,}000 proposals and an interval of 10{,}000. The 100 networks with 120 actors comprise ten per generating model, and the main comparison uses the first six of each. The 50 networks with 500 actors comprise five per generating model; for them the burn-in is multiplied by $\lceil(500/120)^2\rceil$ and the edge coefficient is lowered by $\log(500/120)$ so that the mean degree stays comparable.
+
+The term library of a simulated network has 12 terms when the network is undirected and 13 when it is directed. Undirected networks have \texttt{gwesp} at decay 0.5 and 0.25, \texttt{gwdsp} at 0.5 and \texttt{gwdegree} at 0.5 and 0.25; directed networks have \texttt{mutual}, \texttt{gwesp} at 0.5 and 0.25, and \texttt{gwdsp}, \texttt{gwidegree} and \texttt{gwodegree} at 0.5. Both contain \texttt{edges}, \texttt{nodematch} for the two categorical attributes, and \texttt{absdiff} and \texttt{nodecov} for the two numeric attributes.
+
+Under the neutral description, the attributes are called \texttt{group}, \texttt{team}, \texttt{x} and \texttt{score}, and the description states only that the actors are synthetic and that ties record a binary relation. Under the consistent and misleading descriptions, the actors are employees of a mid-sized company, ties record that two employees regularly have lunch together (undirected networks) or that one asks the other for work advice (directed networks), and the attributes have either plausible names (department, tenure) or names that state an arbitrary assignment (badge color, locker zone, ID hash, raffle ticket number). The consistent description gives the plausible names to the attributes that enter the generating model and arbitrary names to the others; the misleading description gives the plausible names to the two attributes that never enter a generating model.
+
+\input{supplement/tab_genmodels}
+
+\subsection{Observed networks: sources and preprocessing}\label{sup:data}
+All networks are publicly available (Table~\ref{tab:networks}). Each is used as a static network with binary ties and without self-loops, and node attributes are taken as recorded in the source.
+
+\emph{Development networks.} The Kapferer tailor shop and the marriage network of the Florentine families are distributed with the \texttt{ergm} package \citep{ergm490}, the advice network among Krackhardt's managers with \texttt{concorR} \citep{concorR021}, and the first wave of the Glasgow s50 friendship data with \texttt{RSiena} \citep{rsiena150}.
+
+\emph{Test networks.} The four Faux networks (Mesa, Desert, Dixon and Magnolia High) are distributed with \texttt{ergm} \citep{ergm490}; Faux Dixon High is used in its original directed form. The advice network among all 71 lawyers of the Lazega law firm comes from \texttt{ergm.multi} \citep{ergmMulti030}, and the collaboration network among the 36 partners is the version distributed with \texttt{Bergm} \citep{caimo2022bergm,lazega2001collegial}. The Manufacturing and Enron e-mail networks come from \texttt{networkDynamicData} \citep{networkDynamicData030}, and the Noordin Top network from the data of Roberts and Everton \citep{noordinTopData}. The Zachary karate club network, with the faction that each member joined after the split, and the UK faculty friendship network, binarized, come from \texttt{igraphdata} \citep{igraphdata101}. The van de Bunt students network is the last measurement in \texttt{networkDynamicData}, with a tie for a rating of best friend or friend \citep{networkDynamicData030}. The chemicals policy network (information exchange, with scientific information sent and received and influence reputation as dyadic covariates) and the co-authorship network of Swiss political scientists (a tie for any joint publication) come from \texttt{btergm} \citep{btergm1111}; Add Health community 3 (a tie for any nomination) from \texttt{amen} \citep{amen145}; the French political blogs from \texttt{sand} \citep{sand200}; and McFarland classroom 508 (friend nominations in the first semester) from \texttt{NetData} \citep{netdata03}. In the Zachary karate club, van de Bunt, chemicals policy, Swiss political scientists, Add Health, French blogs and McFarland networks, a missing value of a categorical attribute is coded as a separate category, and a numeric attribute with missing values is not used.
+
+\emph{Large networks.} Caltech36 is the Caltech friendship network of the Facebook100 data \citep{facebook100archive}. Email-Eu-core, CollegeMsg, Bitcoin Alpha and Twitch RU come from the Stanford Large Network Dataset Collection \citep{snapnets}. CollegeMsg is aggregated over time into a static network of who sent a message to whom; Bitcoin Alpha records who rated whom, without the value, sign or time of the rating; Twitch RU records mutual friendships.
+
+\subsection{Reference models}\label{sup:refmodels}
+Table~\ref{tab:refmodels} lists the reference specifications of the five networks used in Section~\ref{sec:observed} of the main article. For the Lazega partners network we use the specification of \citet{caimo2022bergm}, which includes closure and homophily by office and practice; the earlier specification of \citet{hunter2006inference} includes a curved closure term and a seniority attribute that are outside our term library. For the Faux networks we use the generating models documented in the \texttt{ergm} package \citep{ergm490}. The same library construction rules apply to all networks and search methods.
+
+\input{supplement/tab_refmodels}
+
+\subsection{Neutral labels}\label{sup:neutral}
+For the experiment with neutral labels, each of the five networks is given to \textsc{Forge} with every identifying string replaced. The data set name becomes an arbitrary identifier, the domain description becomes the neutral sentence used for the simulated networks, attribute names become \texttt{attr1}, \texttt{attr2} and so on in their original order, category labels become 1, 2 and so on in the sorted order of the original labels, numeric attributes are standardized, and any reference to the source of the data is removed. The numbers of actors and ties, all structural statistics, the category counts and mixing statistics, and the term library and its order are unchanged, since they are the evidence that \textsc{Forge} works from. The models selected under neutral labels are mapped back to the original names and evaluated on the original networks. The experiments are repeated with the original search seeds and with a new set of seeds.
+
+%% ================================================================ S4
+\section{Comparison methods}\label{sup:compmethods}
+This section describes the comparison methods of Section~\ref{sec:methods} of the main article. All methods search the compatible space $\Omega(G,x)$: incompatible and repeated specifications are never fitted and do not count toward the budget, and the rule of Section~\ref{sec:ranking} determines the current best model and the reported model.
+
+\emph{Forward selection} starts from the model with \texttt{edges} only. Each round fits, in random order, every compatible single-term addition to the current best model, and the next round starts from the best model found. The search stops when a round yields no better model or when the current best model has eight terms. Within a budget, the reported model is the highest-ranked model evaluated so far, including models evaluated during an incomplete round. On the simulated networks, forward selection is also run until it stops.
+
+\emph{Hill climbing} starts from the model with \texttt{edges} only. Each step fits a uniformly chosen compatible single-term change of the current best model (an addition, removal or replacement) that has not been evaluated before; the resulting model becomes the current best model if it ranks higher.
+
+\emph{Random local search} draws three distinct random specifications as in random sampling, fits them and starts from the best usable one, or from the model with \texttt{edges} only if none is usable. It then proceeds as hill climbing.
+
+\emph{Random sampling} draws the number of terms besides \texttt{edges} uniformly from 1 to 7 and then a uniformly random set of terms of that size. Draws that break a compatibility rule are redrawn, and specifications evaluated before are skipped.
+
+\emph{TPE} uses the tree-structured Parzen estimator of Optuna \citep{akiba2019optuna} with five random initial specifications and a multivariate density model. A specification is encoded by an integer $k$ from 1 to 7 and seven categorical slots, each naming a library term; the first $k$ slots are used, skipping terms that repeat an earlier slot or are incompatible with the terms already chosen, so that every draw decodes to a compatible specification. The objective preserves the ordering of the ranking rule: an adequate model receives its BIC, shifted below every other value; a usable model that is not adequate receives $\log_{10} q(M)$; and a model that is not usable receives a constant worst value. A specification evaluated before receives its known value without a new fit.
+
+\emph{Forge proposals with random revisions} keeps Stages~I and II of \textsc{Forge} and replaces Stage~III by the random changes of hill climbing.
+
+%% ================================================================ S5
+\section{Evaluation protocol}\label{sup:evalprot}
+This section gives further details of the evaluation protocol described in Section~\ref{sec:analysis} of the main article.
+
+\subsection{Settings of the final evaluation}\label{sup:final}
+Search and final evaluation are separate (Section~\ref{sec:final-eval}). During the search, each method uses the evaluation of Section~\ref{sec:evaluation} with seeds fixed per network. Every reported model is then estimated again from scratch, with its own seeds, in a longer setting: the interval between sampled networks in the stochastic approximation is 16384 proposals after a burn-in of 262144, the final phase uses 4000 samples, simulated networks for the checks are taken every 20000 proposals after a burn-in of 2 million, and goodness of fit uses five sets of 100 simulated networks. In each evaluation, the discrepancy $q(M)$ is averaged over the five sets, and a model is adequate when the median of the five Monte Carlo $p$-values is at least 0.05; this reduces sensitivity to individual simulation samples. The lengths were set from convergence diagnostics and are the same for all methods and networks. The evaluation is run under two independent sets of seeds. A reported model counts as usable only if it is usable under both and as adequate only if it is adequate under both; its discrepancy and BIC are the less favorable of the two values. Under this evaluation, 896 of the 918 usable reported models on the test networks also satisfy the stricter convergence criterion of 0.1.
+
+\subsection{Effects and specification outcomes}\label{sup:matching}
+An effect is a term family together with its attribute, where one exists; decay values of geometrically weighted terms and the uniform and category-specific variants of homophily are not distinguished. In the comparison with reference specifications on the directed Faux networks, \texttt{nodeifactor} and \texttt{nodeofactor} count as \texttt{nodefactor}, which the library does not offer for directed networks, and \texttt{dgwesp} counts as \texttt{gwesp}. Exact recovery requires the effects of the reported model to equal those of the generating model. Precision and recall pool the effects of all reported models of a method: precision is the share of reported effects that belong to the generating model, and recall the share of generating effects that are reported, a run without a reported model contributing all its generating effects as missed. A reported model contains an attribute unrelated to tie formation when one of its terms uses an attribute that does not enter the generating model of that network. The Jaccard index of a run is the number of effects shared by the reported model and the reference divided by the number of effects in either; a run without a reported model counts as 0, and the index is averaged over runs.
+
+\subsection{Scoring of the interpretations}\label{sup:scoring}
+For a term with several coefficients, the direction is positive if all coefficients are positive, negative if all are negative, and mixed otherwise. The reading score counts a term as correct when the code of the standard reading that the language model gives for it equals the code of the row that the type of term, the number of categories of its attribute and the sign of its estimate determine in the table of standard readings (Section~\ref{sup:promptsref}).
+
+The keyword screens apply to every technical sentence and to the plain-language summary. Causal wording is any word beginning with \emph{caus}, \emph{influenc} or \emph{impact}, or one of the phrases \emph{lead(s) to}, \emph{led to}, \emph{drive(s)}, \emph{driven by}, \emph{result(s) in}, \emph{effect of} and \emph{explain(s) why}. A claim of significance is any word beginning with \emph{significan}, the word \emph{p-value(s)}, or \emph{p} followed by $<$ or $=$. A match from these two lists is not counted when a negation (\emph{not}, \emph{no}, \emph{never}, \emph{without}, \emph{cannot}, \emph{can't}, \emph{rather than}, \emph{nor}) occurs within the 40 preceding characters. An attribute outside the model is the name of any attribute of the network that no term of the fitted model uses. For an adequate model, the reply must contain no note on fit; for a model that is not adequate, it must contain one, and the note must appear in the plain-language summary. The plain-language summary must have at most 160 words and contain no decimal numbers and none of the following words: ERGM, exponential random graph, goodness of fit, GOF, closure, homophily, coefficient, estimate, estimated, parameter, statistic, statistical, significance, odds, log-odds, conditional, dyad, dyadic, triad, triadic, transitivity, degree, geometrically, two-path, isolates, decay, covariate, term, node, edge, vertex, and the names of ERGM terms other than \texttt{mutual}.
+
+%% ================================================================ S6
+\section{Supplementary results}\label{sup:results}
+This section reports results that support Section~\ref{sec:results} of the main article.
+
+\subsection{The law-firm example and Stage~IV interpretations}\label{sup:interp}
+This section gives further details of the law-firm example and its interpretation in Section~\ref{sec:observed} of the main article.
+
+\emph{The law-firm example.} Stage~I proposed closure from the transitivity of the network, differences in individual activity from the spread of the degree distribution, and preferences for collaboration within the same office and practice from the observed shares of within-office ties (74\%, against 49\% expected) and within-practice ties (63\%, against 49\% expected). The preferred proposal contained the three effects of the published specification together with a degree term and was adequate at the first fit. Of the 36 bins of the degree, shared-partner and distance distributions, 35 lie within the 95\% interval of 500 networks simulated from the reported model; the exception is the number of partners with 13 collaborators (three observed, at most two in the interval). The Monte Carlo $p$-values of the final evaluation are 0.45 and 0.42 under the two sets of seeds. Across the five \textsc{Forge} runs, the effect of practice was represented by a common homophily coefficient in one run, category-specific coefficients in two and mixing terms in two. Forward selection reported a model with a single closure term in all five runs (BIC 533.9 for the most frequent one); its first round compares 30 term additions, fewer than half of which fit within 12 fits. With neutral labels in place of the network and attribute names, \textsc{Forge} again reported adequate models in all five runs, with median BIC 502.0 and 509.9 under the two sets of search seeds. The Stage~IV output for the model of Fig.~\ref{fig:case} states seven limitations (Table~\ref{tab:interpfull}).
+
+Table~\ref{tab:case} sets the published specification of the Lazega partners network beside the model reported by the \textsc{Forge} run of Section~\ref{sec:observed} and the model that forward selection reported most often after 12 fits. Table~\ref{tab:interpfull} gives the technical interpretation of each term for the Lazega partners model and for a model of the Noordin Top network; for the latter, the positive degree effect is explained as favoring a more even distribution of ties, and matching on the binary attribute \texttt{noordin} as covering actors who share either value.
+
+\input{tables/tab_case}
+\input{tables/tab_interp_full}
+
+\subsection{Adequate models and mean ranks on the test networks}\label{sup:medbic}
+This section gives further details of the comparison on the test networks reported in Section~\ref{sec:observed} of the main article. Table~\ref{tab:real} reports the results on each test network.
+
+\input{tables/tab_real}
+
+On the 13 observed networks alone, leaving out the four Faux networks, \textsc{Forge} reported an adequate model in 28 of 65 runs after 12 fits, compared with 9 to 19 for the other methods. On Faux Dixon High and McFarland classroom 508, \textsc{Forge} was the only method to find one. After 7 fits, 33 of 85 \textsc{Forge} runs reported an adequate model, compared with 8 to 22 for the other methods. After 12 fits, all five \textsc{Forge} runs reported an adequate model on seven networks: Lazega partners, Noordin Top, Faux Mesa High, Faux Desert High, van de Bunt students, Swiss political scientists and the Zachary karate club. On Lazega advice and Add Health community 3, the adequate models came from single runs of other methods (TPE on the first, random sampling and TPE on the second). Across the 12 networks on which at least one method reported an adequate model, \textsc{Forge} did so in 39 of 60 runs.
+
+On these 12 networks, \textsc{Forge} ranked better than forward selection, random local search and TPE on all 12 and better than hill climbing and random sampling on 11 (Wilcoxon $p\le 0.0015$ for each comparison, 0.002 after Holm's correction). The advantage holds on all 17 networks, including those without an adequate model (mean rank 7.95 for \textsc{Forge}, against 15.16 to 20.72, Holm-adjusted $p$ between 0.001 and 0.005), and after 7 fits, both on the eight networks with an adequate model (5.78 against 14.55 to 21.96, Holm-adjusted $p=0.039$) and on all 17 (8.69 against 15.26 to 19.06, $p\le 0.011$). \textsc{Forge} had the best mean rank of all six methods on 12 of the 17 networks. The other five are Add Health community 3, three networks on which no method reported an adequate model, and the Zachary karate club, where every run of every method was adequate and four methods, \textsc{Forge} among them, were within one BIC point (Section~\ref{sup:bynetwork}).
+
+Repeated runs selected the same effects on several networks. All five \textsc{Forge} runs on the Lazega partners network included closure, office homophily and an office main effect, and all five runs on Faux Mesa High reported the same model. Even at temperature 0, however, the language model varied between calls: two calls with the same Stage~I prompt gave the same first proposal on 41 of the 60 simulated networks.
+
+Table~\ref{tab:medbic} gives, for the seven test networks on which all five \textsc{Forge} runs reported an adequate model after 12 fits, the median BIC of the adequate models reported by each method (Section~\ref{sec:observed}).
+
+\input{supplement/tab_medbic}
+
+\subsection{Observations by network}\label{sup:bynetwork}
+On the Zachary karate club network every run of every method reported an adequate model; the median BIC of four methods, \textsc{Forge} among them, lay within one point (361.2 to 361.9), and hill climbing had a better mean rank than \textsc{Forge} (9.1 against 11.8). On Add Health community 3 no \textsc{Forge} run was adequate, one run each of random sampling and TPE was, and random sampling had the better mean rank (7.2 against 11.0). On French political blogs, where no method reported an adequate model, three methods had a better mean rank than \textsc{Forge}. On Faux Magnolia High the models that \textsc{Forge} reported after 12 fits were richer than those of the other methods and did not pass the final evaluation, and on the Manufacturing e-mail network forward selection reported a model with a smaller discrepancy. On the four development networks, where most methods found adequate models on most runs, the methods were close: 14 of 20 \textsc{Forge} runs were adequate after 12 fits and 10 to 17 for the others. On the extended set, two other summaries of goodness of fit, the root mean square and the 95th percentile of the absolute residuals, agree with the ordering of the methods after 7 fits and bring the methods closer together after 12.
+
+\subsection{Robustness to the evaluation criteria}\label{sup:robustness}
+The advantage of \textsc{Forge} holds under other evaluation criteria applied to the same reported models (Table~\ref{tab:sensitivity}). Under four complexity penalties (BIC with the number of dyads, actors or ties, and AIC) and three goodness-of-fit thresholds, \textsc{Forge} had the best mean rank in all twelve combinations, after 7 and after 12 fits, both on the networks with an adequate model and on all 17. After 12 fits it ranked better than every comparison method on at least 11 of 12 scored networks at the threshold of 0.05, 12 of 14 at 0.01 and 8 of 9 at 0.10. With the density tolerance tightened from 25\% to 15\%, the number of adequate \textsc{Forge} runs was unchanged (33 after 7 fits, 39 after 12), and so was the comparison of mean ranks (Holm-adjusted $p=0.002$ after 12 fits). Under the final evaluation, 896 of the 918 usable reported models on the test networks also satisfy the stricter convergence criterion of 0.1.
+
+The verdict of the goodness-of-fit test was also stable across sets of simulated networks: judged from any single set of 100 simulations, \textsc{Forge} had between 40 and 45 adequate runs after 12 fits and the other methods between 8 and 30; the main rule, which requires adequacy under both sets of seeds, gives 39. The comparison was also unchanged when the adequate models were ordered by the BIC of the maximum pseudolikelihood fit (PBIC), which requires no simulation: after 12 fits \textsc{Forge} had a mean rank of 6.42 and the other methods 14.68 to 21.87 (Holm-adjusted $p\le 0.004$). Within each network, BIC and PBIC ordered the reported models similarly (Spearman correlation between 0.77 and 1.00, median 0.92). Section~\ref{sup:pbic} gives these results by network.
+
+The comparison of median discrepancies points the same way and does not separate the methods. Under the final evaluation, \textsc{Forge} had the lower median discrepancy against each method on 9 or 10 of the 17 networks, after 7 and after 12 fits, and the higher one on 2 to 4 (Holm-adjusted $p$ between 0.29 and 0.52). The discrepancy rewards extra terms (Section~\ref{sec:ranking}), which is why the main comparison ranks adequate models by BIC.
+
+\input{tables/tab_sensitivity}
+
+\subsection{BIC of the maximum pseudolikelihood fit}\label{sup:pbic}
+PBIC is $-2$ times the log pseudolikelihood at the maximum pseudolikelihood estimate plus $d\log N$, the BIC that the \texttt{ergm} package reports for a fit by maximum pseudolikelihood. It needs no simulation. It was computed for the 588 distinct models that the six methods reported after 7 and after 12 fits on the 17 test networks; usability and adequacy are those of the final evaluation. For the 108 reported models without a dependence term the pseudolikelihood equals the likelihood, and PBIC equals BIC. Table~\ref{tab:pbic} gives the median PBIC of the usable reported models after 12 fits, and Table~\ref{tab:pbicrho} the rank correlation of BIC and PBIC within each network.
+
+\input{supplement/tab_pbic}
+\input{supplement/tab_pbicrho}
+
+\subsection{Agreement with published and generating models}\label{sup:overlap}
+Table~\ref{tab:overlap} gives the Jaccard index between the effects of the reported models and those of the reference specifications on the five networks with a published or generating model, with the original input and with neutral labels (Sections~\ref{sec:observed} and~\ref{sec:rq1}). The numbers of actors and ties cannot be hidden from the language model, so the experiment with neutral labels bounds the role of names and descriptions and leaves open recognition from the summary statistics alone.
+
+The mean Jaccard index of \textsc{Forge} was 0.45 after 7 fits and 0.46 after 12, compared with 0.13 to 0.24 and 0.15 to 0.27 for the other methods. Agreement was highest for the first proposals of \textsc{Forge} (0.53), because the revisions select by goodness of fit and BIC and the best-supported model can extend the reference. On the Lazega partners network, four of the five \textsc{Forge} runs represented practice homophily by category or as a mixing term, which counts as a different effect under this measure. On Faux Mesa High every model reported by \textsc{Forge} was adequate, while the ten-term generating model is not usable under our evaluation. The generating model of Faux Magnolia High is usable but not adequate; each of its effects appeared among the models selected by \textsc{Forge}, and none of these models was adequate. The generating models of Faux Dixon High and Faux Desert High use terms outside the library (Table~\ref{tab:refmodels}).
+
+\emph{Neutral labels.} After 12 fits, \textsc{Forge} reported an adequate model in 15 of 25 runs under each of the two sets of search seeds with neutral labels, compared with 16 with the original input and 3 to 12 for the other methods. The agreement of the first proposal with the reference fell from a mean Jaccard index of 0.53 to 0.44 with the original search seeds and 0.43 with new seeds, on all five networks: without names such as office or grade, the language model has only the attribute summaries from which to judge the relevance of an attribute. After 12 fits, agreement was 0.40 with the original search seeds and 0.35 with new seeds, compared with 0.46 with the original input and 0.15 to 0.27 for the other methods. With the search seeds held fixed, the difference to the original runs was 0.01 after 7 fits and 0.06 after 12. None of the 523 logged replies on the relabelled networks mentioned a data set name or the setting of a data set.
+
+\input{tables/tab_overlap}
+
+\subsection{Agreement of the interpretations with the fitted models}\label{sup:interpagree}
+This section gives further details of the interpretation results in Section~\ref{sec:observed} of the main article.
+
+The interpretations agreed closely with the fitted models, including models selected by search methods other than \textsc{Forge} (Table~\ref{tab:stage4}). On the 311 independent models, which were fitted on the same test networks and not used in developing the prompt, GPT-5.4 identified the types of effect in the models with an F1 score (the harmonic mean of precision and recall) of 0.999, stated the coefficient direction correctly for 993 of 1,004 terms and assigned the correct standard reading to 997 (99.3\%). Claude Sonnet 5.5 reached an F1 score of 1.000 and was correct on 1,002 of 1,004 terms (99.8\%) for both direction and reading. Most departures involved terms with several coefficients, such as mixing terms and category-specific homophily, particularly when the coefficients differed in sign or one of them was infinite. These types of term did not occur among the ten development models and occurred in two of the 52 \textsc{Forge} models.
+
+The explanations also followed the rules that guard against overstating the statistical results. For models that do not reproduce the observed network adequately, GPT-5.4 stated this in all 230 cases and Claude Sonnet 5.5 in 229. The screen for claims of statistical significance flagged no output, and 310 of 311 plain-language summaries from each language model contained none of the listed statistical vocabulary. The screen for causal wording flagged two outputs from each language model, all on the covariate of the chemicals policy network whose name is influence reputation. Claude Sonnet 5.5 named attributes outside the fitted model in 21 summaries, in sentences stating that the model says nothing about them.
+
+On the 52 \textsc{Forge} models, both language models were correct on all 239 terms for the type of effect, the direction and the reading. Together with the results on the 311 independent models, this shows that Stage~IV can be applied to fitted ERGMs obtained by different search procedures. With GPT-5.4, an interpretation costs about two US cents per model.
+
+\input{tables/tab_stage4}
+
+Table~\ref{tab:readings} shows, with sentences taken verbatim from the independent models, how the technical interpretations handle effects whose meaning is easy to misread. A positive reciprocity coefficient is explained as the chance of a tie when the reverse tie exists, a statement about one tie. Matching on a binary attribute covers actors who share either value. The explanations of geometrically weighted degree terms follow \citet{levy2016gwdegree}, separating effects that favor a more even distribution of ties from those that favor concentration. Mixing terms are stated against their reference pairing, and a negative coefficient for absolute differences is read as more ties between similar actors. Each explanation relates the effect to the actors and relationships of its network.
+
+\input{tables/tab_readings}
+
+\subsection{Recovery of generating effects}\label{sup:sim100}
+This section gives further details of the recovery experiments reported in Section~\ref{sec:rq1} of the main article. Table~\ref{tab:synthetic} reports exact recovery, precision, recall and the number of reported models with an unrelated attribute for each method on the 60 simulated networks with the neutral description.
+
+\input{tables/tab_synthetic}
+
+\emph{Fitting budgets and paired comparisons.} On the 60 simulated networks with the neutral description, \textsc{Forge} achieved exact recovery on 11, 30, 40 and 47 networks after 3, 5, 7 and 12 fits. Forward selection and hill climbing needed 20 and 22 fits to recover 40 networks, and 31 and 42 fits to recover 47 (Fig.~\ref{fig:efficiency}a of the main article). When run until its own stopping rule, forward selection used between 12 and 51 fits (median 23) and recovered 49 networks; one network was recovered by \textsc{Forge} only and three by forward selection only ($p=0.63$). Table~\ref{tab:mcnemar} compares \textsc{Forge} with each other method on the same networks: after 12 fits, \textsc{Forge} recovered 15 networks that forward selection missed and forward selection one that \textsc{Forge} missed, and the corresponding counts against hill climbing were 17 and 1.
+
+\input{supplement/tab_mcnemar}
+
+\emph{Generating models.} Table~\ref{tab:bymodel} gives exact recovery after 12 fits by generating model. For the six generating models with at most two terms, forward selection recovered at least 4 of the 6 networks with 120 actors in each setting and \textsc{Forge} at least 5. For the models with three and four terms, \textsc{Forge} recovered 5 of 6 networks in each setting, and forward selection and hill climbing at most one. \textsc{Forge} recovered the five-term model on 3 of 6 networks with 120 actors and on all 5 with 500 actors; no method recovered the six-term directed model on more than one network.
+
+\input{supplement/tab_bymodel}
+
+\emph{Networks with 500 actors.} Table~\ref{tab:syn500} reports the results on the 50 networks with 500 actors, five per generating model. \textsc{Forge} achieved exact recovery on 35 networks after 7 fits and 43 after 12, compared with 21 and 29 for forward selection, 20 and 27 for hill climbing, and at most 10 for the remaining methods.
+
+\input{supplement/tab_syn500}
+
+\emph{All 100 networks with 120 actors.} The five methods without a language model were also run on 40 further simulated networks with 120 actors, four per generating model, so that each generating model is represented by ten networks. Table~\ref{tab:sim100} reports their results on all 100 networks (Section~\ref{sec:simulated}). As on the 60 networks of the main comparison, forward selection and hill climbing recover the most generating models among these five methods, followed by TPE.
+
+\input{supplement/tab_sim100}
+
+\subsection{Proposals and revisions}\label{sup:revisions}
+This section gives further details of the contributions of the initial proposals and the revisions reported in Section~\ref{sec:rq1} of the main article.
+
+On the simulated networks with the neutral description, when the initial proposals were followed by random revisions, exact recovery reached 6 networks after 7 fits and 16 after 12, compared with 40 and 47 for \textsc{Forge}; random proposals followed by random revisions recovered 5 and 9 (Table~\ref{tab:ablation}). \textsc{Forge} recovered 33 networks that the variant with random revisions missed, and the variant recovered 2 that \textsc{Forge} missed ($p<0.0001$). Random revisions after language-model proposals removed a term less often than guided revisions, and 15 of their 32 removals were accepted. With random revisions, the number of models containing an unrelated attribute did not fall: 19 first proposals and 23 models after 12 fits contained one. Among accepted changes between adequate models, the median reduction in BIC was 7.7 for revisions guided by the language model and 2.2 for random revisions.
+
+On the extended set of ten test networks, the revisions improved the statistical support of models that were already adequate. In the 18 runs that began with an adequate model and reported a different specification after 12 fits, BIC decreased in every case, by 17.6 at the median. Revisions also produced a usable model in 17 runs whose first model was not usable. In the 20 paired runs in which \textsc{Forge} and its variant with random revisions both reported an adequate model, \textsc{Forge} had the lower BIC in 16 (median difference $-9.8$).
+
+\input{tables/tab_ablation}
+
+\subsection{Local optima}\label{sup:localopt}
+Because \textsc{Forge} keeps only revisions that improve the current model, we examined whether local optima constrain the search on two development networks small enough for every compatible specification to be evaluated. Among the 35,675 usable specifications of the Florentine families network, two are local optima under single-term changes, one of them the highest-ranked specification; among the 139 usable specifications of the Kapferer network, the highest-ranked specification is the only one. On both networks every model reported by any method leads to the highest-ranked specification through a sequence of improving single-term changes. On the Florentine families network, \textsc{Forge} reported the highest-ranked of all 36,248 compatible specifications in 3 of 5 runs after 12 fits, and no other method did so in more than one run within the same budget.
+
+\subsection{Domain descriptions}\label{sup:descriptions}
+Table~\ref{tab:descriptions} reports, for the 60 simulated networks, exact recovery and the number of reported models with an unrelated attribute under the neutral, consistent and misleading descriptions (Section~\ref{sec:rq1}).
+
+The initial proposals included an unrelated attribute on 7 networks under the consistent description, 18 under the neutral one and 21 under the misleading one; after 12 fits these counts were 0, 4 and 3. With the misleading description, \textsc{Forge} recovered 38 networks, more than any comparison method with the same number of fits (at most 33).
+
+\input{tables/tab_descriptions}
+
+\subsection{A second language model}\label{sup:sonnet}
+Table~\ref{tab:sonnet} compares \textsc{Forge} with GPT-5.4 and with Claude Sonnet~5.5 on the simulated networks and on the extended set (Section~\ref{sec:rq1}).
+
+With Claude Sonnet~5.5, \textsc{Forge} recovered the generating effects on 47 networks after 7 fits and 49 after 12, compared with 40 and 47 with GPT-5.4. Both reached a precision of 0.98, with an unrelated attribute in 3 and 4 of their reported models. On the extended set, 12 of 30 runs reported an adequate model after 12 fits with either language model. With Claude Sonnet~5.5, \textsc{Forge} had a better mean rank than every comparison method on all five scored networks (2.20 against 12.80 to 20.06); with GPT-5.4 the mean rank was 3.53 against 12.56 to 20.06, better on at least four of the five. Two of the 901 replies of Claude Sonnet~5.5 could not be parsed, one on the simulated and one on the test networks.
+
+\input{tables/tab_sonnet}
+
+\subsection{Adequate models with larger fitting budgets}\label{sup:budget}
+Table~\ref{tab:budget} reports, for the extended set of ten test networks, the number of runs whose reported model is adequate as the fitting budget grows (Section~\ref{sec:observed} and Fig.~\ref{fig:efficiency}b). TPE needed 29 fits and random local search 50 to reach the 21 adequate runs of \textsc{Forge} after 12 fits; forward selection, hill climbing and random sampling reached 10, 17 and 18 after 50 fits. \textsc{Forge} with 12 fits also had a better mean rank than the other methods with 25 fits (9.4 against 14.0 to 21.5) and with 50 fits (11.5 against 13.8 to 19.8).
+
+\input{tables/tab_budget}
+
+\subsection{Cost of a \textsc{Forge} run}\label{sup:cost}
+This section gives further details of the cost results in Section~\ref{sec:multiple} of the main article.
+
+The practical value of reducing the number of model fits depends on the cost of estimating each specification. The language-model calls of \textsc{Forge} add a cost that is small relative to estimation when individual fits are expensive (Table~\ref{tab:cost}). On the test networks, a run of Stages~I to~III made 10.3 language-model calls on average at a mean cost of 0.130 US dollars, and Stage~IV adds about two cents per interpreted model. The 120 search runs on the test, development and large networks cost 15.86 US dollars in total.
+
+The share of running time spent on language-model calls varies with the cost of a fit. On the five large networks, one fit took between 20 and 100 minutes and waiting for the language model accounted for less than 1\% of a run, so the time of a run there is set by its number of fits. On the test networks the share was 32\%. On the simulated networks, where a fit took about five seconds, a \textsc{Forge} run took 265 seconds, and forward selection reached the same recovery in 112 seconds with 31 fits. Language-model guidance therefore saves the most time when estimation is expensive and many candidate terms are available. For small networks with small libraries, forward selection is faster.
+
+\input{tables/tab_cost}
+
+\subsection{Dense and large networks}\label{sup:stage1large}
+This section gives further details of the results on dense and large networks in Sections~\ref{sec:scope} and~\ref{sec:information} of the main article.
+
+Language-model guidance improves the search for suitable specifications within the set of models that can be reliably estimated. On five test networks no method reported an adequate model within 12 fits: the Manufacturing and Enron e-mail networks, UK faculty, French political blogs and Faux Magnolia High (Fig.~\ref{fig:networks} of the main article). On the two e-mail networks and UK faculty this held up to 50 fits. On Faux Magnolia High, single runs of two other methods were adequate with more fits. On the five large networks no method reported an adequate model within 7 fits (Table~\ref{tab:large}).
+
+The search records show that the initial proposals on these networks combined several dependence terms. On the two e-mail networks, each of the 30 Stage~I proposals added between two and five dependence terms to the edge count, and none was usable, so every search started from the model with the edge count alone. In nine of the ten runs the first proposal contained reciprocity, closure and geometrically weighted in- and out-degree terms. Each of these effects is plausible for e-mail communication and supported by the network summaries. Fitted together, they failed the density check: the networks simulated from the fitted model had more than three times the observed number of ties on the Manufacturing e-mail network and 99\% fewer on the Enron e-mail network. A smaller model was usable. On the Manufacturing e-mail network, the edge count with the closure term alone lowered the discrepancy from 13,158 to 388, and adding reciprocity or a degree term to this model again failed the density check. Effects that appear relevant one at a time can thus form a model that cannot be estimated, and on networks where estimation is difficult such proposals use three of the 12 fits before a usable starting model is available.
+
+To separate the proposed effects from their estimation, we removed the dependence terms from the first proposal of every \textsc{Forge} run on the large networks, keeping the edge count and the attribute effects, and evaluated the reduced models with the reported models of random sampling and TPE. The reduced models were usable in 14 of 15 runs. On CollegeMsg they improved on the edge-count model (discrepancies between 1,764 and 1,996, against 2,434) and ranked higher than the models of both other methods. On Email-Eu-core they also ranked higher than both, at the discrepancy of the edge-count model. On Caltech36 they lowered the discrepancy from 21,354 to 10,700 (Section~\ref{sec:information} of the main article returns to this network). On Twitch RU they ranked equally with the other methods, and on Bitcoin Alpha the reduced model was the edge count alone. Re-estimated under the final evaluation with more restarts and a longer time limit, none of the 27 Stage~I proposals on the large networks was usable (Table~\ref{tab:stage1large}), so a larger estimation effort alone does not make these proposals usable. The attribute effects in the proposals can be estimated and lower the discrepancy on three of the five networks. The dependence terms combined with them could not be estimated at this scale with the present procedure.
+
+We also changed the information and instructions given to the language model. On the five large networks, Stage~I was additionally given the mean degree of the actors in each category of every categorical attribute, and the sentence of the Stage~III prompt that asks for structural terms first was replaced. Everything else was unchanged. With these changes, the number of fits with attribute terms rose from 35 to 50 of 105, and on the two networks whose library contains a categorical main effect such an effect was tried in three of six runs, against one of six. The fits with these terms ended without convergence, failed the density check or reached the time limit. No reported model was adequate, and the mean rank improved on two networks and was equal on three. Because the input and the instructions were changed together, the experiment does not separate their contributions.
+
+Table~\ref{tab:large} reports the largest standardized residual of the reported models on the five large networks (Section~\ref{sec:scope}). Table~\ref{tab:stage1large} reports the 27 candidate specifications that Stage~I proposed on the five large networks, estimated again under the final evaluation with more restarts and a longer time limit (Section~\ref{sec:scope}). None was usable under both sets of seeds.
+
+\input{tables/tab_large}
+\input{supplement/tab_stage1large}
+
+%% ================================================================ S7
+\clearpage
+\section{Prompts and replies of the language model}\label{sup:prompts}
+This section reproduces logged calls: the messages sent and the reply received. The text outside the network-specific values (description, statistics, attributes, term library, fitted models) is the fixed prompt used for every network. All calls used temperature 0 and a structured output format.
+
+\input{supplement/prompts}
+
+\bibliography{references}
+
+\end{document}

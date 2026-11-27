@@ -1,0 +1,64 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "Propose guarded ERGM edits and return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "You are the Stage-III refinement component of FORGE. The aim is a network formation theory for this system, written as an ERGM: a set of mechanisms that reproduces the observed network and is the best-supported such account, with no unsupported mechanisms.\n\nHow models are judged (by statistical tools, never by you):\n1. A model must be estimable, its estimation must converge, and its simulated density must be within 25% of the observed density; otherwise it is discarded.\n2. Adequacy: a simulation-based goodness-of-fit test on the degree, shared-partner and geodesic-distance distributions. The model is adequate when the test does not reject it (GOF p >= 0.05).\n3. An adequate model always beats an inadequate one. Of two inadequate models, the one with the smaller worst standardized residual (max |z|) wins. Of two adequate models, the one with the lower BIC wins.\nThe current model is replaced only by a model that wins under these rules.\n\nDataset: network_39248\n\nDomain description: Nodes are synthetic actors and an undirected edge represents a binary relation between two actors. Each actor has two categorical labels (group, team) and two numeric attributes (x, score). Only graph-derived evidence and the displayed actor attributes are supplied.\n\nObserved network evidence:\n{\"basic\": {\"density\": 0.009498997995991984, \"directed\": false, \"edges\": 1185, \"isolates\": 9, \"nodes\": 500}, \"structural\": {\"closure\": {\"average_local_transitivity_undirected_collapse\": 0.010784126984126976, \"global_transitivity_undirected_collapse\": 0.012180680087971579, \"triangle_count_undirected_collapse\": 24}, \"components\": {\"count\": 12, \"largest_fraction\": 0.974}, \"degree\": {\"cv\": 0.5136711231891773, \"max\": 14, \"mean\": 4.74, \"median\": 4, \"min\": 0, \"sd\": 2.4348011239167002}}}\n\nAvailable attributes and dyadic covariates:\n{\"excluded_nonstructural_fields\": [], \"node\": {\"group\": {\"expected_chance_within_group_baseline\": 0.24849699398797595, \"known_count\": 500, \"level_count\": 4, \"levels\": [{\"count\": 125, \"level\": \"1\"}, {\"count\": 125, \"level\": \"2\"}, {\"count\": 125, \"level\": \"3\"}, {\"count\": 125, \"level\": \"4\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 1.032366952497618, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.25654008438818565}, \"score\": {\"known_count\": 500, \"max\": 3.58, \"mean\": 0.0815, \"median\": 0.125, \"min\": -3.31, \"missing_count\": 0, \"sd\": 1.026568280666093, \"type\": \"numeric\"}, \"team\": {\"expected_chance_within_group_baseline\": 0.332, \"known_count\": 500, \"level_count\": 3, \"levels\": [{\"count\": 167, \"level\": \"1\"}, {\"count\": 167, \"level\": \"2\"}, {\"count\": 166, \"level\": \"3\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 1.0090996898988358, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.33502109704641353}, \"x\": {\"known_count\": 500, \"max\": 3.17, \"mean\": -0.004840000000000002, \"median\": 0.045, \"min\": -2.86, \"missing_count\": 0, \"sd\": 0.979478499335908, \"type\": \"numeric\"}}, \"usable_edge_covariates\": [], \"usable_node_covariates\": [\"group\", \"score\", \"team\", \"x\"]}\n\nFormation mechanisms hypothesised in Stage I:\n- Baseline sparsity: ties are generally rare and require a strong negative baseline propensity.: edges\n- Mild triadic closure: actors are somewhat more likely to connect when they share common partners, but closure is weak.: gwesp(decay=0.5, fixed=TRUE)\n- Shared-partner opportunity without strong closure: pairs with common neighbors may have elevated tie propensity even though few triangles close.: gwdsp(decay=0.5, fixed=TRUE)\n- Moderate degree heterogeneity / centralization: some actors are more active than others, but hubs are not extreme.: gwdegree(decay=0.5, fixed=TRUE)\n- Very weak homophily on group: actors may be slightly more likely to connect within the same group, but the effect appears small.: nodematch(\"group\")\n- Very weak homophily on team: actors may be slightly more likely to connect within the same team, but the effect is near chance.: nodematch(\"team\")\n\nCURRENT MODEL (2 terms, limit 8): edges + absdiff(\"x\")\nStatus: [ADEQUATE; GOF p=0.18; max|z|=2.72; BIC=12993.0]\n\nFitted coefficients of the current model:\nedges: estimate=-3.8531, se=0.0448, estimate/se=-86.01\nabsdiff.x: estimate=-0.9197, se=0.0507, estimate/se=-18.13\n\nGoodness-of-fit residuals of the current model, by statistic family (positive z: the observed network has more of this than the model simulates):\n[deg] largest |z| = 2.72\n  12: observed=6, simulated_mean=1.97, z=+2.72\n  3: observed=89, simulated_mean=73.7, z=+1.89\n  14: observed=1, simulated_mean=0.26, z=+1.06\n  8: observed=34, simulated_mean=29.3, z=+0.92\n[espart] largest |z| = 1.70\n  3: observed=1, simulated_mean=0.06, z=+1.70\n  2: observed=1, simulated_mean=1.91, z=-0.56\n  1: observed=67, simulated_mean=60.4, z=+0.48\n  0: observed=1116, simulated_mean=1.12e+03, z=-0.02\n[dist] largest |z| = 1.08\n  Inf: observed=6407, simulated_mean=4.7e+03, z=+1.08\n  7: observed=583, simulated_mean=905, z=-1.00\n  8: observed=12, simulated_mean=87.3, z=-0.98\n  5: observed=32636, simulated_mean=3.38e+04, z=-0.52\n\nEvery model evaluated so far in this search (never propose any of these again):\n#1 [ADEQUATE; GOF p=0.09; max|z|=3.31; BIC=13431.2] edges + gwesp(decay=0.5, fixed=TRUE) + gwdegree(decay=0.5, fixed=TRUE) + nodematch(\"group\")\n#2 [not adequate; GOF p=0.05; max|z|=3.67; BIC=13419.9] edges + gwesp(decay=0.5, fixed=TRUE) + gwdegree(decay=0.5, fixed=TRUE)\n#3 [ADEQUATE; GOF p=0.08; max|z|=3.22; BIC=13442.5] edges + gwesp(decay=0.5, fixed=TRUE) + gwdegree(decay=0.5, fixed=TRUE) + nodematch(\"group\") + nodematch(\"team\")\n#4 [ADEQUATE; GOF p=0.55; max|z|=2.09; BIC=13427.1] edges + gwdsp(decay=0.5, fixed=TRUE) + gwdegree(decay=0.5, fixed=TRUE) + nodematch(\"group\")\n#5 [ADEQUATE; GOF p=0.51; max|z|=2.21; BIC=13415.8] edges + gwdsp(decay=0.5, fixed=TRUE) + gwdegree(decay=0.5, fixed=TRUE)\n#6 [ADEQUATE; GOF p=0.33; max|z|=2.41; BIC=13404.6] edges + gwdsp(decay=0.5, fixed=TRUE)\n#7 [ADEQUATE; GOF p=0.23; max|z|=2.71; BIC=13415.8] edges + gwdsp(decay=0.5, fixed=TRUE) + nodematch(\"group\")\n#8 [ADEQUATE; GOF p=0.21; max|z|=2.71; BIC=13416.5] edges + gwdsp(decay=0.5, fixed=TRUE) + nodematch(\"team\")\n#9 [ADEQUATE; GOF p=0.38; max|z|=2.30; BIC=13004.2] edges + gwdsp(decay=0.5, fixed=TRUE) + absdiff(\"x\")\n#10 [ADEQUATE; GOF p=0.18; max|z|=2.72; BIC=12993.0] edges + absdiff(\"x\")   <-- CURRENT MODEL\n\nThe current model IS adequate, so the task is now support and parsimony (lower BIC):\n- add a substantively plausible mechanism that the domain description or the attribute and dyadic-covariate evidence points to and that the model does not yet represent; such effects can carry large likelihood gains that the structural goodness-of-fit statistics cannot see; or\n- remove or replace a term whose |estimate/se| is small, since BIC charges for every term that is not pulling its weight.\n\nAlso: learn from the evaluated models above (which terms helped, which made estimation fail); when the model is at the term limit use replace or remove; prefer mechanisms that are substantively plausible for this domain and do not add a term only because it is available.\n\nAdmissible exact terms:\nedges\ngwesp(decay=0.5, fixed=TRUE)\ngwesp(decay=0.25, fixed=TRUE)\ngwdsp(decay=0.5, fixed=TRUE)\ngwdegree(decay=0.5, fixed=TRUE)\ngwdegree(decay=0.25, fixed=TRUE)\nnodematch(\"group\")\nabsdiff(\"score\")\nnodecov(\"score\")\nnodematch(\"team\")\nabsdiff(\"x\")\nnodecov(\"x\")\n\nPropose three different single edits of the CURRENT MODEL, ordered from most to least promising. Each edit adds one term, removes one term, or replaces one term. Never remove edges. Never include two decay settings from the same geometrically weighted family, or two nodematch variants of the same attribute.\n\nReturn JSON only: {\"diagnosis\":\"one or two sentences on what the current theory fails to explain or which part of it is unsupported\",\"edits\":[{\"edit_type\":\"add|remove|replace\",\"term_removed\":null,\"term_added\":null,\"rationale\":\"brief reason\"}]}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1009
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1794643547-hUtSCbxZoc8ToKyPE2hq",
+ "content": "{\"diagnosis\":\"The current model is already adequate and strongly supported by a baseline sparsity term plus substantial homophily on x-similarity, but it still underproduces a small high-degree tail. Since prior structural additions all raised BIC substantially, the best remaining opportunities are modest attribute mechanisms not yet tested in combination with absdiff(\\\"x\\\").\",\"edits\":[{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"nodecov(\\\"x\\\")\",\"rationale\":\"Most promising low-risk extension: if x affects overall sociability as well as assortative mixing, a main effect on x can add likelihood beyond absdiff(\\\"x\\\") while remaining substantively tied to the only clearly predictive attribute so far.\"},{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"absdiff(\\\"score\\\")\",\"rationale\":\"Tests whether similarity on score provides extra dyadic sorting not captured by x. This is plausible and orthogonal to the current x-distance mechanism, and attribute effects can improve BIC without changing GOF much.\"},{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"nodecov(\\\"score\\\")\",\"rationale\":\"A weaker but still plausible extension: score may shape actors' general propensity to form ties even though categorical labels show little evidence of homophily. This is preferable to revisiting structural or categorical terms that previously worsened BIC.\"}]}",
+ "parsed": {
+  "diagnosis": "The current model is already adequate and strongly supported by a baseline sparsity term plus substantial homophily on x-similarity, but it still underproduces a small high-degree tail. Since prior structural additions all raised BIC substantially, the best remaining opportunities are modest attribute mechanisms not yet tested in combination with absdiff(\"x\").",
+  "edits": [
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "nodecov(\"x\")",
+    "rationale": "Most promising low-risk extension: if x affects overall sociability as well as assortative mixing, a main effect on x can add likelihood beyond absdiff(\"x\") while remaining substantively tied to the only clearly predictive attribute so far."
+   },
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "absdiff(\"score\")",
+    "rationale": "Tests whether similarity on score provides extra dyadic sorting not captured by x. This is plausible and orthogonal to the current x-distance mechanism, and attribute effects can improve BIC without changing GOF much."
+   },
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "nodecov(\"score\")",
+    "rationale": "A weaker but still plausible extension: score may shape actors' general propensity to form ties even though categorical labels show little evidence of homophily. This is preferable to revisiting structural or categorical terms that previously worsened BIC."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 2552,
+  "completion_tokens": 288,
+  "reasoning_tokens": 0,
+  "total_tokens": 2840,
+  "cost_usd": 0.0107
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 7.136989116668701
+  }
+ ],
+ "seconds": 7.1375412940979,
+ "prompt_sha256": "a91d532946d8a5f913cf0d5904a778b4d76ad00b5a5991e1ed4e6fd9d499bae7"
+}

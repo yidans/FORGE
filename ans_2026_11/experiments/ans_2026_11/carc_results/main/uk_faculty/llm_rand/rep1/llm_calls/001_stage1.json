@@ -1,0 +1,140 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are FORGE Stage I. Infer plausible network-formation mechanisms from the supplied domain context and observed network evidence, map them to admissible ERGM terms, and construct parsimonious candidate specifications. Return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "Dataset:\nuk_faculty\n\nDomain description:\nNodes are academic staff of one faculty of a UK university and a directed edge i->j records a personal friendship tie reported from staff member i to staff member j. The school within the faculty that each staff member belongs to is the observed attribute.\n\nObserved network evidence:\n{\n  \"basic\": {\n    \"density\": 0.12608024691358025,\n    \"directed\": true,\n    \"edges\": 817,\n    \"isolates\": 0,\n    \"nodes\": 81\n  },\n  \"structural\": {\n    \"closure\": {\n      \"average_local_transitivity_undirected_collapse\": 0.5737132568494326,\n      \"global_transitivity_undirected_collapse\": 0.4734083850931677,\n      \"triangle_count_undirected_collapse\": 1626\n    },\n    \"components\": {\n      \"count\": 1,\n      \"largest_fraction\": 1\n    },\n    \"degree\": {\n      \"cv\": 0.5832721190182071,\n      \"max\": 62,\n      \"mean\": 20.172839506172842,\n      \"median\": 18,\n      \"min\": 2,\n      \"sd\": 11.766254845379635\n    },\n    \"directed\": {\n      \"indegree\": {\n        \"cv\": 0.5373885413932891,\n        \"max\": 24,\n        \"mean\": 10.086419753086421,\n        \"sd\": 5.420326398991571\n      },\n      \"outdegree\": {\n        \"cv\": 0.8051682135221657,\n        \"max\": 41,\n        \"mean\": 10.086419753086421,\n        \"sd\": 8.121264573427277\n      },\n      \"reciprocity_edge_fraction\": 0.587515299877601\n    }\n  }\n}\n\nAvailable node/edge attributes:\n{\n  \"excluded_nonstructural_fields\": [],\n  \"node\": {\n    \"school\": {\n      \"expected_chance_within_group_baseline\": 0.32438271604938274,\n      \"known_count\": 81,\n      \"level_count\": 4,\n      \"levels\": [\n        {\n          \"count\": 33,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 27,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 19,\n          \"level\": \"3\"\n        },\n        {\n          \"count\": 2,\n          \"level\": \"4\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 2.509238156351647,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.813953488372093\n    }\n  },\n  \"usable_edge_covariates\": [],\n  \"usable_node_covariates\": [\n    \"school\"\n  ]\n}\n\nAdmissible exact ERGM terms:\n[\n  \"edges\",\n  \"gwesp(decay=0.25, fixed=TRUE)\",\n  \"gwdsp(decay=0.25, fixed=TRUE)\",\n  \"gwesp(decay=0.5, fixed=TRUE)\",\n  \"gwdsp(decay=0.5, fixed=TRUE)\",\n  \"mutual\",\n  \"gwidegree(decay=0.25, fixed=TRUE)\",\n  \"gwodegree(decay=0.25, fixed=TRUE)\",\n  \"gwidegree(decay=0.5, fixed=TRUE)\",\n  \"gwodegree(decay=0.5, fixed=TRUE)\",\n  \"ttriple\",\n  \"ctriple\",\n  \"nodematch(\\\"school\\\")\",\n  \"nodeifactor(\\\"school\\\")\",\n  \"nodeofactor(\\\"school\\\")\",\n  \"gwesp(decay=1, fixed=TRUE)\",\n  \"gwdsp(decay=1, fixed=TRUE)\",\n  \"gwidegree(decay=1, fixed=TRUE)\",\n  \"gwodegree(decay=1, fixed=TRUE)\",\n  \"isolates\",\n  \"idegree(0)\",\n  \"odegree(0)\",\n  \"twopath\",\n  \"dgwesp(decay=0.5, fixed=TRUE, type=\\\"ITP\\\")\",\n  \"dgwesp(decay=0.5, fixed=TRUE, type=\\\"OSP\\\")\",\n  \"dgwesp(decay=0.5, fixed=TRUE, type=\\\"ISP\\\")\",\n  \"nodematch(\\\"school\\\", diff=TRUE)\"\n]\n\nFirst identify plausible formation mechanisms.\n\nFor every proposed mechanism:\n1. state the mechanism;\n2. cite the exact observed evidence that motivates it;\n3. provide the context-field keys used as evidence;\n4. translate the mechanism into one exact admissible ERGM term.\n\nThen construct 1--3 candidate ERGM specifications.\n\nRules:\n- every specification must include edges;\n- only use exact terms from the admissible universe;\n- do not invent attributes;\n- do not infer a mechanism solely because a corresponding ERGM term is available;\n- prefer mechanisms supported by domain context or observed network evidence;\n- avoid redundant terms;\n- use at most eight terms in a specification;\n- order specifications from most to least preferred.\n\nEvidence-key rules:\n- use dot-separated paths rooted at domain_description, basic, structural, or attributes;\n- every evidence_keys entry must resolve to a real field in the supplied context;\n- cite observed values faithfully; do not fabricate or alter numerical evidence.\n\nReturn exactly one JSON object with this schema (the ellipses describe values and\nare not literal output):\n\n{\n  \"network_summary\": \"one-sentence understanding of the network\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"...\",\n      \"evidence_keys\": [\n        \"...\"\n      ],\n      \"evidence\": \"...\",\n      \"term\": \"...\",\n      \"confidence\": \"high|medium|low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"...\"\n      ],\n      \"rationale\": \"...\"\n    }\n  ]\n}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1001
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1794539247-q7Ti2bpHG7G57V9JiTfH",
+ "content": "{\n  \"network_summary\": \"This is a directed friendship network among 81 academic staff in one UK faculty, with moderate density, strong within-school concentration, substantial reciprocity, and pronounced local closure in a single connected component.\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"Strong homophily by school: staff are much more likely to report friendship ties to colleagues in their own school.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"attributes.node.school.within_group_edge_fraction\",\n        \"attributes.node.school.expected_chance_within_group_baseline\",\n        \"attributes.node.school.observed_to_chance_ratio\",\n        \"attributes.node.school.level_count\"\n      ],\n      \"evidence\": \"The domain states that school membership is the observed organizational attribute for academic staff within one faculty. Observed within-school ties make up 0.813953488372093 of edges, compared with a chance baseline of 0.32438271604938274, for an observed-to-chance ratio of 2.509238156351647 across 4 school levels.\",\n      \"term\": \"nodematch(\\\"school\\\")\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Reciprocal friendship nomination: if one staff member reports a friendship tie, the other is often likely to reciprocate.\",\n      \"evidence_keys\": [\n        \"basic.directed\",\n        \"structural.directed.reciprocity_edge_fraction\"\n      ],\n      \"evidence\": \"The network is directed, and 0.587515299877601 of edges are in mutual dyads, indicating substantial reciprocity in reported friendship ties.\",\n      \"term\": \"mutual\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Triadic closure/local clustering: friendship ties are likely to form among colleagues with shared contacts.\",\n      \"evidence_keys\": [\n        \"structural.closure.average_local_transitivity_undirected_collapse\",\n        \"structural.closure.global_transitivity_undirected_collapse\",\n        \"structural.closure.triangle_count_undirected_collapse\"\n      ],\n      \"evidence\": \"Closure is strong, with average local transitivity 0.5737132568494326, global transitivity 0.4734083850931677, and 1626 undirected triangles, consistent with clustered friendship circles.\",\n      \"term\": \"gwesp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Uneven propensity to nominate friends: some staff report many outgoing friendship ties while others report few.\",\n      \"evidence_keys\": [\n        \"structural.directed.outdegree.cv\",\n        \"structural.directed.outdegree.sd\",\n        \"structural.directed.outdegree.mean\",\n        \"structural.directed.outdegree.max\",\n        \"structural.directed.outdegree.min\"\n      ],\n      \"evidence\": \"Outdegree is quite dispersed, with mean 10.086419753086421, sd 8.121264573427277, cv 0.8051682135221657, minimum 2, and maximum 41, suggesting heterogeneity in sending friendship nominations.\",\n      \"term\": \"gwodegree(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Uneven popularity/attractiveness as friends: some staff receive many friendship nominations relative to others.\",\n      \"evidence_keys\": [\n        \"structural.directed.indegree.cv\",\n        \"structural.directed.indegree.sd\",\n        \"structural.directed.indegree.mean\",\n        \"structural.directed.indegree.max\"\n      ],\n      \"evidence\": \"Indegree varies across staff, with mean 10.086419753086421, sd 5.420326398991571, cv 0.5373885413932891, and maximum 24, indicating heterogeneity in received friendship nominations.\",\n      \"term\": \"gwidegree(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"nodematch(\\\"school\\\")\",\n        \"mutual\",\n        \"gwesp(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Most preferred parsimonious specification capturing the strongest supported mechanisms: baseline density, strong within-school homophily, high reciprocity, and pronounced triadic closure in friendship formation.\"\n    },\n    {\n      \"rank\": 2,\n      \"terms\": [\n        \"edges\",\n        \"nodematch(\\\"school\\\")\",\n        \"mutual\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"gwodegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Adds sender-side heterogeneity to the core model because outgoing friendship nominations are notably more dispersed than indegree, while retaining the main social mechanisms of school homophily, reciprocity, and closure.\"\n    },\n    {\n      \"rank\": 3,\n      \"terms\": [\n        \"edges\",\n        \"nodematch(\\\"school\\\")\",\n        \"mutual\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"gwodegree(decay=0.5, fixed=TRUE)\",\n        \"gwidegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"A fuller but still moderate specification that also allows receiver-side popularity heterogeneity; included as a lower-ranked option because both degree-distribution terms may be useful, but the core evidence is stronger for homophily, reciprocity, and closure than for needing both degree-shape controls.\"\n    }\n  ]\n}",
+ "parsed": {
+  "network_summary": "This is a directed friendship network among 81 academic staff in one UK faculty, with moderate density, strong within-school concentration, substantial reciprocity, and pronounced local closure in a single connected component.",
+  "hypotheses": [
+   {
+    "mechanism": "Strong homophily by school: staff are much more likely to report friendship ties to colleagues in their own school.",
+    "evidence_keys": [
+     "domain_description",
+     "attributes.node.school.within_group_edge_fraction",
+     "attributes.node.school.expected_chance_within_group_baseline",
+     "attributes.node.school.observed_to_chance_ratio",
+     "attributes.node.school.level_count"
+    ],
+    "evidence": "The domain states that school membership is the observed organizational attribute for academic staff within one faculty. Observed within-school ties make up 0.813953488372093 of edges, compared with a chance baseline of 0.32438271604938274, for an observed-to-chance ratio of 2.509238156351647 across 4 school levels.",
+    "term": "nodematch(\"school\")",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Reciprocal friendship nomination: if one staff member reports a friendship tie, the other is often likely to reciprocate.",
+    "evidence_keys": [
+     "basic.directed",
+     "structural.directed.reciprocity_edge_fraction"
+    ],
+    "evidence": "The network is directed, and 0.587515299877601 of edges are in mutual dyads, indicating substantial reciprocity in reported friendship ties.",
+    "term": "mutual",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Triadic closure/local clustering: friendship ties are likely to form among colleagues with shared contacts.",
+    "evidence_keys": [
+     "structural.closure.average_local_transitivity_undirected_collapse",
+     "structural.closure.global_transitivity_undirected_collapse",
+     "structural.closure.triangle_count_undirected_collapse"
+    ],
+    "evidence": "Closure is strong, with average local transitivity 0.5737132568494326, global transitivity 0.4734083850931677, and 1626 undirected triangles, consistent with clustered friendship circles.",
+    "term": "gwesp(decay=0.5, fixed=TRUE)",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Uneven propensity to nominate friends: some staff report many outgoing friendship ties while others report few.",
+    "evidence_keys": [
+     "structural.directed.outdegree.cv",
+     "structural.directed.outdegree.sd",
+     "structural.directed.outdegree.mean",
+     "structural.directed.outdegree.max",
+     "structural.directed.outdegree.min"
+    ],
+    "evidence": "Outdegree is quite dispersed, with mean 10.086419753086421, sd 8.121264573427277, cv 0.8051682135221657, minimum 2, and maximum 41, suggesting heterogeneity in sending friendship nominations.",
+    "term": "gwodegree(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Uneven popularity/attractiveness as friends: some staff receive many friendship nominations relative to others.",
+    "evidence_keys": [
+     "structural.directed.indegree.cv",
+     "structural.directed.indegree.sd",
+     "structural.directed.indegree.mean",
+     "structural.directed.indegree.max"
+    ],
+    "evidence": "Indegree varies across staff, with mean 10.086419753086421, sd 5.420326398991571, cv 0.5373885413932891, and maximum 24, indicating heterogeneity in received friendship nominations.",
+    "term": "gwidegree(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   }
+  ],
+  "specifications": [
+   {
+    "rank": 1,
+    "terms": [
+     "edges",
+     "nodematch(\"school\")",
+     "mutual",
+     "gwesp(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Most preferred parsimonious specification capturing the strongest supported mechanisms: baseline density, strong within-school homophily, high reciprocity, and pronounced triadic closure in friendship formation."
+   },
+   {
+    "rank": 2,
+    "terms": [
+     "edges",
+     "nodematch(\"school\")",
+     "mutual",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "gwodegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Adds sender-side heterogeneity to the core model because outgoing friendship nominations are notably more dispersed than indegree, while retaining the main social mechanisms of school homophily, reciprocity, and closure."
+   },
+   {
+    "rank": 3,
+    "terms": [
+     "edges",
+     "nodematch(\"school\")",
+     "mutual",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "gwodegree(decay=0.5, fixed=TRUE)",
+     "gwidegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "A fuller but still moderate specification that also allows receiver-side popularity heterogeneity; included as a lower-ranked option because both degree-distribution terms may be useful, but the core evidence is stronger for homophily, reciprocity, and closure than for needing both degree-shape controls."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 1352,
+  "completion_tokens": 1222,
+  "reasoning_tokens": 0,
+  "total_tokens": 2574,
+  "cost_usd": 0.02171
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 14.205920457839966
+  }
+ ],
+ "seconds": 14.206735849380493,
+ "prompt_sha256": "507523871fe2b71c18225f5d95b178da7a93fd46b8e74bcf56170874471b1eb2"
+}

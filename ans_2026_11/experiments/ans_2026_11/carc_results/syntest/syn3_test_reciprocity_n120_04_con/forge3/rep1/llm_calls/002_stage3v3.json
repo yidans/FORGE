@@ -1,0 +1,64 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "Propose guarded ERGM edits and return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "You are the Stage-III refinement component of FORGE. The aim is a network formation theory for this system, written as an ERGM: a set of mechanisms that reproduces the observed network and is the best-supported such account, with no unsupported mechanisms.\n\nHow models are judged (by statistical tools, never by you):\n1. A model must be estimable, its estimation must converge, and its simulated density must be within 25% of the observed density; otherwise it is discarded.\n2. Adequacy: a simulation-based goodness-of-fit test on the degree, shared-partner and geodesic-distance distributions. The model is adequate when the test does not reject it (GOF p >= 0.05).\n3. An adequate model always beats an inadequate one. Of two inadequate models, the one with the smaller worst standardized residual (max |z|) wins. Of two adequate models, the one with the lower BIC wins.\nThe current model is replaced only by a model that wins under these rules.\n\nDataset: network_54559\n\nDomain description: Nodes are employees of a mid-sized company and a directed edge i->j means that employee i regularly asks employee j for work advice. Recorded employee attributes: badge_color is the colour of the ID badge, assigned at random when the card is printed; id_hash is a hash of the employee ID number (standardized) and carries no meaning; locker_zone is the locker area, assigned by lottery; ticket_number is the number drawn in the annual staff raffle (standardized).\n\nObserved network evidence:\n{\"basic\": {\"density\": 0.03473389355742297, \"directed\": true, \"edges\": 496, \"isolates\": 0, \"nodes\": 120}, \"structural\": {\"closure\": {\"average_local_transitivity_undirected_collapse\": 0.06402981277981278, \"global_transitivity_undirected_collapse\": 0.06385037084811351, \"triangle_count_undirected_collapse\": 66}, \"components\": {\"count\": 1, \"largest_fraction\": 1}, \"degree\": {\"cv\": 0.37726832128946114, \"max\": 18, \"mean\": 8.266666666666667, \"median\": 8, \"min\": 2, \"sd\": 3.118751455992879}, \"directed\": {\"indegree\": {\"cv\": 0.4356570240985483, \"max\": 10, \"mean\": 4.133333333333334, \"sd\": 1.800715699607333}, \"outdegree\": {\"cv\": 0.5312899349761405, \"max\": 11, \"mean\": 4.133333333333334, \"sd\": 2.195998397901381}, \"reciprocity_edge_fraction\": 0.23790322580645162}}}\n\nAvailable attributes and dyadic covariates:\n{\"excluded_nonstructural_fields\": [], \"node\": {\"badge_color\": {\"expected_chance_within_group_baseline\": 0.24369747899159663, \"known_count\": 120, \"level_count\": 4, \"levels\": [{\"count\": 30, \"level\": \"1\"}, {\"count\": 30, \"level\": \"2\"}, {\"count\": 30, \"level\": \"3\"}, {\"count\": 30, \"level\": \"4\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 0.943131256952169, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.22983870967741934}, \"id_hash\": {\"known_count\": 120, \"max\": 2.65, \"mean\": -0.00024999999999997675, \"median\": -0.04, \"min\": -2.36, \"missing_count\": 0, \"sd\": 0.9948298807316949, \"type\": \"numeric\"}, \"locker_zone\": {\"expected_chance_within_group_baseline\": 0.3277310924369748, \"known_count\": 120, \"level_count\": 3, \"levels\": [{\"count\": 40, \"level\": \"1\"}, {\"count\": 40, \"level\": \"2\"}, {\"count\": 40, \"level\": \"3\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 0.9719809760132341, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.3185483870967742}, \"ticket_number\": {\"known_count\": 120, \"max\": 2.37, \"mean\": 0.15433333333333332, \"median\": 0.13, \"min\": -2.83, \"missing_count\": 0, \"sd\": 1.059984725855811, \"type\": \"numeric\"}}, \"usable_edge_covariates\": [], \"usable_node_covariates\": [\"badge_color\", \"id_hash\", \"locker_zone\", \"ticket_number\"]}\n\nFormation mechanisms hypothesised in Stage I:\n- Baseline sparsity of advice-seeking ties: employees regularly ask advice from only a small subset of coworkers.: edges\n- Reciprocal advice exchange: if one employee regularly asks another for advice, the reverse tie is more likely than chance because advice relationships can become mutual.: mutual\n- Triadic closure in advice seeking: employees are somewhat more likely to be connected when they share common advice partners or are embedded in local advice triads.: gwesp(decay=0.5, fixed=TRUE)\n- Shared-partner clustering short of fully closed triangles: advice ties may arise through overlapping conversational or informational neighborhoods even when triads are not completely closed.: gwdsp(decay=0.5, fixed=TRUE)\n- Heterogeneity in employees' propensity to seek advice from multiple coworkers: some employees ask advice from more people than others.: gwodegree(decay=0.5, fixed=TRUE)\n- Heterogeneity in employees' propensity to be sought out for advice: some employees are more frequently approached as advice sources.: gwidegree(decay=0.5, fixed=TRUE)\n\nCURRENT MODEL (4 terms, limit 8): edges + mutual + gwesp(decay=0.5, fixed=TRUE) + gwodegree(decay=0.5, fixed=TRUE)\nStatus: [ADEQUATE; GOF p=0.41; max|z|=2.37; BIC=4193.4]\n\nFitted coefficients of the current model:\nedges: estimate=-3.5502, se=0.0792, estimate/se=-44.82\nmutual: estimate=+2.3992, se=0.1759, estimate/se=+13.64\ngwesp.OTP.fixed.0.5: estimate=+0.0387, se=0.094, estimate/se=+0.41\ngwodeg.fixed.0.5: estimate=-0.4310, se=0.3975, estimate/se=-1.08\n\nGoodness-of-fit residuals of the current model, by statistic family (positive z: the observed network has more of this than the model simulates):\n[ideg] largest |z| = 2.37\n  2: observed=8, simulated_mean=17.1, z=-2.37\n  5: observed=28, simulated_mean=19.4, z=+2.10\n  0: observed=0, simulated_mean=2.37, z=-1.47\n  8: observed=1, simulated_mean=3.76, z=-1.39\n[odeg] largest |z| = 1.38\n  8: observed=7, simulated_mean=4.05, z=+1.38\n  10: observed=2, simulated_mean=0.73, z=+1.31\n  7: observed=5, simulated_mean=7.73, z=-0.95\n  11: observed=1, simulated_mean=0.35, z=+0.87\n[espart] largest |z| = 0.40\n  .OTP3: observed=0, simulated_mean=0.29, z=-0.40\n  .OTP1: observed=67, simulated_mean=64, z=+0.25\n  .OTP2: observed=5, simulated_mean=4.43, z=+0.25\n  .OTP0: observed=424, simulated_mean=421, z=+0.16\n[dist] largest |z| = 1.19\n  4: observed=4959, simulated_mean=4.74e+03, z=+1.19\n  Inf: observed=357, simulated_mean=672, z=-1.00\n  6: observed=228, simulated_mean=312, z=-0.59\n  3: observed=4635, simulated_mean=4.44e+03, z=+0.47\n\nEvery model evaluated so far in this search (never propose any of these again):\n#1 [ADEQUATE; GOF p=0.46; max|z|=2.26; BIC=4203.3] edges + mutual + gwesp(decay=0.5, fixed=TRUE) + gwidegree(decay=0.5, fixed=TRUE) + gwodegree(decay=0.5, fixed=TRUE)\n#2 [ADEQUATE; GOF p=0.41; max|z|=2.37; BIC=4193.4] edges + mutual + gwesp(decay=0.5, fixed=TRUE) + gwodegree(decay=0.5, fixed=TRUE)   <-- CURRENT MODEL\n#3 [ADEQUATE; GOF p=0.68; max|z|=2.03; BIC=4196.0] edges + mutual + gwdsp(decay=0.5, fixed=TRUE) + gwidegree(decay=0.5, fixed=TRUE)\n\nThe current model IS adequate, so the task is now support and parsimony (lower BIC):\n- add a substantively plausible mechanism that the domain description or the attribute and dyadic-covariate evidence points to and that the model does not yet represent; such effects can carry large likelihood gains that the structural goodness-of-fit statistics cannot see; or\n- remove or replace a term whose |estimate/se| is small, since BIC charges for every term that is not pulling its weight.\n\nAlso: learn from the evaluated models above (which terms helped, which made estimation fail); when the model is at the term limit use replace or remove; prefer mechanisms that are substantively plausible for this domain and do not add a term only because it is available.\n\nAdmissible exact terms:\nedges\nmutual\ngwesp(decay=0.5, fixed=TRUE)\ngwesp(decay=0.25, fixed=TRUE)\ngwdsp(decay=0.5, fixed=TRUE)\ngwidegree(decay=0.5, fixed=TRUE)\ngwodegree(decay=0.5, fixed=TRUE)\nnodematch(\"badge_color\")\nabsdiff(\"id_hash\")\nnodecov(\"id_hash\")\nnodematch(\"locker_zone\")\nabsdiff(\"ticket_number\")\nnodecov(\"ticket_number\")\n\nPropose three different single edits of the CURRENT MODEL, ordered from most to least promising. Each edit adds one term, removes one term, or replaces one term. Never remove edges. Never include two decay settings from the same geometrically weighted family, or two nodematch variants of the same attribute.\n\nReturn JSON only: {\"diagnosis\":\"one or two sentences on what the current theory fails to explain or which part of it is unsupported\",\"edits\":[{\"edit_type\":\"add|remove|replace\",\"term_removed\":null,\"term_added\":null,\"rationale\":\"brief reason\"}]}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1002
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1794617034-eA0NbBGfHLJFHo38aXqu",
+ "content": "{\"diagnosis\":\"The current model is already adequate, but both gwesp and gwodegree are weakly supported by their coefficient-to-SE ratios, so there is room to improve BIC by pruning unsupported structure. The available employee attributes look intentionally random and show no enrichment beyond chance, so nonstructural additions are poorly motivated.\",\"edits\":[{\"edit_type\":\"remove\",\"term_removed\":\"gwesp(decay=0.5, fixed=TRUE)\",\"term_added\":null,\"rationale\":\"gwesp is essentially unsupported here (estimate/se = 0.41), and GOF on edgewise shared partners is already very good; dropping this weak closure term is the most promising route to a lower BIC while retaining the strongly supported edges and mutual effects plus outdegree heterogeneity.\"},{\"edit_type\":\"remove\",\"term_removed\":\"gwodegree(decay=0.5, fixed=TRUE)\",\"term_added\":null,\"rationale\":\"gwodegree is also weak (estimate/se = -1.08). A simpler reciprocity-plus-closure model may remain adequate and win on parsimony if outdegree heterogeneity is not needed once the dominant mutual structure is accounted for.\"},{\"edit_type\":\"replace\",\"term_removed\":\"gwesp(decay=0.5, fixed=TRUE)\",\"term_added\":\"gwdsp(decay=0.5, fixed=TRUE)\",\"rationale\":\"If some higher-order dependence is still needed, replacing fully closed-triad emphasis with shared-partner clustering is plausible for advice networks and is supported by prior search evidence where a gwdsp-based model was adequate with a better max|z| than the current model.\"}]}",
+ "parsed": {
+  "diagnosis": "The current model is already adequate, but both gwesp and gwodegree are weakly supported by their coefficient-to-SE ratios, so there is room to improve BIC by pruning unsupported structure. The available employee attributes look intentionally random and show no enrichment beyond chance, so nonstructural additions are poorly motivated.",
+  "edits": [
+   {
+    "edit_type": "remove",
+    "term_removed": "gwesp(decay=0.5, fixed=TRUE)",
+    "term_added": null,
+    "rationale": "gwesp is essentially unsupported here (estimate/se = 0.41), and GOF on edgewise shared partners is already very good; dropping this weak closure term is the most promising route to a lower BIC while retaining the strongly supported edges and mutual effects plus outdegree heterogeneity."
+   },
+   {
+    "edit_type": "remove",
+    "term_removed": "gwodegree(decay=0.5, fixed=TRUE)",
+    "term_added": null,
+    "rationale": "gwodegree is also weak (estimate/se = -1.08). A simpler reciprocity-plus-closure model may remain adequate and win on parsimony if outdegree heterogeneity is not needed once the dominant mutual structure is accounted for."
+   },
+   {
+    "edit_type": "replace",
+    "term_removed": "gwesp(decay=0.5, fixed=TRUE)",
+    "term_added": "gwdsp(decay=0.5, fixed=TRUE)",
+    "rationale": "If some higher-order dependence is still needed, replacing fully closed-triad emphasis with shared-partner clustering is plausible for advice networks and is supported by prior search evidence where a gwdsp-based model was adequate with a better max|z| than the current model."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 2572,
+  "completion_tokens": 345,
+  "reasoning_tokens": 0,
+  "total_tokens": 2917,
+  "cost_usd": 0.011605
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 136.14314794540405
+  }
+ ],
+ "seconds": 136.1441457271576,
+ "prompt_sha256": "b33a259252d87bcae1df0e81de9132e01eed428a9f783be331ec45e3bafbb0f0"
+}

@@ -1,0 +1,92 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are Forge Stage IV, a post-hoc ERGM interpretation component. Use only the supplied fitted terms and coefficient estimates. Do not invent mechanisms, terms, statistical significance, or causal claims. Return one valid JSON object only."
+  },
+  {
+   "role": "user",
+   "content": "Network: faux_mesa\nInformal domain description Q: Nodes are students in a model-based high-school friendship network and an undirected edge represents friendship. Grade, race, and sex are observed student attributes.\nDirected: no\nModel adequate under the goodness-of-fit check: True\nFinal GOF max |z|: 3.70\n\nExact fitted terms:\n- edges\n- gwesp(decay=0.5, fixed=TRUE)\n- nodematch(\"Grade\")\n- nodematch(\"Sex\")\n\nExact fitted coefficient estimates:\n- edges = -6.5097\n- gwesp.fixed.0.5 = 1.2471\n- nodematch.Grade = 1.9813\n- nodematch.Sex = 0.5279\n\nEvaluated labels and their only admissible supporting term families:\n- reciprocity: mutual only\n- closure: gwesp, dgwesp, ttriple, or ctriple\n- two_path: gwdsp or twopath\n- homophily: nodematch, nodemix, or absdiff\n- actor_attribute: nodefactor, nodeifactor, nodeofactor, nodecov, nodeicov, or nodeocov\n- degree: gwdegree, gwidegree, gwodegree, degree, idegree, odegree, or isolates\n- dyadic_covariate: edgecov only\n\nIdentify only mechanisms supported by at least one fitted term. For every identified\nmechanism, cite exact supplied term strings and report the coefficient direction as\nincrease, decrease, mixed, or unclear. Give every fitted term other than edges exactly one\nentry in term_interpretations, with one plain-language sentence on what the estimate says.\nProvide a cautious non-causal synthesis. Explicitly note poor GOF when the model is not adequate.\n\nDefinitions fixed for this version:\n- Direction always means the sign of the coefficient, not the direction of the substantive effect: increase = positive, decrease = negative, mixed = coefficients of both signs (within one term, or across the terms cited for one mechanism), unclear = the sign cannot be determined.\n- Fixed reading of gwdegree, gwidegree and gwodegree (decay fixed): a positive coefficient means a more even degree distribution (ties tend to go to actors with low degree); a negative coefficient means a more concentrated degree distribution (ties tend to go to actors that already have high degree) (Hunter 2007; Levy 2016). Use this reading in the sentence for such a term; gwidegree refers to incoming ties, gwodegree to outgoing ties.\n\nReturn exactly:\n{\"mechanisms\":[{\"label\":\"reciprocity|closure|two_path|homophily|actor_attribute|degree|dyadic_covariate\",\"terms\":[\"exact fitted term\"],\"direction\":\"increase|decrease|mixed|unclear\"}],\"term_interpretations\":[{\"term\":\"exact fitted term\",\"mechanism_labels\":[\"allowed label\"],\"direction\":\"increase|decrease|mixed|unclear\",\"interpretation\":\"one sentence\"}],\"summary\":\"short grounded synthesis\",\"limitations\":[\"specific limitation\"]}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 20661126
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1795579114-SkNhtFg3V7vEswd0CIQE",
+ "content": "{\"mechanisms\":[{\"label\":\"closure\",\"terms\":[\"gwesp(decay=0.5, fixed=TRUE)\"],\"direction\":\"increase\"},{\"label\":\"homophily\",\"terms\":[\"nodematch(\\\"Grade\\\")\",\"nodematch(\\\"Sex\\\")\"],\"direction\":\"increase\"}],\"term_interpretations\":[{\"term\":\"gwesp(decay=0.5, fixed=TRUE)\",\"mechanism_labels\":[\"closure\"],\"direction\":\"increase\",\"interpretation\":\"The positive gwesp(decay=0.5, fixed=TRUE) estimate indicates greater support for edgewise shared-partner closure in the network.\"},{\"term\":\"nodematch(\\\"Grade\\\")\",\"mechanism_labels\":[\"homophily\"],\"direction\":\"increase\",\"interpretation\":\"The positive nodematch(\\\"Grade\\\") estimate indicates greater support for friendships between students in the same grade.\"},{\"term\":\"nodematch(\\\"Sex\\\")\",\"mechanism_labels\":[\"homophily\"],\"direction\":\"increase\",\"interpretation\":\"The positive nodematch(\\\"Sex\\\") estimate indicates greater support for friendships between students of the same sex.\"}],\"summary\":\"In this adequate undirected friendship model, the fitted terms support two patterns: positive closure through gwesp(decay=0.5, fixed=TRUE) and positive homophily by both Grade and Sex through nodematch(\\\"Grade\\\") and nodematch(\\\"Sex\\\"). The model therefore describes friendships as more likely where ties are embedded in shared-partner structures and among students who match on grade and sex, without implying causation.\",\"limitations\":[\"Only mechanisms directly supported by the fitted terms can be identified here; no interpretation is made for reciprocity, two-path structure, actor-specific attribute effects, degree structure, race effects, or dyadic covariates because such terms were not included.\",\"Coefficient direction is reported only as the sign of the estimate, not as statistical significance or causal effect.\",\"The GOF check was adequate, but the reported final GOF max |z| of 3.70 still indicates some remaining discrepancy between the model and observed network features.\"]}",
+ "parsed": {
+  "mechanisms": [
+   {
+    "label": "closure",
+    "terms": [
+     "gwesp(decay=0.5, fixed=TRUE)"
+    ],
+    "direction": "increase"
+   },
+   {
+    "label": "homophily",
+    "terms": [
+     "nodematch(\"Grade\")",
+     "nodematch(\"Sex\")"
+    ],
+    "direction": "increase"
+   }
+  ],
+  "term_interpretations": [
+   {
+    "term": "gwesp(decay=0.5, fixed=TRUE)",
+    "mechanism_labels": [
+     "closure"
+    ],
+    "direction": "increase",
+    "interpretation": "The positive gwesp(decay=0.5, fixed=TRUE) estimate indicates greater support for edgewise shared-partner closure in the network."
+   },
+   {
+    "term": "nodematch(\"Grade\")",
+    "mechanism_labels": [
+     "homophily"
+    ],
+    "direction": "increase",
+    "interpretation": "The positive nodematch(\"Grade\") estimate indicates greater support for friendships between students in the same grade."
+   },
+   {
+    "term": "nodematch(\"Sex\")",
+    "mechanism_labels": [
+     "homophily"
+    ],
+    "direction": "increase",
+    "interpretation": "The positive nodematch(\"Sex\") estimate indicates greater support for friendships between students of the same sex."
+   }
+  ],
+  "summary": "In this adequate undirected friendship model, the fitted terms support two patterns: positive closure through gwesp(decay=0.5, fixed=TRUE) and positive homophily by both Grade and Sex through nodematch(\"Grade\") and nodematch(\"Sex\"). The model therefore describes friendships as more likely where ties are embedded in shared-partner structures and among students who match on grade and sex, without implying causation.",
+  "limitations": [
+   "Only mechanisms directly supported by the fitted terms can be identified here; no interpretation is made for reciprocity, two-path structure, actor-specific attribute effects, degree structure, race effects, or dyadic covariates because such terms were not included.",
+   "Coefficient direction is reported only as the sign of the estimate, not as statistical significance or causal effect.",
+   "The GOF check was adequate, but the reported final GOF max |z| of 3.70 still indicates some remaining discrepancy between the model and observed network features."
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 695,
+  "completion_tokens": 425,
+  "reasoning_tokens": 0,
+  "total_tokens": 1120,
+  "cost_usd": 0.0081125
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 5.524518966674805
+  }
+ ],
+ "seconds": 5.525237083435059,
+ "prompt_sha256": "9894d8d508398155e76e5f9f1030ccfbb9a359a47b3f3bf3450a614e6ccd242c"
+}

@@ -1,0 +1,85 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are Forge Stage IV, a post-hoc ERGM interpretation component. Use only the supplied fitted terms and coefficient estimates. Do not invent mechanisms, terms, statistical significance, or causal claims. Return one valid JSON object only."
+  },
+  {
+   "role": "user",
+   "content": "Network: addhealth_c3\nInformal domain description Q: Nodes are students in one school community of a United States adolescent health survey and a directed edge i->j records that student i nominates student j as a friend. Sex, race, and grade are observed student attributes.\nDirected: yes\nModel adequate under the goodness-of-fit check: False\nFinal GOF max |z|: 4.71\n\nExact fitted terms:\n- edges\n- gwesp(decay=0.25, fixed=TRUE)\n- gwdsp(decay=0.25, fixed=TRUE)\n\nExact fitted coefficient estimates:\n- edges = -2.6740\n- gwesp.OTP.fixed.0.25 = 1.5994\n- gwdsp.OTP.fixed.0.25 = -0.2919\n\nEvaluated labels and their only admissible supporting term families:\n- reciprocity: mutual only\n- closure: gwesp, dgwesp, ttriple, or ctriple\n- two_path: gwdsp or twopath\n- homophily: nodematch, nodemix, or absdiff\n- actor_attribute: nodefactor, nodeifactor, nodeofactor, nodecov, nodeicov, or nodeocov\n- degree: gwdegree, gwidegree, gwodegree, degree, idegree, odegree, or isolates\n- dyadic_covariate: edgecov only\n\nIdentify only mechanisms supported by at least one fitted term. For every identified\nmechanism, cite exact supplied term strings and report the coefficient direction as\nincrease, decrease, mixed, or unclear. Give every fitted term other than edges exactly one\nentry in term_interpretations, with one plain-language sentence on what the estimate says.\nProvide a cautious non-causal synthesis. Explicitly note poor GOF when the model is not adequate.\n\nReturn exactly:\n{\"mechanisms\":[{\"label\":\"reciprocity|closure|two_path|homophily|actor_attribute|degree|dyadic_covariate\",\"terms\":[\"exact fitted term\"],\"direction\":\"increase|decrease|mixed|unclear\"}],\"term_interpretations\":[{\"term\":\"exact fitted term\",\"mechanism_labels\":[\"allowed label\"],\"direction\":\"increase|decrease|mixed|unclear\",\"interpretation\":\"one sentence\"}],\"summary\":\"short grounded synthesis\",\"limitations\":[\"specific limitation\"]}"
+  }
+ ],
+ "settings": {
+  "model": "anthropic/claude-sonnet-5.5",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 20661153
+ },
+ "parameters_dropped": [],
+ "model_returned": "anthropic/claude-sonnet-5.5",
+ "provider": "Claude Platform on AWS",
+ "response_id": "gen-1795578484-mhRT0AKlYnZkfocXBvdx",
+ "content": "{\"mechanisms\":[{\"label\":\"closure\",\"terms\":[\"gwesp(decay=0.25, fixed=TRUE)\"],\"direction\":\"increase\"},{\"label\":\"two_path\",\"terms\":[\"gwdsp(decay=0.25, fixed=TRUE)\"],\"direction\":\"decrease\"}],\"term_interpretations\":[{\"term\":\"gwesp(decay=0.25, fixed=TRUE)\",\"mechanism_labels\":[\"closure\"],\"direction\":\"increase\",\"interpretation\":\"The positive estimate (1.5994) means friendship nominations are more likely when they would complete edgewise-shared-partner (transitive) structures, which indicates a tendency toward local closure, conditional on the other terms in the model.\"},{\"term\":\"gwdsp(decay=0.25, fixed=TRUE)\",\"mechanism_labels\":[\"two_path\"],\"direction\":\"decrease\",\"interpretation\":\"The small negative estimate (-0.2919) means ties are slightly less likely when they would add to dyad-wise shared-partner (two-path) counts, conditional on the other terms in the model.\"}],\"summary\":\"The fitted terms point to a strong tendency toward local triadic closure in friendship nominations, with a mild negative adjustment for the number of two-paths. The model's goodness-of-fit is poor (max |z| = 4.71), so these estimates should be read as tentative, non-causal descriptions of the fitted model, not as a reliable account of the network's structure.\",\"limitations\":[\"The goodness-of-fit check failed (final max |z| = 4.71), so the model does not adequately reproduce the observed network and the coefficients may be unreliable.\",\"The model has no reciprocity, homophily, actor-attribute, degree, or dyadic-covariate terms, so nothing can be said about those mechanisms, including sex, race, or grade effects.\",\"The gwesp and gwdsp terms are both fixed at decay 0.25 and may partly overlap, which makes it hard to separate closure from two-path effects.\",\"Because the model is not adequate, the fitted closure effect may absorb unmodeled structure such as reciprocity or attribute homophily.\",\"The estimates describe association within one observed network and do not support causal claims about why students nominate each other.\"]}",
+ "parsed": {
+  "mechanisms": [
+   {
+    "label": "closure",
+    "terms": [
+     "gwesp(decay=0.25, fixed=TRUE)"
+    ],
+    "direction": "increase"
+   },
+   {
+    "label": "two_path",
+    "terms": [
+     "gwdsp(decay=0.25, fixed=TRUE)"
+    ],
+    "direction": "decrease"
+   }
+  ],
+  "term_interpretations": [
+   {
+    "term": "gwesp(decay=0.25, fixed=TRUE)",
+    "mechanism_labels": [
+     "closure"
+    ],
+    "direction": "increase",
+    "interpretation": "The positive estimate (1.5994) means friendship nominations are more likely when they would complete edgewise-shared-partner (transitive) structures, which indicates a tendency toward local closure, conditional on the other terms in the model."
+   },
+   {
+    "term": "gwdsp(decay=0.25, fixed=TRUE)",
+    "mechanism_labels": [
+     "two_path"
+    ],
+    "direction": "decrease",
+    "interpretation": "The small negative estimate (-0.2919) means ties are slightly less likely when they would add to dyad-wise shared-partner (two-path) counts, conditional on the other terms in the model."
+   }
+  ],
+  "summary": "The fitted terms point to a strong tendency toward local triadic closure in friendship nominations, with a mild negative adjustment for the number of two-paths. The model's goodness-of-fit is poor (max |z| = 4.71), so these estimates should be read as tentative, non-causal descriptions of the fitted model, not as a reliable account of the network's structure.",
+  "limitations": [
+   "The goodness-of-fit check failed (final max |z| = 4.71), so the model does not adequately reproduce the observed network and the coefficients may be unreliable.",
+   "The model has no reciprocity, homophily, actor-attribute, degree, or dyadic-covariate terms, so nothing can be said about those mechanisms, including sex, race, or grade effects.",
+   "The gwesp and gwdsp terms are both fixed at decay 0.25 and may partly overlap, which makes it hard to separate closure from two-path effects.",
+   "Because the model is not adequate, the fitted closure effect may absorb unmodeled structure such as reciprocity or attribute homophily.",
+   "The estimates describe association within one observed network and do not support causal claims about why students nominate each other."
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 883,
+  "completion_tokens": 970,
+  "reasoning_tokens": 238,
+  "total_tokens": 1853,
+  "cost_usd": 0.011466
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 7.161550283432007
+  }
+ ],
+ "seconds": 7.163224220275879,
+ "prompt_sha256": "c696b229b8968955d5615603fecf11aef9063a465a681efc313a5291e3430766"
+}

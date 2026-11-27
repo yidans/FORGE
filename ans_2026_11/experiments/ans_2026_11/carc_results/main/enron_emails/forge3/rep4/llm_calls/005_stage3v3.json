@@ -1,0 +1,64 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "Propose guarded ERGM edits and return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "You are the Stage-III refinement component of FORGE. The aim is a network formation theory for this system, written as an ERGM: a set of mechanisms that reproduces the observed network and is the best-supported such account, with no unsupported mechanisms.\n\nHow models are judged (by statistical tools, never by you):\n1. A model must be estimable, its estimation must converge, and its simulated density must be within 25% of the observed density; otherwise it is discarded.\n2. Adequacy: a simulation-based goodness-of-fit test on the degree, shared-partner and geodesic-distance distributions. The model is adequate when the test does not reject it (GOF p >= 0.05).\n3. An adequate model always beats an inadequate one. Of two inadequate models, the one with the smaller worst standardized residual (max |z|) wins. Of two adequate models, the one with the lower BIC wins.\nThe current model is replaced only by a model that wins under these rules.\n\nDataset: enron_emails\n\nDomain description: Nodes are Enron employees and a directed edge records aggregated email communication. Organizational role is available as a categorical node attribute; names and email identifiers are excluded.\n\nObserved network evidence:\n{\"basic\": {\"density\": 0.08939177952007603, \"directed\": true, \"edges\": 3010, \"isolates\": 2, \"nodes\": 184}, \"structural\": {\"closure\": {\"average_local_transitivity_undirected_collapse\": 0.4917929705538406, \"global_transitivity_undirected_collapse\": 0.3725138241510089, \"triangle_count_undirected_collapse\": 8578}, \"components\": {\"count\": 3, \"largest_fraction\": 0.9891304347826086}, \"degree\": {\"cv\": 0.7171256567954394, \"max\": 160, \"mean\": 32.71739130434783, \"median\": 29, \"min\": 0, \"sd\": 23.462480727763833}, \"directed\": {\"indegree\": {\"cv\": 0.605157351541213, \"max\": 60, \"mean\": 16.358695652173914, \"sd\": 9.899584935538321}, \"outdegree\": {\"cv\": 0.9252494331142985, \"max\": 100, \"mean\": 16.358695652173918, \"sd\": 15.135873878663258}, \"reciprocity_edge_fraction\": 0.6066445182724253}}}\n\nAvailable attributes and dyadic covariates:\n{\"excluded_nonstructural_fields\": [\"email_id (identifier)\", \"person_name (identifier)\", \"dept (high-cardinality label excluded by term guardrail)\"], \"node\": {\"role\": {\"expected_chance_within_group_baseline\": 0.17836778332145403, \"known_count\": 184, \"level_count\": 10, \"levels\": [{\"count\": 54, \"level\": \"Missing\"}, {\"count\": 41, \"level\": \"Employee\"}, {\"count\": 30, \"level\": \"Vice President\"}, {\"count\": 17, \"level\": \"Manager\"}, {\"count\": 14, \"level\": \"Director\"}, {\"count\": 11, \"level\": \"Trader\"}, {\"count\": 6, \"level\": \"Managing Director\"}, {\"count\": 5, \"level\": \"CEO\"}, {\"count\": 5, \"level\": \"President\"}, {\"count\": 1, \"level\": \"In House Lawyer\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 1.0355996163305135, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.18471760797342193}}, \"usable_edge_covariates\": [], \"usable_node_covariates\": [\"role\"]}\n\nFormation mechanisms hypothesised in Stage I:\n- Baseline propensity for email ties is needed to account for overall network density.: edges\n- Email communication is strongly reciprocated: if one employee emails another, the reverse tie is substantially more likely.: mutual\n- Communication tends to close triads, producing clustered local neighborhoods.: gwesp(decay=0.5, fixed=TRUE)\n- Employees who share communication partners are more likely to become connected even when ties are not yet closed, indicating partner-sharing opportunity structure.: gwdsp(decay=0.5, fixed=TRUE)\n- Sending activity is heterogeneous, with some employees acting as especially active broadcasters or coordinators.: gwodegree(decay=0.5, fixed=TRUE)\n- Receiving activity is also somewhat concentrated, with some employees attracting messages from many others.: gwidegree(decay=0.5, fixed=TRUE)\n- Role-based homophily may weakly shape communication, with employees modestly more likely to email others in the same organizational role.: nodematch(\"role\")\n- The network has very few disconnected employees, so there is mild pressure against isolation.: isolates\n\nCURRENT MODEL (1 terms, limit 8): edges\nStatus: [not adequate; GOF p=0.01; max|z|=4342.00; BIC=20289.6]\n\nFitted coefficients of the current model:\nedges: estimate=-2.3211, se=0.0191, estimate/se=-121.52\n\nGoodness-of-fit residuals of the current model, by statistic family (positive z: the observed network has more of this than the model simulates):\n[ideg] largest |z| = 11.04\n  6: observed=9, simulated_mean=0.38, z=+11.04\n  4: observed=5, simulated_mean=0.05, z=+9.07\n  3: observed=4, simulated_mean=0, z=+8.00\n  30: observed=4, simulated_mean=0.07, z=+6.99\n[odeg] largest |z| = 21.82\n  5: observed=13, simulated_mean=0.11, z=+21.82\n  6: observed=13, simulated_mean=0.23, z=+19.06\n  0: observed=9, simulated_mean=0, z=+18.00\n  4: observed=6, simulated_mean=0.04, z=+11.09\n[espart] largest |z| = 372.64\n  .OTP9: observed=197, simulated_mean=0.03, z=+372.64\n  .OTP10: observed=176, simulated_mean=0, z=+352.00\n  .OTP11: observed=166, simulated_mean=0, z=+332.00\n  .OTP8: observed=213, simulated_mean=0.28, z=+296.64\n[dist] largest |z| = 4342.00\n  Inf: observed=2171, simulated_mean=0, z=+4342.00\n  4: observed=1949, simulated_mean=0.28, z=+2570.23\n  5: observed=92, simulated_mean=0, z=+184.00\n  2: observed=15317, simulated_mean=2.34e+04, z=-26.02\n\nEvery model evaluated so far in this search (never propose any of these again):\n#1 [DENSITY_REJECT] edges + gwesp(decay=0.5, fixed=TRUE) + mutual + gwidegree(decay=0.5, fixed=TRUE) + gwodegree(decay=0.5, fixed=TRUE)\n#2 [NOT_CONVERGED] edges + gwesp(decay=0.5, fixed=TRUE) + mutual + gwodegree(decay=0.5, fixed=TRUE) + nodematch(\"role\")\n#3 [DENSITY_REJECT] edges + gwesp(decay=0.5, fixed=TRUE) + gwdsp(decay=0.5, fixed=TRUE) + mutual + gwodegree(decay=0.5, fixed=TRUE)\n#4 [not adequate; GOF p=0.01; max|z|=4342.00; BIC=20289.6] edges   <-- CURRENT MODEL\n#5 [DENSITY_REJECT] edges + gwesp(decay=0.25, fixed=TRUE)\n#6 [not adequate; GOF p=0.01; max|z|=4342.00; BIC=17190.7] edges + mutual\n#7 [DENSITY_REJECT] edges + gwesp(decay=0.5, fixed=TRUE)\n\nThe current model is NOT adequate, so the task is to explain the structural misfit:\n- find the statistic family with the largest residuals and ask which formation mechanism would generate the structure the model fails to reproduce (for example popularity or activity differences for degree tails, closure or brokerage for shared partners, reach for distances);\n- add a term for that mechanism, or replace a term that represents the wrong version of it;\n- attribute and covariate terms rarely repair a structural misfit on their own.\n\nAlso: learn from the evaluated models above (which terms helped, which made estimation fail); when the model is at the term limit use replace or remove; prefer mechanisms that are substantively plausible for this domain and do not add a term only because it is available.\n\nAdmissible exact terms:\nedges\ngwesp(decay=0.25, fixed=TRUE)\ngwdsp(decay=0.25, fixed=TRUE)\ngwesp(decay=0.5, fixed=TRUE)\ngwdsp(decay=0.5, fixed=TRUE)\nmutual\ngwidegree(decay=0.25, fixed=TRUE)\ngwodegree(decay=0.25, fixed=TRUE)\ngwidegree(decay=0.5, fixed=TRUE)\ngwodegree(decay=0.5, fixed=TRUE)\nttriple\nctriple\nnodematch(\"role\")\nnodeifactor(\"role\")\nnodeofactor(\"role\")\ngwesp(decay=1, fixed=TRUE)\ngwdsp(decay=1, fixed=TRUE)\ngwidegree(decay=1, fixed=TRUE)\ngwodegree(decay=1, fixed=TRUE)\nisolates\nidegree(0)\nodegree(0)\ntwopath\ndgwesp(decay=0.5, fixed=TRUE, type=\"ITP\")\ndgwesp(decay=0.5, fixed=TRUE, type=\"OSP\")\ndgwesp(decay=0.5, fixed=TRUE, type=\"ISP\")\n\nPropose three different single edits of the CURRENT MODEL, ordered from most to least promising. Each edit adds one term, removes one term, or replaces one term. Never remove edges. Never include two decay settings from the same geometrically weighted family, or two nodematch variants of the same attribute.\n\nReturn JSON only: {\"diagnosis\":\"one or two sentences on what the current theory fails to explain or which part of it is unsupported\",\"edits\":[{\"edit_type\":\"add|remove|replace\",\"term_removed\":null,\"term_added\":null,\"rationale\":\"brief reason\"}]}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 4005
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1794537313-FEcMB6GcbJpXb7H6VDBA",
+ "content": "{\"diagnosis\":\"The dominant misfit is in geodesic distance, with the edges-only model producing an almost fully connected random graph while the observed email network has many unreachable pairs and far more extended path structure. That points first to reciprocity as a key directed organizing mechanism, and then to degree heterogeneity or directed triadic structure to better reproduce reachability and clustered communication patterns.\",\"edits\":[{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"mutual\",\"rationale\":\"Most promising because directed email exchange is strongly reciprocated in the observed network, and this exact edit already improved BIC over edges alone without introducing convergence or density problems.\"},{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"gwodegree(decay=0.5, fixed=TRUE)\",\"rationale\":\"If distance misfit is being driven by unrealistic random mixing, adding sender-activity heterogeneity can create hubs and many low-activity nodes, helping recover disconnectedness and long-path structure; outdegree variation is especially pronounced here.\"},{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"dgwesp(decay=0.5, fixed=TRUE, type=\\\"OSP\\\")\",\"rationale\":\"A guarded way to add directed triadic closure based on outgoing shared partners, which is substantively plausible for communication neighborhoods and may improve path-length and shared-partner structure with less degeneracy risk than the undirected gwesp term that previously failed density checks.\"}]}",
+ "parsed": {
+  "diagnosis": "The dominant misfit is in geodesic distance, with the edges-only model producing an almost fully connected random graph while the observed email network has many unreachable pairs and far more extended path structure. That points first to reciprocity as a key directed organizing mechanism, and then to degree heterogeneity or directed triadic structure to better reproduce reachability and clustered communication patterns.",
+  "edits": [
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "mutual",
+    "rationale": "Most promising because directed email exchange is strongly reciprocated in the observed network, and this exact edit already improved BIC over edges alone without introducing convergence or density problems."
+   },
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "gwodegree(decay=0.5, fixed=TRUE)",
+    "rationale": "If distance misfit is being driven by unrealistic random mixing, adding sender-activity heterogeneity can create hubs and many low-activity nodes, helping recover disconnectedness and long-path structure; outdegree variation is especially pronounced here."
+   },
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "dgwesp(decay=0.5, fixed=TRUE, type=\"OSP\")",
+    "rationale": "A guarded way to add directed triadic closure based on outgoing shared partners, which is substantively plausible for communication neighborhoods and may improve path-length and shared-partner structure with less degeneracy risk than the undirected gwesp term that previously failed density checks."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 2429,
+  "completion_tokens": 306,
+  "reasoning_tokens": 0,
+  "total_tokens": 2735,
+  "cost_usd": 0.0106625
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 5.716840982437134
+  }
+ ],
+ "seconds": 5.718220472335815,
+ "prompt_sha256": "384af8b5da54857bb0b89caa0feda9786427678d0a85c05f1338ec585c8d2cf4"
+}

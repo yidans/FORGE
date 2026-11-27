@@ -1,0 +1,172 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are FORGE Stage I. Infer plausible network-formation mechanisms from the supplied domain context and observed network evidence, map them to admissible ERGM terms, and construct parsimonious candidate specifications. Return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "Dataset:\nenron_emails\n\nDomain description:\nNodes are Enron employees and a directed edge records aggregated email communication. Organizational role is available as a categorical node attribute; names and email identifiers are excluded.\n\nObserved network evidence:\n{\n  \"basic\": {\n    \"density\": 0.08939177952007603,\n    \"directed\": true,\n    \"edges\": 3010,\n    \"isolates\": 2,\n    \"nodes\": 184\n  },\n  \"structural\": {\n    \"closure\": {\n      \"average_local_transitivity_undirected_collapse\": 0.4917929705538406,\n      \"global_transitivity_undirected_collapse\": 0.3725138241510089,\n      \"triangle_count_undirected_collapse\": 8578\n    },\n    \"components\": {\n      \"count\": 3,\n      \"largest_fraction\": 0.9891304347826086\n    },\n    \"degree\": {\n      \"cv\": 0.7171256567954394,\n      \"max\": 160,\n      \"mean\": 32.71739130434783,\n      \"median\": 29,\n      \"min\": 0,\n      \"sd\": 23.462480727763833\n    },\n    \"directed\": {\n      \"indegree\": {\n        \"cv\": 0.605157351541213,\n        \"max\": 60,\n        \"mean\": 16.358695652173914,\n        \"sd\": 9.899584935538321\n      },\n      \"outdegree\": {\n        \"cv\": 0.9252494331142985,\n        \"max\": 100,\n        \"mean\": 16.358695652173918,\n        \"sd\": 15.135873878663258\n      },\n      \"reciprocity_edge_fraction\": 0.6066445182724253\n    }\n  }\n}\n\nAvailable node/edge attributes:\n{\n  \"excluded_nonstructural_fields\": [\n    \"email_id (identifier)\",\n    \"person_name (identifier)\",\n    \"dept (high-cardinality label excluded by term guardrail)\"\n  ],\n  \"node\": {\n    \"role\": {\n      \"expected_chance_within_group_baseline\": 0.17836778332145403,\n      \"known_count\": 184,\n      \"level_count\": 10,\n      \"levels\": [\n        {\n          \"count\": 54,\n          \"level\": \"Missing\"\n        },\n        {\n          \"count\": 41,\n          \"level\": \"Employee\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"Vice President\"\n        },\n        {\n          \"count\": 17,\n          \"level\": \"Manager\"\n        },\n        {\n          \"count\": 14,\n          \"level\": \"Director\"\n        },\n        {\n          \"count\": 11,\n          \"level\": \"Trader\"\n        },\n        {\n          \"count\": 6,\n          \"level\": \"Managing Director\"\n        },\n        {\n          \"count\": 5,\n          \"level\": \"CEO\"\n        },\n        {\n          \"count\": 5,\n          \"level\": \"President\"\n        },\n        {\n          \"count\": 1,\n          \"level\": \"In House Lawyer\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 1.0355996163305135,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.18471760797342193\n    }\n  },\n  \"usable_edge_covariates\": [],\n  \"usable_node_covariates\": [\n    \"role\"\n  ]\n}\n\nAdmissible exact ERGM terms:\n[\n  \"edges\",\n  \"gwesp(decay=0.25, fixed=TRUE)\",\n  \"gwdsp(decay=0.25, fixed=TRUE)\",\n  \"gwesp(decay=0.5, fixed=TRUE)\",\n  \"gwdsp(decay=0.5, fixed=TRUE)\",\n  \"mutual\",\n  \"gwidegree(decay=0.25, fixed=TRUE)\",\n  \"gwodegree(decay=0.25, fixed=TRUE)\",\n  \"gwidegree(decay=0.5, fixed=TRUE)\",\n  \"gwodegree(decay=0.5, fixed=TRUE)\",\n  \"ttriple\",\n  \"ctriple\",\n  \"nodematch(\\\"role\\\")\",\n  \"nodeifactor(\\\"role\\\")\",\n  \"nodeofactor(\\\"role\\\")\",\n  \"gwesp(decay=1, fixed=TRUE)\",\n  \"gwdsp(decay=1, fixed=TRUE)\",\n  \"gwidegree(decay=1, fixed=TRUE)\",\n  \"gwodegree(decay=1, fixed=TRUE)\",\n  \"isolates\",\n  \"idegree(0)\",\n  \"odegree(0)\",\n  \"twopath\",\n  \"dgwesp(decay=0.5, fixed=TRUE, type=\\\"ITP\\\")\",\n  \"dgwesp(decay=0.5, fixed=TRUE, type=\\\"OSP\\\")\",\n  \"dgwesp(decay=0.5, fixed=TRUE, type=\\\"ISP\\\")\"\n]\n\nFirst identify plausible formation mechanisms.\n\nFor every proposed mechanism:\n1. state the mechanism;\n2. cite the exact observed evidence that motivates it;\n3. provide the context-field keys used as evidence;\n4. translate the mechanism into one exact admissible ERGM term.\n\nThen construct 1--3 candidate ERGM specifications.\n\nRules:\n- every specification must include edges;\n- only use exact terms from the admissible universe;\n- do not invent attributes;\n- do not infer a mechanism solely because a corresponding ERGM term is available;\n- prefer mechanisms supported by domain context or observed network evidence;\n- avoid redundant terms;\n- use at most eight terms in a specification;\n- order specifications from most to least preferred.\n\nEvidence-key rules:\n- use dot-separated paths rooted at domain_description, basic, structural, or attributes;\n- every evidence_keys entry must resolve to a real field in the supplied context;\n- cite observed values faithfully; do not fabricate or alter numerical evidence.\n\nReturn exactly one JSON object with this schema (the ellipses describe values and\nare not literal output):\n\n{\n  \"network_summary\": \"one-sentence understanding of the network\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"...\",\n      \"evidence_keys\": [\n        \"...\"\n      ],\n      \"evidence\": \"...\",\n      \"term\": \"...\",\n      \"confidence\": \"high|medium|low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"...\"\n      ],\n      \"rationale\": \"...\"\n    }\n  ]\n}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 2001
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1794537222-VxbgwUnPN2UxJXu4sHtk",
+ "content": "{\n  \"network_summary\": \"This is a moderately sparse directed organizational email network among 184 Enron employees with strong reciprocity, substantial local closure, notable outdegree heterogeneity, very few isolates, and only weak evidence of role-based homophily.\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"Baseline propensity for email ties is low relative to all possible directed pairs, so a density term is needed to anchor overall tie prevalence.\",\n      \"evidence_keys\": [\n        \"basic.density\",\n        \"basic.edges\",\n        \"basic.nodes\",\n        \"basic.directed\"\n      ],\n      \"evidence\": \"The network is directed with 184 nodes and 3010 edges, yielding density 0.08939177952007603, indicating ties are present but still sparse relative to the full directed graph.\",\n      \"term\": \"edges\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Email communication is frequently reciprocated, consistent with conversational exchange and reply behavior in organizations.\",\n      \"evidence_keys\": [\n        \"structural.directed.reciprocity_edge_fraction\",\n        \"domain_description\"\n      ],\n      \"evidence\": \"The reciprocity edge fraction is 0.6066445182724253, which is high for a directed network and matches the domain expectation that email communication often elicits replies between employees.\",\n      \"term\": \"mutual\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Triadic closure is strong: employees connected through common contacts tend to also communicate directly.\",\n      \"evidence_keys\": [\n        \"structural.closure.average_local_transitivity_undirected_collapse\",\n        \"structural.closure.global_transitivity_undirected_collapse\",\n        \"structural.closure.triangle_count_undirected_collapse\"\n      ],\n      \"evidence\": \"Closure is substantial, with average local transitivity 0.4917929705538406, global transitivity 0.3725138241510089, and 8578 undirected triangles in the collapsed network, all indicating many closed triads.\",\n      \"term\": \"gwesp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Beyond fully closed triangles, employees may share communication partners without always closing the tie, implying shared-partner dependence short of complete closure.\",\n      \"evidence_keys\": [\n        \"structural.closure.average_local_transitivity_undirected_collapse\",\n        \"structural.components.largest_fraction\"\n      ],\n      \"evidence\": \"The network has strong local clustering and is nearly all in one component (largest component fraction 0.9891304347826086), a setting where many dyads can share partners even when not all are closed into triangles.\",\n      \"term\": \"gwdsp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Sending activity is uneven across employees, with some actors broadcasting or coordinating much more than others.\",\n      \"evidence_keys\": [\n        \"structural.directed.outdegree.cv\",\n        \"structural.directed.outdegree.sd\",\n        \"structural.directed.outdegree.mean\",\n        \"structural.directed.outdegree.max\",\n        \"domain_description\"\n      ],\n      \"evidence\": \"Outdegree heterogeneity is pronounced: mean outdegree is 16.358695652173918, sd is 15.135873878663258, cv is 0.9252494331142985, and the maximum is 100, suggesting substantial variation in sending behavior in the organizational email setting.\",\n      \"term\": \"gwodegree(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Receiving activity is also uneven, with some employees serving as communication focal points.\",\n      \"evidence_keys\": [\n        \"structural.directed.indegree.cv\",\n        \"structural.directed.indegree.sd\",\n        \"structural.directed.indegree.mean\",\n        \"structural.directed.indegree.max\"\n      ],\n      \"evidence\": \"Indegree is heterogeneous as well: mean indegree is 16.358695652173914, sd is 9.899584935538321, cv is 0.605157351541213, and the maximum is 60, indicating some employees attract many incoming communications.\",\n      \"term\": \"gwidegree(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Role-based homophily, if present, is weak but plausible in an organizational communication network where employees may interact somewhat more within similar roles.\",\n      \"evidence_keys\": [\n        \"attributes.node.role.within_group_edge_fraction\",\n        \"attributes.node.role.expected_chance_within_group_baseline\",\n        \"attributes.node.role.observed_to_chance_ratio\",\n        \"domain_description\"\n      ],\n      \"evidence\": \"Observed within-role edge fraction is 0.18471760797342193 versus a chance baseline of 0.17836778332145403, for an observed-to-chance ratio of 1.0355996163305135. This is only slightly above chance, so any same-role preference appears modest.\",\n      \"term\": \"nodematch(\\\"role\\\")\",\n      \"confidence\": \"low\"\n    },\n    {\n      \"mechanism\": \"Near absence of isolates suggests strong integration into the organizational communication system and motivates accounting for zero-degree avoidance only cautiously.\",\n      \"evidence_keys\": [\n        \"basic.isolates\",\n        \"basic.nodes\",\n        \"structural.components.count\",\n        \"structural.components.largest_fraction\"\n      ],\n      \"evidence\": \"There are only 2 isolates among 184 nodes, with 3 components total and 0.9891304347826086 of nodes in the largest component, indicating most employees are embedded in the communication network.\",\n      \"term\": \"isolates\",\n      \"confidence\": \"low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"mutual\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"gwodegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Most preferred parsimonious specification capturing the clearest supported mechanisms: sparse baseline tie formation, strong reciprocity, substantial triadic closure, and pronounced heterogeneity in sending activity.\"\n    },\n    {\n      \"rank\": 2,\n      \"terms\": [\n        \"edges\",\n        \"mutual\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"gwodegree(decay=0.5, fixed=TRUE)\",\n        \"gwidegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Adds receiving heterogeneity to the core model because indegree variation is also notable, while still keeping the specification compact and focused on strongly evidenced structural features.\"\n    },\n    {\n      \"rank\": 3,\n      \"terms\": [\n        \"edges\",\n        \"mutual\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"gwodegree(decay=0.5, fixed=TRUE)\",\n        \"nodematch(\\\"role\\\")\"\n      ],\n      \"rationale\": \"Alternative extension of the core model that tests modest same-role mixing in communication without overcommitting to a strong role effect, since observed role homophily is only slightly above chance.\"\n    }\n  ]\n}",
+ "parsed": {
+  "network_summary": "This is a moderately sparse directed organizational email network among 184 Enron employees with strong reciprocity, substantial local closure, notable outdegree heterogeneity, very few isolates, and only weak evidence of role-based homophily.",
+  "hypotheses": [
+   {
+    "mechanism": "Baseline propensity for email ties is low relative to all possible directed pairs, so a density term is needed to anchor overall tie prevalence.",
+    "evidence_keys": [
+     "basic.density",
+     "basic.edges",
+     "basic.nodes",
+     "basic.directed"
+    ],
+    "evidence": "The network is directed with 184 nodes and 3010 edges, yielding density 0.08939177952007603, indicating ties are present but still sparse relative to the full directed graph.",
+    "term": "edges",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Email communication is frequently reciprocated, consistent with conversational exchange and reply behavior in organizations.",
+    "evidence_keys": [
+     "structural.directed.reciprocity_edge_fraction",
+     "domain_description"
+    ],
+    "evidence": "The reciprocity edge fraction is 0.6066445182724253, which is high for a directed network and matches the domain expectation that email communication often elicits replies between employees.",
+    "term": "mutual",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Triadic closure is strong: employees connected through common contacts tend to also communicate directly.",
+    "evidence_keys": [
+     "structural.closure.average_local_transitivity_undirected_collapse",
+     "structural.closure.global_transitivity_undirected_collapse",
+     "structural.closure.triangle_count_undirected_collapse"
+    ],
+    "evidence": "Closure is substantial, with average local transitivity 0.4917929705538406, global transitivity 0.3725138241510089, and 8578 undirected triangles in the collapsed network, all indicating many closed triads.",
+    "term": "gwesp(decay=0.5, fixed=TRUE)",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Beyond fully closed triangles, employees may share communication partners without always closing the tie, implying shared-partner dependence short of complete closure.",
+    "evidence_keys": [
+     "structural.closure.average_local_transitivity_undirected_collapse",
+     "structural.components.largest_fraction"
+    ],
+    "evidence": "The network has strong local clustering and is nearly all in one component (largest component fraction 0.9891304347826086), a setting where many dyads can share partners even when not all are closed into triangles.",
+    "term": "gwdsp(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Sending activity is uneven across employees, with some actors broadcasting or coordinating much more than others.",
+    "evidence_keys": [
+     "structural.directed.outdegree.cv",
+     "structural.directed.outdegree.sd",
+     "structural.directed.outdegree.mean",
+     "structural.directed.outdegree.max",
+     "domain_description"
+    ],
+    "evidence": "Outdegree heterogeneity is pronounced: mean outdegree is 16.358695652173918, sd is 15.135873878663258, cv is 0.9252494331142985, and the maximum is 100, suggesting substantial variation in sending behavior in the organizational email setting.",
+    "term": "gwodegree(decay=0.5, fixed=TRUE)",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Receiving activity is also uneven, with some employees serving as communication focal points.",
+    "evidence_keys": [
+     "structural.directed.indegree.cv",
+     "structural.directed.indegree.sd",
+     "structural.directed.indegree.mean",
+     "structural.directed.indegree.max"
+    ],
+    "evidence": "Indegree is heterogeneous as well: mean indegree is 16.358695652173914, sd is 9.899584935538321, cv is 0.605157351541213, and the maximum is 60, indicating some employees attract many incoming communications.",
+    "term": "gwidegree(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Role-based homophily, if present, is weak but plausible in an organizational communication network where employees may interact somewhat more within similar roles.",
+    "evidence_keys": [
+     "attributes.node.role.within_group_edge_fraction",
+     "attributes.node.role.expected_chance_within_group_baseline",
+     "attributes.node.role.observed_to_chance_ratio",
+     "domain_description"
+    ],
+    "evidence": "Observed within-role edge fraction is 0.18471760797342193 versus a chance baseline of 0.17836778332145403, for an observed-to-chance ratio of 1.0355996163305135. This is only slightly above chance, so any same-role preference appears modest.",
+    "term": "nodematch(\"role\")",
+    "confidence": "low"
+   },
+   {
+    "mechanism": "Near absence of isolates suggests strong integration into the organizational communication system and motivates accounting for zero-degree avoidance only cautiously.",
+    "evidence_keys": [
+     "basic.isolates",
+     "basic.nodes",
+     "structural.components.count",
+     "structural.components.largest_fraction"
+    ],
+    "evidence": "There are only 2 isolates among 184 nodes, with 3 components total and 0.9891304347826086 of nodes in the largest component, indicating most employees are embedded in the communication network.",
+    "term": "isolates",
+    "confidence": "low"
+   }
+  ],
+  "specifications": [
+   {
+    "rank": 1,
+    "terms": [
+     "edges",
+     "mutual",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "gwodegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Most preferred parsimonious specification capturing the clearest supported mechanisms: sparse baseline tie formation, strong reciprocity, substantial triadic closure, and pronounced heterogeneity in sending activity."
+   },
+   {
+    "rank": 2,
+    "terms": [
+     "edges",
+     "mutual",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "gwodegree(decay=0.5, fixed=TRUE)",
+     "gwidegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Adds receiving heterogeneity to the core model because indegree variation is also notable, while still keeping the specification compact and focused on strongly evidenced structural features."
+   },
+   {
+    "rank": 3,
+    "terms": [
+     "edges",
+     "mutual",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "gwodegree(decay=0.5, fixed=TRUE)",
+     "nodematch(\"role\")"
+    ],
+    "rationale": "Alternative extension of the core model that tests modest same-role mixing in communication without overcommitting to a strong role effect, since observed role homophily is only slightly above chance."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 1475,
+  "completion_tokens": 1595,
+  "reasoning_tokens": 0,
+  "total_tokens": 3070,
+  "cost_usd": 0.0276125
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 147.5908579826355
+  }
+ ],
+ "seconds": 147.5920135974884,
+ "prompt_sha256": "e53aa3b6e79e4db3d09feab1a6c7210b261593ef8f1f9f02d3fab5952b0933e4"
+}

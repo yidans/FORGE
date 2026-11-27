@@ -1,0 +1,122 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are FORGE Stage I. Infer plausible network-formation mechanisms from the supplied domain context and observed network evidence, map them to admissible ERGM terms, and construct parsimonious candidate specifications. Return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "Dataset:\nnetwork_80748\n\nDomain description:\nNodes are employees of a mid-sized company and an undirected edge means that the two employees regularly have lunch together. Recorded employee attributes: badge_color is the colour of the ID badge, assigned at random when the card is printed; department is the department the employee works in; id_hash is a hash of the employee ID number (standardized) and carries no meaning; tenure is the number of years with the company (standardized).\n\nObserved network evidence:\n{\n  \"basic\": {\n    \"density\": 0.03137254901960784,\n    \"directed\": false,\n    \"edges\": 224,\n    \"isolates\": 0,\n    \"nodes\": 120\n  },\n  \"structural\": {\n    \"closure\": {\n      \"average_local_transitivity_undirected_collapse\": 0.00513888888888888,\n      \"global_transitivity_undirected_collapse\": 0.007509386733416771,\n      \"triangle_count_undirected_collapse\": 2\n    },\n    \"components\": {\n      \"count\": 1,\n      \"largest_fraction\": 1\n    },\n    \"degree\": {\n      \"cv\": 0.47452125907379783,\n      \"max\": 8,\n      \"mean\": 3.7333333333333334,\n      \"median\": 4,\n      \"min\": 1,\n      \"sd\": 1.771546033875512\n    }\n  }\n}\n\nAvailable node/edge attributes:\n{\n  \"excluded_nonstructural_fields\": [],\n  \"node\": {\n    \"badge_color\": {\n      \"expected_chance_within_group_baseline\": 0.24369747899159663,\n      \"known_count\": 120,\n      \"level_count\": 4,\n      \"levels\": [\n        {\n          \"count\": 30,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"3\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"4\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 0.9159482758620691,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.22321428571428573\n    },\n    \"department\": {\n      \"expected_chance_within_group_baseline\": 0.3277310924369748,\n      \"known_count\": 120,\n      \"level_count\": 3,\n      \"levels\": [\n        {\n          \"count\": 40,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"3\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 0.9807692307692308,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.32142857142857145\n    },\n    \"id_hash\": {\n      \"known_count\": 120,\n      \"max\": 2.22,\n      \"mean\": -0.04516666666666667,\n      \"median\": -0.14500000000000002,\n      \"min\": -2.63,\n      \"missing_count\": 0,\n      \"sd\": 1.0355382502771757,\n      \"type\": \"numeric\"\n    },\n    \"tenure\": {\n      \"known_count\": 120,\n      \"max\": 2.56,\n      \"mean\": -0.07366666666666669,\n      \"median\": -0.15,\n      \"min\": -2.33,\n      \"missing_count\": 0,\n      \"sd\": 0.9978632072544594,\n      \"type\": \"numeric\"\n    }\n  },\n  \"usable_edge_covariates\": [],\n  \"usable_node_covariates\": [\n    \"badge_color\",\n    \"department\",\n    \"id_hash\",\n    \"tenure\"\n  ]\n}\n\nAdmissible exact ERGM terms:\n[\n  \"edges\",\n  \"gwesp(decay=0.5, fixed=TRUE)\",\n  \"gwesp(decay=0.25, fixed=TRUE)\",\n  \"gwdsp(decay=0.5, fixed=TRUE)\",\n  \"gwdegree(decay=0.5, fixed=TRUE)\",\n  \"gwdegree(decay=0.25, fixed=TRUE)\",\n  \"nodematch(\\\"badge_color\\\")\",\n  \"nodematch(\\\"department\\\")\",\n  \"absdiff(\\\"id_hash\\\")\",\n  \"nodecov(\\\"id_hash\\\")\",\n  \"absdiff(\\\"tenure\\\")\",\n  \"nodecov(\\\"tenure\\\")\"\n]\n\nFirst identify plausible formation mechanisms.\n\nFor every proposed mechanism:\n1. state the mechanism;\n2. cite the exact observed evidence that motivates it;\n3. provide the context-field keys used as evidence;\n4. translate the mechanism into one exact admissible ERGM term.\n\nThen construct 1--3 candidate ERGM specifications.\n\nRules:\n- every specification must include edges;\n- only use exact terms from the admissible universe;\n- do not invent attributes;\n- do not infer a mechanism solely because a corresponding ERGM term is available;\n- prefer mechanisms supported by domain context or observed network evidence;\n- avoid redundant terms;\n- use at most eight terms in a specification;\n- order specifications from most to least preferred.\n\nEvidence-key rules:\n- use dot-separated paths rooted at domain_description, basic, structural, or attributes;\n- every evidence_keys entry must resolve to a real field in the supplied context;\n- cite observed values faithfully; do not fabricate or alter numerical evidence.\n\nReturn exactly one JSON object with this schema (the ellipses describe values and\nare not literal output):\n\n{\n  \"network_summary\": \"one-sentence understanding of the network\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"...\",\n      \"evidence_keys\": [\n        \"...\"\n      ],\n      \"evidence\": \"...\",\n      \"term\": \"...\",\n      \"confidence\": \"high|medium|low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"...\"\n      ],\n      \"rationale\": \"...\"\n    }\n  ]\n}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-6.1-terra",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1001
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-6.1-terra",
+ "provider": "OpenAI",
+ "response_id": "gen-1794531410-3fM7kyf3B398GP3lzWUC",
+ "content": "{\n  \"network_summary\": \"The 120-employee lunch network is sparse and connected, with no isolates and very little observed triadic closure.\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"Regular lunch ties have a low baseline propensity, consistent with limited opportunities for repeated social contact.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"basic.nodes\",\n        \"basic.edges\",\n        \"basic.density\"\n      ],\n      \"evidence\": \"Edges represent regular shared lunches; 224 edges among 120 employees give a density of 0.03137254901960784.\",\n      \"term\": \"edges\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Lunch participation may be distributed relatively evenly across employees rather than concentrated in a few highly connected employees.\",\n      \"evidence_keys\": [\n        \"basic.isolates\",\n        \"structural.degree.min\",\n        \"structural.degree.max\",\n        \"structural.degree.mean\",\n        \"structural.degree.sd\"\n      ],\n      \"evidence\": \"There are no isolates; degrees range from 1 to 8, with mean 3.7333333333333334 and standard deviation 1.771546033875512.\",\n      \"term\": \"gwdegree(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Triangle closure may be suppressed or otherwise weak: employees who share a lunch partner do not necessarily lunch together.\",\n      \"evidence_keys\": [\n        \"basic.density\",\n        \"structural.closure.triangle_count_undirected_collapse\",\n        \"structural.closure.global_transitivity_undirected_collapse\"\n      ],\n      \"evidence\": \"The network has 2 triangles and global transitivity 0.007509386733416771, below its density of 0.03137254901960784. This pattern does not by itself establish active avoidance of closure.\",\n      \"term\": \"gwesp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Employees with similar tenure may share experiences that make regular lunch ties more likely.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"attributes.tenure.type\",\n        \"attributes.tenure.known_count\"\n      ],\n      \"evidence\": \"Tenure records standardized years with the company and is known for all 120 employees. No observed tenure similarity among lunch partners is reported, so this is an exploratory contextual hypothesis.\",\n      \"term\": \"absdiff(\\\"tenure\\\")\",\n      \"confidence\": \"low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\",\n        \"gwesp(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Models baseline sparsity, the degree distribution and the unusually low observed closure without assuming that closure is positive.\"\n    },\n    {\n      \"rank\": 2,\n      \"terms\": [\n        \"edges\",\n        \"gwesp(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"A simpler structural alternative that focuses on low closure without an additional degree term.\"\n    },\n    {\n      \"rank\": 3,\n      \"terms\": [\n        \"edges\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"absdiff(\\\"tenure\\\")\"\n      ],\n      \"rationale\": \"Extends the preferred structural model to explore tenure similarity, for which direct mixing evidence is not supplied.\"\n    }\n  ]\n}",
+ "parsed": {
+  "network_summary": "The 120-employee lunch network is sparse and connected, with no isolates and very little observed triadic closure.",
+  "hypotheses": [
+   {
+    "mechanism": "Regular lunch ties have a low baseline propensity, consistent with limited opportunities for repeated social contact.",
+    "evidence_keys": [
+     "domain_description",
+     "basic.nodes",
+     "basic.edges",
+     "basic.density"
+    ],
+    "evidence": "Edges represent regular shared lunches; 224 edges among 120 employees give a density of 0.03137254901960784.",
+    "term": "edges",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Lunch participation may be distributed relatively evenly across employees rather than concentrated in a few highly connected employees.",
+    "evidence_keys": [
+     "basic.isolates",
+     "structural.degree.min",
+     "structural.degree.max",
+     "structural.degree.mean",
+     "structural.degree.sd"
+    ],
+    "evidence": "There are no isolates; degrees range from 1 to 8, with mean 3.7333333333333334 and standard deviation 1.771546033875512.",
+    "term": "gwdegree(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Triangle closure may be suppressed or otherwise weak: employees who share a lunch partner do not necessarily lunch together.",
+    "evidence_keys": [
+     "basic.density",
+     "structural.closure.triangle_count_undirected_collapse",
+     "structural.closure.global_transitivity_undirected_collapse"
+    ],
+    "evidence": "The network has 2 triangles and global transitivity 0.007509386733416771, below its density of 0.03137254901960784. This pattern does not by itself establish active avoidance of closure.",
+    "term": "gwesp(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Employees with similar tenure may share experiences that make regular lunch ties more likely.",
+    "evidence_keys": [
+     "domain_description",
+     "attributes.tenure.type",
+     "attributes.tenure.known_count"
+    ],
+    "evidence": "Tenure records standardized years with the company and is known for all 120 employees. No observed tenure similarity among lunch partners is reported, so this is an exploratory contextual hypothesis.",
+    "term": "absdiff(\"tenure\")",
+    "confidence": "low"
+   }
+  ],
+  "specifications": [
+   {
+    "rank": 1,
+    "terms": [
+     "edges",
+     "gwdegree(decay=0.5, fixed=TRUE)",
+     "gwesp(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Models baseline sparsity, the degree distribution and the unusually low observed closure without assuming that closure is positive."
+   },
+   {
+    "rank": 2,
+    "terms": [
+     "edges",
+     "gwesp(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "A simpler structural alternative that focuses on low closure without an additional degree term."
+   },
+   {
+    "rank": 3,
+    "terms": [
+     "edges",
+     "gwdegree(decay=0.5, fixed=TRUE)",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "absdiff(\"tenure\")"
+    ],
+    "rationale": "Extends the preferred structural model to explore tenure similarity, for which direct mixing evidence is not supplied."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 1415,
+  "completion_tokens": 1369,
+  "reasoning_tokens": 574,
+  "total_tokens": 2784,
+  "cost_usd": 0.008613
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 17.246025800704956
+  }
+ ],
+ "seconds": 17.246963500976562,
+ "prompt_sha256": "cf50af9bf2985df4e1ce7d81691bb3bad23f5527094bf3586c2fbeffa4993e18"
+}

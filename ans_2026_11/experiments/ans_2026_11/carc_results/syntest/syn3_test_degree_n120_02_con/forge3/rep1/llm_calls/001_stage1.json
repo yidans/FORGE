@@ -1,0 +1,124 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are FORGE Stage I. Infer plausible network-formation mechanisms from the supplied domain context and observed network evidence, map them to admissible ERGM terms, and construct parsimonious candidate specifications. Return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "Dataset:\nnetwork_65585\n\nDomain description:\nNodes are employees of a mid-sized company and an undirected edge means that the two employees regularly have lunch together. Recorded employee attributes: badge_color is the colour of the ID badge, assigned at random when the card is printed; id_hash is a hash of the employee ID number (standardized) and carries no meaning; locker_zone is the locker area, assigned by lottery; ticket_number is the number drawn in the annual staff raffle (standardized).\n\nObserved network evidence:\n{\n  \"basic\": {\n    \"density\": 0.0242296918767507,\n    \"directed\": false,\n    \"edges\": 173,\n    \"isolates\": 0,\n    \"nodes\": 120\n  },\n  \"structural\": {\n    \"closure\": {\n      \"average_local_transitivity_undirected_collapse\": 0.02111111111111111,\n      \"global_transitivity_undirected_collapse\": 0.014778325123152709,\n      \"triangle_count_undirected_collapse\": 2\n    },\n    \"components\": {\n      \"count\": 1,\n      \"largest_fraction\": 1\n    },\n    \"degree\": {\n      \"cv\": 0.4026138565080146,\n      \"max\": 7,\n      \"mean\": 2.8833333333333333,\n      \"median\": 3,\n      \"min\": 1,\n      \"sd\": 1.1608699529314421\n    }\n  }\n}\n\nAvailable node/edge attributes:\n{\n  \"excluded_nonstructural_fields\": [],\n  \"node\": {\n    \"badge_color\": {\n      \"expected_chance_within_group_baseline\": 0.24369747899159663,\n      \"known_count\": 120,\n      \"level_count\": 4,\n      \"levels\": [\n        {\n          \"count\": 30,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"3\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"4\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 0.8776161052421766,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.2138728323699422\n    },\n    \"id_hash\": {\n      \"known_count\": 120,\n      \"max\": 2.18,\n      \"mean\": 0.06608333333333337,\n      \"median\": -0.01,\n      \"min\": -2.66,\n      \"missing_count\": 0,\n      \"sd\": 0.9443776981137777,\n      \"type\": \"numeric\"\n    },\n    \"locker_zone\": {\n      \"expected_chance_within_group_baseline\": 0.3277310924369748,\n      \"known_count\": 120,\n      \"level_count\": 3,\n      \"levels\": [\n        {\n          \"count\": 40,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"3\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 1.1111605157847932,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.36416184971098264\n    },\n    \"ticket_number\": {\n      \"known_count\": 120,\n      \"max\": 2.72,\n      \"mean\": 0.051083333333333335,\n      \"median\": 0.065,\n      \"min\": -2.41,\n      \"missing_count\": 0,\n      \"sd\": 1.0199157947062674,\n      \"type\": \"numeric\"\n    }\n  },\n  \"usable_edge_covariates\": [],\n  \"usable_node_covariates\": [\n    \"badge_color\",\n    \"id_hash\",\n    \"locker_zone\",\n    \"ticket_number\"\n  ]\n}\n\nAdmissible exact ERGM terms:\n[\n  \"edges\",\n  \"gwesp(decay=0.5, fixed=TRUE)\",\n  \"gwesp(decay=0.25, fixed=TRUE)\",\n  \"gwdsp(decay=0.5, fixed=TRUE)\",\n  \"gwdegree(decay=0.5, fixed=TRUE)\",\n  \"gwdegree(decay=0.25, fixed=TRUE)\",\n  \"nodematch(\\\"badge_color\\\")\",\n  \"absdiff(\\\"id_hash\\\")\",\n  \"nodecov(\\\"id_hash\\\")\",\n  \"nodematch(\\\"locker_zone\\\")\",\n  \"absdiff(\\\"ticket_number\\\")\",\n  \"nodecov(\\\"ticket_number\\\")\"\n]\n\nFirst identify plausible formation mechanisms.\n\nFor every proposed mechanism:\n1. state the mechanism;\n2. cite the exact observed evidence that motivates it;\n3. provide the context-field keys used as evidence;\n4. translate the mechanism into one exact admissible ERGM term.\n\nThen construct 1--3 candidate ERGM specifications.\n\nRules:\n- every specification must include edges;\n- only use exact terms from the admissible universe;\n- do not invent attributes;\n- do not infer a mechanism solely because a corresponding ERGM term is available;\n- prefer mechanisms supported by domain context or observed network evidence;\n- avoid redundant terms;\n- use at most eight terms in a specification;\n- order specifications from most to least preferred.\n\nEvidence-key rules:\n- use dot-separated paths rooted at domain_description, basic, structural, or attributes;\n- every evidence_keys entry must resolve to a real field in the supplied context;\n- cite observed values faithfully; do not fabricate or alter numerical evidence.\n\nReturn exactly one JSON object with this schema (the ellipses describe values and\nare not literal output):\n\n{\n  \"network_summary\": \"one-sentence understanding of the network\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"...\",\n      \"evidence_keys\": [\n        \"...\"\n      ],\n      \"evidence\": \"...\",\n      \"term\": \"...\",\n      \"confidence\": \"high|medium|low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"...\"\n      ],\n      \"rationale\": \"...\"\n    }\n  ]\n}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1001
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1794615868-slJHW3mwO05DueJwj4Vf",
+ "content": "{\n  \"network_summary\": \"A sparse but fully connected undirected lunch network among 120 employees shows very low triadic closure, modest degree variability, and limited attribute patterning except a small positive tendency for shared locker zones.\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"Baseline sparsity: regular lunch ties are relatively rare among all possible employee pairs.\",\n      \"evidence_keys\": [\n        \"basic.density\",\n        \"basic.edges\",\n        \"basic.nodes\",\n        \"domain_description\"\n      ],\n      \"evidence\": \"The network has density 0.0242296918767507 with 173 edges among 120 employees, indicating a sparse lunch network in which most possible pairs do not regularly eat together.\",\n      \"term\": \"edges\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Weak local opportunity or convenience homophily by locker area: employees in the same locker zone may be slightly more likely to lunch together.\",\n      \"evidence_keys\": [\n        \"attributes.node.locker_zone.within_group_edge_fraction\",\n        \"attributes.node.locker_zone.expected_chance_within_group_baseline\",\n        \"attributes.node.locker_zone.observed_to_chance_ratio\",\n        \"domain_description\"\n      ],\n      \"evidence\": \"Locker zones are assigned by lottery, so any effect would reflect convenience rather than substantive similarity. The within-zone edge fraction is 0.36416184971098264 versus a chance baseline of 0.3277310924369748, with observed-to-chance ratio 1.1111605157847932, indicating a small positive within-zone concentration.\",\n      \"term\": \"nodematch(\\\"locker_zone\\\")\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Some degree heterogeneity in sociability/popularity: a few employees have somewhat more lunch partners than others, but without extreme concentration.\",\n      \"evidence_keys\": [\n        \"structural.degree.mean\",\n        \"structural.degree.sd\",\n        \"structural.degree.cv\",\n        \"structural.degree.max\",\n        \"structural.degree.min\",\n        \"structural.degree.median\"\n      ],\n      \"evidence\": \"Degree has mean 2.8833333333333333, sd 1.1608699529314421, cv 0.4026138565080146, min 1, median 3, and max 7, which suggests modest but real variation in number of lunch partners across employees.\",\n      \"term\": \"gwdegree(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Triadic closure appears minimal but nonzero: lunch companionship may weakly extend through shared lunch partners.\",\n      \"evidence_keys\": [\n        \"structural.closure.triangle_count_undirected_collapse\",\n        \"structural.closure.global_transitivity_undirected_collapse\",\n        \"structural.closure.average_local_transitivity_undirected_collapse\"\n      ],\n      \"evidence\": \"The network contains 2 triangles, with global transitivity 0.014778325123152709 and average local transitivity 0.02111111111111111, showing that closure is present but very weak.\",\n      \"term\": \"gwesp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"nodematch(\\\"locker_zone\\\")\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Most preferred because it captures the strongest supported features parsimoniously: overall sparsity, the only attribute with evidence of above-chance within-group mixing, and modest degree heterogeneity. It avoids overemphasizing closure, which is extremely weak in the observed network.\"\n    },\n    {\n      \"rank\": 2,\n      \"terms\": [\n        \"edges\",\n        \"nodematch(\\\"locker_zone\\\")\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\",\n        \"gwesp(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Adds a weak closure term to the core sparse-plus-locker-zone-plus-degree model to allow the small amount of observed triangle formation, while recognizing that evidence for triadic closure is limited.\"\n    },\n    {\n      \"rank\": 3,\n      \"terms\": [\n        \"edges\",\n        \"nodematch(\\\"locker_zone\\\")\"\n      ],\n      \"rationale\": \"A deliberately minimal specification using only clearly supported baseline sparsity and the slight locker-zone homophily signal; useful as a simple benchmark against more structural models.\"\n    }\n  ]\n}",
+ "parsed": {
+  "network_summary": "A sparse but fully connected undirected lunch network among 120 employees shows very low triadic closure, modest degree variability, and limited attribute patterning except a small positive tendency for shared locker zones.",
+  "hypotheses": [
+   {
+    "mechanism": "Baseline sparsity: regular lunch ties are relatively rare among all possible employee pairs.",
+    "evidence_keys": [
+     "basic.density",
+     "basic.edges",
+     "basic.nodes",
+     "domain_description"
+    ],
+    "evidence": "The network has density 0.0242296918767507 with 173 edges among 120 employees, indicating a sparse lunch network in which most possible pairs do not regularly eat together.",
+    "term": "edges",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Weak local opportunity or convenience homophily by locker area: employees in the same locker zone may be slightly more likely to lunch together.",
+    "evidence_keys": [
+     "attributes.node.locker_zone.within_group_edge_fraction",
+     "attributes.node.locker_zone.expected_chance_within_group_baseline",
+     "attributes.node.locker_zone.observed_to_chance_ratio",
+     "domain_description"
+    ],
+    "evidence": "Locker zones are assigned by lottery, so any effect would reflect convenience rather than substantive similarity. The within-zone edge fraction is 0.36416184971098264 versus a chance baseline of 0.3277310924369748, with observed-to-chance ratio 1.1111605157847932, indicating a small positive within-zone concentration.",
+    "term": "nodematch(\"locker_zone\")",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Some degree heterogeneity in sociability/popularity: a few employees have somewhat more lunch partners than others, but without extreme concentration.",
+    "evidence_keys": [
+     "structural.degree.mean",
+     "structural.degree.sd",
+     "structural.degree.cv",
+     "structural.degree.max",
+     "structural.degree.min",
+     "structural.degree.median"
+    ],
+    "evidence": "Degree has mean 2.8833333333333333, sd 1.1608699529314421, cv 0.4026138565080146, min 1, median 3, and max 7, which suggests modest but real variation in number of lunch partners across employees.",
+    "term": "gwdegree(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Triadic closure appears minimal but nonzero: lunch companionship may weakly extend through shared lunch partners.",
+    "evidence_keys": [
+     "structural.closure.triangle_count_undirected_collapse",
+     "structural.closure.global_transitivity_undirected_collapse",
+     "structural.closure.average_local_transitivity_undirected_collapse"
+    ],
+    "evidence": "The network contains 2 triangles, with global transitivity 0.014778325123152709 and average local transitivity 0.02111111111111111, showing that closure is present but very weak.",
+    "term": "gwesp(decay=0.5, fixed=TRUE)",
+    "confidence": "low"
+   }
+  ],
+  "specifications": [
+   {
+    "rank": 1,
+    "terms": [
+     "edges",
+     "nodematch(\"locker_zone\")",
+     "gwdegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Most preferred because it captures the strongest supported features parsimoniously: overall sparsity, the only attribute with evidence of above-chance within-group mixing, and modest degree heterogeneity. It avoids overemphasizing closure, which is extremely weak in the observed network."
+   },
+   {
+    "rank": 2,
+    "terms": [
+     "edges",
+     "nodematch(\"locker_zone\")",
+     "gwdegree(decay=0.5, fixed=TRUE)",
+     "gwesp(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Adds a weak closure term to the core sparse-plus-locker-zone-plus-degree model to allow the small amount of observed triangle formation, while recognizing that evidence for triadic closure is limited."
+   },
+   {
+    "rank": 3,
+    "terms": [
+     "edges",
+     "nodematch(\"locker_zone\")"
+    ],
+    "rationale": "A deliberately minimal specification using only clearly supported baseline sparsity and the slight locker-zone homophily signal; useful as a simple benchmark against more structural models."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 1418,
+  "completion_tokens": 998,
+  "reasoning_tokens": 0,
+  "total_tokens": 2416,
+  "cost_usd": 0.018515
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 13.05263090133667
+  }
+ ],
+ "seconds": 13.059656143188477,
+ "prompt_sha256": "8e0628da1ccf9c7e632fe7fa751d18cf3fd59ca6b744f4b9e9f09f7b79e2cb65"
+}

@@ -1,0 +1,108 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are FORGE Stage I. Infer plausible network-formation mechanisms from the supplied domain context and observed network evidence, map them to admissible ERGM terms, and construct parsimonious candidate specifications. Return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "Dataset:\nnetwork_80748\n\nDomain description:\nNodes are employees of a mid-sized company and an undirected edge means that the two employees regularly have lunch together. Recorded employee attributes: badge_color is the colour of the ID badge, assigned at random when the card is printed; id_hash is a hash of the employee ID number (standardized) and carries no meaning; locker_zone is the locker area, assigned by lottery; ticket_number is the number drawn in the annual staff raffle (standardized).\n\nObserved network evidence:\n{\n  \"basic\": {\n    \"density\": 0.03137254901960784,\n    \"directed\": false,\n    \"edges\": 224,\n    \"isolates\": 0,\n    \"nodes\": 120\n  },\n  \"structural\": {\n    \"closure\": {\n      \"average_local_transitivity_undirected_collapse\": 0.00513888888888888,\n      \"global_transitivity_undirected_collapse\": 0.007509386733416771,\n      \"triangle_count_undirected_collapse\": 2\n    },\n    \"components\": {\n      \"count\": 1,\n      \"largest_fraction\": 1\n    },\n    \"degree\": {\n      \"cv\": 0.47452125907379783,\n      \"max\": 8,\n      \"mean\": 3.7333333333333334,\n      \"median\": 4,\n      \"min\": 1,\n      \"sd\": 1.771546033875512\n    }\n  }\n}\n\nAvailable node/edge attributes:\n{\n  \"excluded_nonstructural_fields\": [],\n  \"node\": {\n    \"badge_color\": {\n      \"expected_chance_within_group_baseline\": 0.24369747899159663,\n      \"known_count\": 120,\n      \"level_count\": 4,\n      \"levels\": [\n        {\n          \"count\": 30,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"3\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"4\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 0.9159482758620691,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.22321428571428573\n    },\n    \"id_hash\": {\n      \"known_count\": 120,\n      \"max\": 2.22,\n      \"mean\": -0.04516666666666667,\n      \"median\": -0.14500000000000002,\n      \"min\": -2.63,\n      \"missing_count\": 0,\n      \"sd\": 1.0355382502771757,\n      \"type\": \"numeric\"\n    },\n    \"locker_zone\": {\n      \"expected_chance_within_group_baseline\": 0.3277310924369748,\n      \"known_count\": 120,\n      \"level_count\": 3,\n      \"levels\": [\n        {\n          \"count\": 40,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"3\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 0.9807692307692308,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.32142857142857145\n    },\n    \"ticket_number\": {\n      \"known_count\": 120,\n      \"max\": 2.56,\n      \"mean\": -0.07366666666666669,\n      \"median\": -0.15,\n      \"min\": -2.33,\n      \"missing_count\": 0,\n      \"sd\": 0.9978632072544594,\n      \"type\": \"numeric\"\n    }\n  },\n  \"usable_edge_covariates\": [],\n  \"usable_node_covariates\": [\n    \"badge_color\",\n    \"id_hash\",\n    \"locker_zone\",\n    \"ticket_number\"\n  ]\n}\n\nAdmissible exact ERGM terms:\n[\n  \"edges\",\n  \"gwesp(decay=0.5, fixed=TRUE)\",\n  \"gwesp(decay=0.25, fixed=TRUE)\",\n  \"gwdsp(decay=0.5, fixed=TRUE)\",\n  \"gwdegree(decay=0.5, fixed=TRUE)\",\n  \"gwdegree(decay=0.25, fixed=TRUE)\",\n  \"nodematch(\\\"badge_color\\\")\",\n  \"absdiff(\\\"id_hash\\\")\",\n  \"nodecov(\\\"id_hash\\\")\",\n  \"nodematch(\\\"locker_zone\\\")\",\n  \"absdiff(\\\"ticket_number\\\")\",\n  \"nodecov(\\\"ticket_number\\\")\"\n]\n\nFirst identify plausible formation mechanisms.\n\nFor every proposed mechanism:\n1. state the mechanism;\n2. cite the exact observed evidence that motivates it;\n3. provide the context-field keys used as evidence;\n4. translate the mechanism into one exact admissible ERGM term.\n\nThen construct 1--3 candidate ERGM specifications.\n\nRules:\n- every specification must include edges;\n- only use exact terms from the admissible universe;\n- do not invent attributes;\n- do not infer a mechanism solely because a corresponding ERGM term is available;\n- prefer mechanisms supported by domain context or observed network evidence;\n- avoid redundant terms;\n- use at most eight terms in a specification;\n- order specifications from most to least preferred.\n\nEvidence-key rules:\n- use dot-separated paths rooted at domain_description, basic, structural, or attributes;\n- every evidence_keys entry must resolve to a real field in the supplied context;\n- cite observed values faithfully; do not fabricate or alter numerical evidence.\n\nReturn exactly one JSON object with this schema (the ellipses describe values and\nare not literal output):\n\n{\n  \"network_summary\": \"one-sentence understanding of the network\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"...\",\n      \"evidence_keys\": [\n        \"...\"\n      ],\n      \"evidence\": \"...\",\n      \"term\": \"...\",\n      \"confidence\": \"high|medium|low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"...\"\n      ],\n      \"rationale\": \"...\"\n    }\n  ]\n}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1001
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1794522335-pSTQLBUwko4fJ843lHDY",
+ "content": "{\n  \"network_summary\": \"An undirected lunch network among 120 employees is sparse but fully connected, with modest degree variation and extremely little triadic closure, while the recorded attributes appear contextually random and show no meaningful assortative pattern.\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"Baseline propensity for lunch ties is low, so a sparse edge term is needed to capture the overall rarity of ties.\",\n      \"evidence_keys\": [\n        \"basic.density\",\n        \"basic.edges\",\n        \"basic.nodes\",\n        \"domain_description\"\n      ],\n      \"evidence\": \"The network has 224 undirected edges among 120 employees, with density 0.03137254901960784, indicating that regular lunch ties are relatively rare overall.\",\n      \"term\": \"edges\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"There is mild degree heterogeneity, with some employees having more lunch partners than others, suggesting a degree-distribution regularity term.\",\n      \"evidence_keys\": [\n        \"structural.degree.cv\",\n        \"structural.degree.sd\",\n        \"structural.degree.mean\",\n        \"structural.degree.max\",\n        \"structural.degree.min\"\n      ],\n      \"evidence\": \"Degree variation is present but not extreme: mean degree is 3.7333333333333334, sd is 1.771546033875512, cv is 0.47452125907379783, with degrees ranging from 1 to 8.\",\n      \"term\": \"gwdegree(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Triadic closure appears absent or even disfavored, so if any shared-partner dependence is modeled it should emphasize open shared partners rather than triangle closure.\",\n      \"evidence_keys\": [\n        \"structural.closure.triangle_count_undirected_collapse\",\n        \"structural.closure.global_transitivity_undirected_collapse\",\n        \"structural.closure.average_local_transitivity_undirected_collapse\"\n      ],\n      \"evidence\": \"The network shows almost no closure: only 2 triangles, global transitivity 0.007509386733416771, and average local transitivity 0.00513888888888888.\",\n      \"term\": \"gwdsp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Most preferred parsimonious specification: it captures the sparse baseline tie rate and the observed modest degree heterogeneity without imposing unsupported homophily or closure effects. This matches the evidence that attributes are random/noisy and transitivity is near zero.\"\n    },\n    {\n      \"rank\": 2,\n      \"terms\": [\n        \"edges\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\",\n        \"gwdsp(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Adds a shared-partner term only as a cautious structural extension. Because triangles are nearly absent, a dyadwise shared-partner term is more defensible than a triangle-closing gwesp term, but support is weak, so this is secondary to the simpler model.\"\n    },\n    {\n      \"rank\": 3,\n      \"terms\": [\n        \"edges\"\n      ],\n      \"rationale\": \"A minimalist baseline model is defensible because the observed node attributes are explicitly random or meaningless in context and show near-chance mixing, while higher-order closure is extremely weak. This serves as a conservative benchmark.\"\n    }\n  ]\n}",
+ "parsed": {
+  "network_summary": "An undirected lunch network among 120 employees is sparse but fully connected, with modest degree variation and extremely little triadic closure, while the recorded attributes appear contextually random and show no meaningful assortative pattern.",
+  "hypotheses": [
+   {
+    "mechanism": "Baseline propensity for lunch ties is low, so a sparse edge term is needed to capture the overall rarity of ties.",
+    "evidence_keys": [
+     "basic.density",
+     "basic.edges",
+     "basic.nodes",
+     "domain_description"
+    ],
+    "evidence": "The network has 224 undirected edges among 120 employees, with density 0.03137254901960784, indicating that regular lunch ties are relatively rare overall.",
+    "term": "edges",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "There is mild degree heterogeneity, with some employees having more lunch partners than others, suggesting a degree-distribution regularity term.",
+    "evidence_keys": [
+     "structural.degree.cv",
+     "structural.degree.sd",
+     "structural.degree.mean",
+     "structural.degree.max",
+     "structural.degree.min"
+    ],
+    "evidence": "Degree variation is present but not extreme: mean degree is 3.7333333333333334, sd is 1.771546033875512, cv is 0.47452125907379783, with degrees ranging from 1 to 8.",
+    "term": "gwdegree(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Triadic closure appears absent or even disfavored, so if any shared-partner dependence is modeled it should emphasize open shared partners rather than triangle closure.",
+    "evidence_keys": [
+     "structural.closure.triangle_count_undirected_collapse",
+     "structural.closure.global_transitivity_undirected_collapse",
+     "structural.closure.average_local_transitivity_undirected_collapse"
+    ],
+    "evidence": "The network shows almost no closure: only 2 triangles, global transitivity 0.007509386733416771, and average local transitivity 0.00513888888888888.",
+    "term": "gwdsp(decay=0.5, fixed=TRUE)",
+    "confidence": "low"
+   }
+  ],
+  "specifications": [
+   {
+    "rank": 1,
+    "terms": [
+     "edges",
+     "gwdegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Most preferred parsimonious specification: it captures the sparse baseline tie rate and the observed modest degree heterogeneity without imposing unsupported homophily or closure effects. This matches the evidence that attributes are random/noisy and transitivity is near zero."
+   },
+   {
+    "rank": 2,
+    "terms": [
+     "edges",
+     "gwdegree(decay=0.5, fixed=TRUE)",
+     "gwdsp(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Adds a shared-partner term only as a cautious structural extension. Because triangles are nearly absent, a dyadwise shared-partner term is more defensible than a triangle-closing gwesp term, but support is weak, so this is secondary to the simpler model."
+   },
+   {
+    "rank": 3,
+    "terms": [
+     "edges"
+    ],
+    "rationale": "A minimalist baseline model is defensible because the observed node attributes are explicitly random or meaningless in context and show near-chance mixing, while higher-order closure is extremely weak. This serves as a conservative benchmark."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 1422,
+  "completion_tokens": 798,
+  "reasoning_tokens": 0,
+  "total_tokens": 2220,
+  "cost_usd": 0.015525
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 12.685787916183472
+  }
+ ],
+ "seconds": 12.685912370681763,
+ "prompt_sha256": "406aee44a907c7e98bcdd5d7b44c60c5e2e7c6613be22d1511432917c9cbb2e2"
+}

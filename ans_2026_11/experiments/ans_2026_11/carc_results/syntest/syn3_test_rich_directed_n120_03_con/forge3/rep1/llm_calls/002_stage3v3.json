@@ -1,0 +1,64 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "Propose guarded ERGM edits and return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "You are the Stage-III refinement component of FORGE. The aim is a network formation theory for this system, written as an ERGM: a set of mechanisms that reproduces the observed network and is the best-supported such account, with no unsupported mechanisms.\n\nHow models are judged (by statistical tools, never by you):\n1. A model must be estimable, its estimation must converge, and its simulated density must be within 25% of the observed density; otherwise it is discarded.\n2. Adequacy: a simulation-based goodness-of-fit test on the degree, shared-partner and geodesic-distance distributions. The model is adequate when the test does not reject it (GOF p >= 0.05).\n3. An adequate model always beats an inadequate one. Of two inadequate models, the one with the smaller worst standardized residual (max |z|) wins. Of two adequate models, the one with the lower BIC wins.\nThe current model is replaced only by a model that wins under these rules.\n\nDataset: network_84122\n\nDomain description: Nodes are employees of a mid-sized company and a directed edge i->j means that employee i regularly asks employee j for work advice. Recorded employee attributes: department is the department the employee works in; locker_zone is the locker area, assigned by lottery; tenure is the number of years with the company (standardized); ticket_number is the number drawn in the annual staff raffle (standardized).\n\nObserved network evidence:\n{\"basic\": {\"density\": 0.017857142857142856, \"directed\": true, \"edges\": 255, \"isolates\": 5, \"nodes\": 120}, \"structural\": {\"closure\": {\"average_local_transitivity_undirected_collapse\": 0.06849206349206349, \"global_transitivity_undirected_collapse\": 0.06679574056147145, \"triangle_count_undirected_collapse\": 23}, \"components\": {\"count\": 6, \"largest_fraction\": 0.9583333333333334}, \"degree\": {\"cv\": 0.5700602966546506, \"max\": 11, \"mean\": 4.25, \"median\": 4, \"min\": 0, \"sd\": 2.4227562607822652}, \"directed\": {\"indegree\": {\"cv\": 0.6117875200126434, \"max\": 6, \"mean\": 2.125, \"sd\": 1.3000484800268672}, \"outdegree\": {\"cv\": 0.7920690883538956, \"max\": 7, \"mean\": 2.125, \"sd\": 1.6831468127520282}, \"reciprocity_edge_fraction\": 0.09411764705882353}}}\n\nAvailable attributes and dyadic covariates:\n{\"excluded_nonstructural_fields\": [], \"node\": {\"department\": {\"expected_chance_within_group_baseline\": 0.24369747899159663, \"known_count\": 120, \"level_count\": 4, \"levels\": [{\"count\": 30, \"level\": \"1\"}, {\"count\": 30, \"level\": \"2\"}, {\"count\": 30, \"level\": \"3\"}, {\"count\": 30, \"level\": \"4\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 2.2689655172413796, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.5529411764705883}, \"locker_zone\": {\"expected_chance_within_group_baseline\": 0.3277310924369748, \"known_count\": 120, \"level_count\": 3, \"levels\": [{\"count\": 40, \"level\": \"1\"}, {\"count\": 40, \"level\": \"2\"}, {\"count\": 40, \"level\": \"3\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 0.9931623931623932, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.3254901960784314}, \"tenure\": {\"known_count\": 120, \"max\": 2.25, \"mean\": -0.03141666666666668, \"median\": -0.065, \"min\": -2.58, \"missing_count\": 0, \"sd\": 0.9369997675697525, \"type\": \"numeric\"}, \"ticket_number\": {\"known_count\": 120, \"max\": 2.51, \"mean\": 0.0008333333333333222, \"median\": -0.02, \"min\": -2.58, \"missing_count\": 0, \"sd\": 1.0741458074611072, \"type\": \"numeric\"}}, \"usable_edge_covariates\": [], \"usable_node_covariates\": [\"department\", \"locker_zone\", \"tenure\", \"ticket_number\"]}\n\nFormation mechanisms hypothesised in Stage I:\n- Departmental homophily: employees preferentially seek work advice from colleagues in the same department because work tasks and expertise are department-specific.: nodematch(\"department\")\n- Reciprocity: advice seeking is somewhat mutual, with pairs of employees regularly consulting one another.: mutual\n- Triadic closure: advice ties are more likely among employees embedded in shared local neighborhoods, consistent with transitive clustering.: gwesp(decay=0.5, fixed=TRUE)\n- Degree heterogeneity in advice seeking: some employees ask for advice from more coworkers than others.: gwodegree(decay=0.5, fixed=TRUE)\n- Degree heterogeneity in attractiveness as advice sources: some employees are more frequently sought out for advice than others.: gwidegree(decay=0.5, fixed=TRUE)\n- Tenure similarity may shape advice ties if employees consult coworkers at similar career stages.: absdiff(\"tenure\")\n\nCURRENT MODEL (5 terms, limit 8): edges + mutual + gwesp(decay=0.5, fixed=TRUE) + nodematch(\"department\") + absdiff(\"tenure\")\nStatus: [ADEQUATE; GOF p=0.94; max|z|=1.55; BIC=2409.8]\n\nFitted coefficients of the current model:\nedges: estimate=-4.0372, se=0.1259, estimate/se=-32.07\nmutual: estimate=+1.1395, se=0.3382, estimate/se=+3.37\ngwesp.OTP.fixed.0.5: estimate=+0.5286, se=0.1728, estimate/se=+3.06\nnodematch.department: estimate=+1.2339, se=0.1262, estimate/se=+9.77\nabsdiff.tenure: estimate=-0.6972, se=0.1055, estimate/se=-6.61\n\nGoodness-of-fit residuals of the current model, by statistic family (positive z: the observed network has more of this than the model simulates):\n[ideg] largest |z| = 1.55\n  0: observed=11, simulated_mean=16.9, z=-1.55\n  2: observed=38, simulated_mean=30.5, z=+1.38\n  6: observed=1, simulated_mean=2.44, z=-0.87\n  7: observed=0, simulated_mean=0.84, z=-0.83\n[odeg] largest |z| = 1.25\n  0: observed=22, simulated_mean=16.9, z=+1.25\n  7: observed=2, simulated_mean=0.84, z=+1.22\n  2: observed=25, simulated_mean=29.8, z=-0.96\n  5: observed=8, simulated_mean=6.41, z=+0.61\n[espart] largest |z| = 0.87\n  .OTP2: observed=0, simulated_mean=1.29, z=-0.87\n  .OTP0: observed=229, simulated_mean=230, z=-0.10\n  .OTP3: observed=0, simulated_mean=0.03, z=-0.05\n  .OTP1: observed=26, simulated_mean=25.6, z=+0.05\n[dist] largest |z| = 1.49\n  6: observed=1946, simulated_mean=1.56e+03, z=+1.49\n  5: observed=2180, simulated_mean=1.77e+03, z=+1.14\n  10: observed=82, simulated_mean=180, z=-0.85\n  11: observed=25, simulated_mean=89.5, z=-0.79\n\nEvery model evaluated so far in this search (never propose any of these again):\n#1 [ADEQUATE; GOF p=0.87; max|z|=1.50; BIC=2462.2] edges + mutual + gwesp(decay=0.5, fixed=TRUE) + gwodegree(decay=0.5, fixed=TRUE) + nodematch(\"department\")\n#2 [ADEQUATE; GOF p=0.89; max|z|=1.61; BIC=2466.0] edges + mutual + gwesp(decay=0.5, fixed=TRUE) + gwidegree(decay=0.5, fixed=TRUE) + gwodegree(decay=0.5, fixed=TRUE) + nodematch(\"department\")\n#3 [ADEQUATE; GOF p=0.94; max|z|=1.55; BIC=2409.8] edges + mutual + gwesp(decay=0.5, fixed=TRUE) + nodematch(\"department\") + absdiff(\"tenure\")   <-- CURRENT MODEL\n\nThe current model IS adequate, so the task is now support and parsimony (lower BIC):\n- add a substantively plausible mechanism that the domain description or the attribute and dyadic-covariate evidence points to and that the model does not yet represent; such effects can carry large likelihood gains that the structural goodness-of-fit statistics cannot see; or\n- remove or replace a term whose |estimate/se| is small, since BIC charges for every term that is not pulling its weight.\n\nAlso: learn from the evaluated models above (which terms helped, which made estimation fail); when the model is at the term limit use replace or remove; prefer mechanisms that are substantively plausible for this domain and do not add a term only because it is available.\n\nAdmissible exact terms:\nedges\nmutual\ngwesp(decay=0.5, fixed=TRUE)\ngwesp(decay=0.25, fixed=TRUE)\ngwdsp(decay=0.5, fixed=TRUE)\ngwidegree(decay=0.5, fixed=TRUE)\ngwodegree(decay=0.5, fixed=TRUE)\nnodematch(\"department\")\nnodematch(\"locker_zone\")\nabsdiff(\"tenure\")\nnodecov(\"tenure\")\nabsdiff(\"ticket_number\")\nnodecov(\"ticket_number\")\n\nPropose three different single edits of the CURRENT MODEL, ordered from most to least promising. Each edit adds one term, removes one term, or replaces one term. Never remove edges. Never include two decay settings from the same geometrically weighted family, or two nodematch variants of the same attribute.\n\nReturn JSON only: {\"diagnosis\":\"one or two sentences on what the current theory fails to explain or which part of it is unsupported\",\"edits\":[{\"edit_type\":\"add|remove|replace\",\"term_removed\":null,\"term_added\":null,\"rationale\":\"brief reason\"}]}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1002
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1794617107-u7YqufnrR3dLioPfyaIz",
+ "content": "{\"diagnosis\":\"The current model already captures the visible structure very well, so improvements must come from a strong omitted mechanism with clear substantive support or from trimming any weakly supported term. The clearest unmodeled signal is directed degree concentration in who gets asked for advice; locker-zone and ticket-number effects look weak or implausible from the evidence provided.\",\"edits\":[{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"gwidegree(decay=0.5, fixed=TRUE)\",\"rationale\":\"Advice networks often have a few especially sought-after experts, and the observed indegree variation is substantial. This term targets popularity heterogeneity not explicitly represented in the current model and is more plausible here than exogenous locker-zone or raffle-number effects.\"},{\"edit_type\":\"replace\",\"term_removed\":\"gwesp(decay=0.5, fixed=TRUE)\",\"term_added\":\"gwdsp(decay=0.5, fixed=TRUE)\",\"rationale\":\"If local clustering is being expressed more through open shared partners than closed triangles, a dyadwise shared-partner term may capture brokerage/common-neighborhood structure with similar parsimony. This is a guarded structural substitution rather than adding complexity to an already adequate model.\"},{\"edit_type\":\"remove\",\"term_removed\":\"gwesp(decay=0.5, fixed=TRUE)\",\"term_added\":null,\"rationale\":\"As a strict parsimony check, test whether triadic closure is still needed once department homophily, reciprocity, and tenure similarity are present. Its support is positive but only moderate relative to the strongest terms, so dropping it could lower BIC if likelihood loss is small.\"}]}",
+ "parsed": {
+  "diagnosis": "The current model already captures the visible structure very well, so improvements must come from a strong omitted mechanism with clear substantive support or from trimming any weakly supported term. The clearest unmodeled signal is directed degree concentration in who gets asked for advice; locker-zone and ticket-number effects look weak or implausible from the evidence provided.",
+  "edits": [
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "gwidegree(decay=0.5, fixed=TRUE)",
+    "rationale": "Advice networks often have a few especially sought-after experts, and the observed indegree variation is substantial. This term targets popularity heterogeneity not explicitly represented in the current model and is more plausible here than exogenous locker-zone or raffle-number effects."
+   },
+   {
+    "edit_type": "replace",
+    "term_removed": "gwesp(decay=0.5, fixed=TRUE)",
+    "term_added": "gwdsp(decay=0.5, fixed=TRUE)",
+    "rationale": "If local clustering is being expressed more through open shared partners than closed triangles, a dyadwise shared-partner term may capture brokerage/common-neighborhood structure with similar parsimony. This is a guarded structural substitution rather than adding complexity to an already adequate model."
+   },
+   {
+    "edit_type": "remove",
+    "term_removed": "gwesp(decay=0.5, fixed=TRUE)",
+    "term_added": null,
+    "rationale": "As a strict parsimony check, test whether triadic closure is still needed once department homophily, reciprocity, and tenure similarity are present. Its support is positive but only moderate relative to the strongest terms, so dropping it could lower BIC if likelihood loss is small."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 2552,
+  "completion_tokens": 348,
+  "reasoning_tokens": 0,
+  "total_tokens": 2900,
+  "cost_usd": 0.0116
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 6.0660505294799805
+  }
+ ],
+ "seconds": 6.0671093463897705,
+ "prompt_sha256": "cb91dc8948a5f45863233b642f6afb7a3abf929c3a6ac77d62c319db199e34d8"
+}

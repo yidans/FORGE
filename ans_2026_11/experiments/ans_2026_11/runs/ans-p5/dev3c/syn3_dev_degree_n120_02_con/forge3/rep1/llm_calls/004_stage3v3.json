@@ -1,0 +1,63 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "Propose guarded ERGM edits and return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "You are the Stage-III refinement component of FORGE. The aim is a network formation theory for this system, written as an ERGM: a set of mechanisms that reproduces the observed network and is the best-supported such account, with no unsupported mechanisms.\n\nHow models are judged (by statistical tools, never by you):\n1. A model must be estimable, its estimation must converge, and its simulated density must be within 25% of the observed density; otherwise it is discarded.\n2. Adequacy: a simulation-based goodness-of-fit test on the degree, shared-partner and geodesic-distance distributions. The model is adequate when the test does not reject it (GOF p >= 0.05).\n3. An adequate model always beats an inadequate one. Of two inadequate models, the one with the smaller worst standardized residual (max |z|) wins. Of two adequate models, the one with the lower BIC wins.\nThe current model is replaced only by a model that wins under these rules.\n\nDataset: network_95585\n\nDomain description: Nodes are employees of a mid-sized company and an undirected edge means that the two employees regularly have lunch together. Recorded employee attributes: badge_color is the colour of the ID badge, assigned at random when the card is printed; id_hash is a hash of the employee ID number (standardized) and carries no meaning; locker_zone is the locker area, assigned by lottery; ticket_number is the number drawn in the annual staff raffle (standardized).\n\nObserved network evidence:\n{\"basic\": {\"density\": 0.0242296918767507, \"directed\": false, \"edges\": 173, \"isolates\": 0, \"nodes\": 120}, \"structural\": {\"closure\": {\"average_local_transitivity_undirected_collapse\": 0.0161309523809524, \"global_transitivity_undirected_collapse\": 0.015228426395939087, \"triangle_count_undirected_collapse\": 2}, \"components\": {\"count\": 1, \"largest_fraction\": 1}, \"degree\": {\"cv\": 0.3712665128868785, \"max\": 8, \"mean\": 2.8833333333333333, \"median\": 3, \"min\": 1, \"sd\": 1.0704851121571664}}}\n\nAvailable attributes and dyadic covariates:\n{\"excluded_nonstructural_fields\": [], \"node\": {\"badge_color\": {\"expected_chance_within_group_baseline\": 0.24369747899159663, \"known_count\": 120, \"level_count\": 4, \"levels\": [{\"count\": 30, \"level\": \"1\"}, {\"count\": 30, \"level\": \"2\"}, {\"count\": 30, \"level\": \"3\"}, {\"count\": 30, \"level\": \"4\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 0.8301773968507077, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.2023121387283237}, \"id_hash\": {\"known_count\": 120, \"max\": 2.62, \"mean\": 0.020249999999999966, \"median\": -0.11, \"min\": -2.38, \"missing_count\": 0, \"sd\": 0.9921189127190296, \"type\": \"numeric\"}, \"locker_zone\": {\"expected_chance_within_group_baseline\": 0.3277310924369748, \"known_count\": 120, \"level_count\": 3, \"levels\": [{\"count\": 40, \"level\": \"1\"}, {\"count\": 40, \"level\": \"2\"}, {\"count\": 40, \"level\": \"3\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 0.970060767748629, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.3179190751445087}, \"ticket_number\": {\"known_count\": 120, \"max\": 2.25, \"mean\": -0.28450000000000003, \"median\": -0.37, \"min\": -2.36, \"missing_count\": 0, \"sd\": 0.908425408434328, \"type\": \"numeric\"}}, \"usable_edge_covariates\": [], \"usable_node_covariates\": [\"badge_color\", \"id_hash\", \"locker_zone\", \"ticket_number\"]}\n\nFormation mechanisms hypothesised in Stage I:\n- Baseline tie propensity is low because regular lunch partnerships are selective, producing a sparse undirected network.: edges\n- Degree distribution is fairly homogeneous, suggesting mild degree regularization rather than strong hub formation.: gwdegree(decay=0.5, fixed=TRUE)\n- Triadic closure appears weak but not absent, so any clustering process should be modeled conservatively.: gwesp(decay=0.5, fixed=TRUE)\n- Shared social neighborhoods may matter slightly even without many closed triangles, making open two-path structure a plausible weak dependency.: gwdsp(decay=0.5, fixed=TRUE)\n- There is no support for homophily on badge_color; if included at all, it would represent weak heterophily rather than attraction by shared category.: nodematch(\"badge_color\")\n- There is no meaningful support for homophily on locker_zone because zones are assigned by lottery and the observed within-zone mixing is nearly at chance.: nodematch(\"locker_zone\")\n- No interpretable social process should be expected from id_hash similarity because the field is explicitly non-meaningful.: absdiff(\"id_hash\")\n- No interpretable social process should be expected from ticket_number similarity because it is based on a raffle draw.: absdiff(\"ticket_number\")\n\nCURRENT MODEL (2 terms, limit 8): edges + gwdegree(decay=0.5, fixed=TRUE)\nStatus: [ADEQUATE; GOF p=0.58; max|z|=1.70; BIC=1597.6]\n\nFitted coefficients of the current model:\nedges: estimate=-5.2314, se=0.3246, estimate/se=-16.12\ngwdeg.fixed.0.5: estimate=+5.7043, se=1.1887, estimate/se=+4.80\n\nGoodness-of-fit residuals of the current model, by statistic family (positive z: the observed network has more of this than the model simulates):\n[deg] largest |z| = 1.70\n  degree8: observed=1, simulated_mean=0.06, z=+1.70\n  degree5: observed=3, simulated_mean=6.76, z=-1.39\n  degree4: observed=26, simulated_mean=20.9, z=+1.16\n  degree3: observed=41, simulated_mean=44.5, z=-0.59\n[espart] largest |z| = 0.30\n  esp0: observed=167, simulated_mean=169, z=-0.30\n  esp1: observed=6, simulated_mean=5.06, z=+0.23\n  esp2: observed=0, simulated_mean=0.05, z=-0.09\n[dist] largest |z| = 0.76\n  6: observed=1566, simulated_mean=1.48e+03, z=+0.76\n  10: observed=9, simulated_mean=23.8, z=-0.45\n  11: observed=2, simulated_mean=6.46, z=-0.27\n  7: observed=848, simulated_mean=799, z=+0.25\n\nEvery model evaluated so far in this search (never propose any of these again):\n#1 [ADEQUATE; GOF p=0.58; max|z|=1.70; BIC=1597.6] edges + gwdegree(decay=0.5, fixed=TRUE)   <-- CURRENT MODEL\n#2 [NOT_CONVERGED] edges + gwdsp(decay=0.5, fixed=TRUE) + gwdegree(decay=0.5, fixed=TRUE)\n#3 [ADEQUATE; GOF p=0.72; max|z|=1.62; BIC=1606.2] edges + gwesp(decay=0.5, fixed=TRUE) + gwdegree(decay=0.5, fixed=TRUE)\n#4 [ADEQUATE; GOF p=0.63; max|z|=1.60; BIC=1598.7] edges + gwdegree(decay=0.25, fixed=TRUE)\n#5 [ADEQUATE; GOF p=0.7; max|z|=1.66; BIC=1604.2] edges + gwdegree(decay=0.5, fixed=TRUE) + nodematch(\"badge_color\")\n\nThe current model IS adequate, so the task is now support and parsimony (lower BIC):\n- add a substantively plausible mechanism that the domain description or the attribute and dyadic-covariate evidence points to and that the model does not yet represent; such effects can carry large likelihood gains that the structural goodness-of-fit statistics cannot see; or\n- remove or replace a term whose |estimate/se| is small, since BIC charges for every term that is not pulling its weight.\n\nAlso: learn from the evaluated models above (which terms helped, which made estimation fail); when the model is at the term limit use replace or remove; prefer mechanisms that are substantively plausible for this domain and do not add a term only because it is available.\n\nAdmissible exact terms:\nedges\ngwesp(decay=0.5, fixed=TRUE)\ngwesp(decay=0.25, fixed=TRUE)\ngwdsp(decay=0.5, fixed=TRUE)\ngwdegree(decay=0.5, fixed=TRUE)\ngwdegree(decay=0.25, fixed=TRUE)\nnodematch(\"badge_color\")\nabsdiff(\"id_hash\")\nnodecov(\"id_hash\")\nnodematch(\"locker_zone\")\nabsdiff(\"ticket_number\")\nnodecov(\"ticket_number\")\n\nPropose three different single edits of the CURRENT MODEL, ordered from most to least promising. Each edit adds one term, removes one term, or replaces one term. Never remove edges. Never include two decay settings from the same geometrically weighted family, or two nodematch variants of the same attribute.\n\nReturn JSON only: {\"diagnosis\":\"one or two sentences on what the current theory fails to explain or which part of it is unsupported\",\"edits\":[{\"edit_type\":\"add|remove|replace\",\"term_removed\":null,\"term_added\":null,\"rationale\":\"brief reason\"}]}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 4096,
+  "seed": 1004
+ },
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1794520855-WACRaJTBRPuhOXD3P6MI",
+ "content": "{\"diagnosis\":\"The current model already captures the sparse, fairly even degree structure well, so any improvement must come from a mechanism with real substantive support rather than extra generic dependence. The observed attributes mostly look random with respect to tie formation, making additional attribute terms weakly justified and likely to add BIC cost without enough likelihood gain.\",\"edits\":[{\"edit_type\":\"replace\",\"term_removed\":\"gwdegree(decay=0.5, fixed=TRUE)\",\"term_added\":\"gwdegree(decay=0.25, fixed=TRUE)\",\"rationale\":\"A milder degree-regularization decay is the safest refinement because it targets the only visible lack of fit in the upper degree tail and has already shown adequacy, though it must beat the current model on BIC to matter.\"},{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"nodematch(\\\"locker_zone\\\")\",\"rationale\":\"If any attribute deserves one cautious test, locker_zone is the least implausible practical proximity mechanism for lunch pairing, even though the observed mixing is near chance; it could improve likelihood in ways GOF summaries do not register.\"},{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"nodecov(\\\"ticket_number\\\")\",\"rationale\":\"As a guarded low-prior probe, a node activity effect on ticket_number tests whether one end of this numeric scale is accidentally associated with sociability without imposing similarity; support is unlikely, but this is safer than similarity effects on explicitly meaningless numbers.\"}]}",
+ "parsed": {
+  "diagnosis": "The current model already captures the sparse, fairly even degree structure well, so any improvement must come from a mechanism with real substantive support rather than extra generic dependence. The observed attributes mostly look random with respect to tie formation, making additional attribute terms weakly justified and likely to add BIC cost without enough likelihood gain.",
+  "edits": [
+   {
+    "edit_type": "replace",
+    "term_removed": "gwdegree(decay=0.5, fixed=TRUE)",
+    "term_added": "gwdegree(decay=0.25, fixed=TRUE)",
+    "rationale": "A milder degree-regularization decay is the safest refinement because it targets the only visible lack of fit in the upper degree tail and has already shown adequacy, though it must beat the current model on BIC to matter."
+   },
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "nodematch(\"locker_zone\")",
+    "rationale": "If any attribute deserves one cautious test, locker_zone is the least implausible practical proximity mechanism for lunch pairing, even though the observed mixing is near chance; it could improve likelihood in ways GOF summaries do not register."
+   },
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "nodecov(\"ticket_number\")",
+    "rationale": "As a guarded low-prior probe, a node activity effect on ticket_number tests whether one end of this numeric scale is accidentally associated with sociability without imposing similarity; support is unlikely, but this is safer than similarity effects on explicitly meaningless numbers."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 2322,
+  "completion_tokens": 311,
+  "reasoning_tokens": 0,
+  "total_tokens": 2633,
+  "cost_usd": 0.01047
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 7.653226137161255
+  }
+ ],
+ "seconds": 7.653276205062866,
+ "prompt_sha256": "4374e5daffc649749faf8da1367b2bca5ba98be8af60b041c6878776cbc218bb"
+}

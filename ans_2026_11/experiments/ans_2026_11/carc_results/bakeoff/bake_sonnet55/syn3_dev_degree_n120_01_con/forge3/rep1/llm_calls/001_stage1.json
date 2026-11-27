@@ -1,0 +1,120 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are FORGE Stage I. Infer plausible network-formation mechanisms from the supplied domain context and observed network evidence, map them to admissible ERGM terms, and construct parsimonious candidate specifications. Return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "Dataset:\nnetwork_95548\n\nDomain description:\nNodes are employees of a mid-sized company and an undirected edge means that the two employees regularly have lunch together. Recorded employee attributes: badge_color is the colour of the ID badge, assigned at random when the card is printed; id_hash is a hash of the employee ID number (standardized) and carries no meaning; locker_zone is the locker area, assigned by lottery; ticket_number is the number drawn in the annual staff raffle (standardized).\n\nObserved network evidence:\n{\n  \"basic\": {\n    \"density\": 0.025630252100840335,\n    \"directed\": false,\n    \"edges\": 183,\n    \"isolates\": 0,\n    \"nodes\": 120\n  },\n  \"structural\": {\n    \"closure\": {\n      \"average_local_transitivity_undirected_collapse\": 0.004166666666666667,\n      \"global_transitivity_undirected_collapse\": 0.006772009029345372,\n      \"triangle_count_undirected_collapse\": 1\n    },\n    \"components\": {\n      \"count\": 1,\n      \"largest_fraction\": 1\n    },\n    \"degree\": {\n      \"cv\": 0.3501197452399057,\n      \"max\": 6,\n      \"mean\": 3.05,\n      \"median\": 3,\n      \"min\": 1,\n      \"sd\": 1.0678652229817123\n    }\n  }\n}\n\nAvailable node/edge attributes:\n{\n  \"excluded_nonstructural_fields\": [],\n  \"node\": {\n    \"badge_color\": {\n      \"expected_chance_within_group_baseline\": 0.24369747899159663,\n      \"known_count\": 120,\n      \"level_count\": 4,\n      \"levels\": [\n        {\n          \"count\": 30,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"3\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"4\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 0.9866214433766723,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.24043715846994534\n    },\n    \"id_hash\": {\n      \"known_count\": 120,\n      \"max\": 2.24,\n      \"mean\": -0.06266666666666669,\n      \"median\": -0.155,\n      \"min\": -1.64,\n      \"missing_count\": 0,\n      \"sd\": 0.8724636549058377,\n      \"type\": \"numeric\"\n    },\n    \"locker_zone\": {\n      \"expected_chance_within_group_baseline\": 0.3277310924369748,\n      \"known_count\": 120,\n      \"level_count\": 3,\n      \"levels\": [\n        {\n          \"count\": 40,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"3\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 0.9003783102143758,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.29508196721311475\n    },\n    \"ticket_number\": {\n      \"known_count\": 120,\n      \"max\": 3.07,\n      \"mean\": 0.046416666666666696,\n      \"median\": 0.08,\n      \"min\": -2.55,\n      \"missing_count\": 0,\n      \"sd\": 1.0027003840749686,\n      \"type\": \"numeric\"\n    }\n  },\n  \"usable_edge_covariates\": [],\n  \"usable_node_covariates\": [\n    \"badge_color\",\n    \"id_hash\",\n    \"locker_zone\",\n    \"ticket_number\"\n  ]\n}\n\nAdmissible exact ERGM terms:\n[\n  \"edges\",\n  \"gwesp(decay=0.5, fixed=TRUE)\",\n  \"gwesp(decay=0.25, fixed=TRUE)\",\n  \"gwdsp(decay=0.5, fixed=TRUE)\",\n  \"gwdegree(decay=0.5, fixed=TRUE)\",\n  \"gwdegree(decay=0.25, fixed=TRUE)\",\n  \"nodematch(\\\"badge_color\\\")\",\n  \"absdiff(\\\"id_hash\\\")\",\n  \"nodecov(\\\"id_hash\\\")\",\n  \"nodematch(\\\"locker_zone\\\")\",\n  \"absdiff(\\\"ticket_number\\\")\",\n  \"nodecov(\\\"ticket_number\\\")\"\n]\n\nFirst identify plausible formation mechanisms.\n\nFor every proposed mechanism:\n1. state the mechanism;\n2. cite the exact observed evidence that motivates it;\n3. provide the context-field keys used as evidence;\n4. translate the mechanism into one exact admissible ERGM term.\n\nThen construct 1--3 candidate ERGM specifications.\n\nRules:\n- every specification must include edges;\n- only use exact terms from the admissible universe;\n- do not invent attributes;\n- do not infer a mechanism solely because a corresponding ERGM term is available;\n- prefer mechanisms supported by domain context or observed network evidence;\n- avoid redundant terms;\n- use at most eight terms in a specification;\n- order specifications from most to least preferred.\n\nEvidence-key rules:\n- use dot-separated paths rooted at domain_description, basic, structural, or attributes;\n- every evidence_keys entry must resolve to a real field in the supplied context;\n- cite observed values faithfully; do not fabricate or alter numerical evidence.\n\nReturn exactly one JSON object with this schema (the ellipses describe values and\nare not literal output):\n\n{\n  \"network_summary\": \"one-sentence understanding of the network\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"...\",\n      \"evidence_keys\": [\n        \"...\"\n      ],\n      \"evidence\": \"...\",\n      \"term\": \"...\",\n      \"confidence\": \"high|medium|low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"...\"\n      ],\n      \"rationale\": \"...\"\n    }\n  ]\n}"
+  }
+ ],
+ "settings": {
+  "model": "anthropic/claude-sonnet-5.5",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1001
+ },
+ "parameters_dropped": [],
+ "model_returned": "anthropic/claude-sonnet-5.5",
+ "provider": "Claude Platform on AWS",
+ "response_id": "gen-1794521942-2fr2TyPVH1kYpGUd57S5",
+ "content": "{\n  \"network_summary\": \"A connected, sparse undirected lunch network of 120 employees (183 edges, density about 0.026, degrees 1-6, mean 3.05) with almost no triangles and no sign of homophily on the randomly assigned attributes.\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"Baseline sparse tie formation: lunch partnerships are rare, with an average of about 3 per person.\",\n      \"evidence_keys\": [\"basic.density\", \"basic.edges\", \"basic.nodes\", \"structural.degree.mean\"],\n      \"evidence\": \"Density is 0.0256 with 183 edges among 120 nodes and mean degree 3.05, so a baseline edge term is needed.\",\n      \"term\": \"edges\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Degree regulation: lunch group size is constrained, so degrees are more homogeneous than in a random graph (no hubs, no isolates).\",\n      \"evidence_keys\": [\"structural.degree.cv\", \"structural.degree.max\", \"structural.degree.min\", \"structural.degree.sd\", \"basic.isolates\"],\n      \"evidence\": \"Degree CV is 0.35, SD 1.07, min 1 and max 6, with 0 isolates. The distribution is narrow and has no hubs, which suggests a degree-distribution effect.\",\n      \"term\": \"gwdegree(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Triadic closure is essentially absent: lunch partners of a person do not tend to lunch with each other, so no clustering term is warranted. A negative or null gwesp effect is possible, which makes this a low-confidence check.\",\n      \"evidence_keys\": [\"structural.closure.global_transitivity_undirected_collapse\", \"structural.closure.triangle_count_undirected_collapse\", \"structural.closure.average_local_transitivity_undirected_collapse\"],\n      \"evidence\": \"There is 1 triangle, global transitivity is 0.0068 and average local transitivity is 0.0042. These are extremely low, and for a sparse graph with 183 edges they are near or below random expectation.\",\n      \"term\": \"gwesp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"low\"\n    },\n    {\n      \"mechanism\": \"Locker-zone homophily is weak or absent. The zones were assigned by lottery, so shared zone should not drive lunch ties. This is a low-confidence check only.\",\n      \"evidence_keys\": [\"attributes.node.locker_zone.observed_to_chance_ratio\", \"attributes.node.locker_zone.within_group_edge_fraction\", \"attributes.node.locker_zone.expected_chance_within_group_baseline\", \"domain_description\"],\n      \"evidence\": \"The within-group edge fraction is 0.295 against a chance baseline of 0.328, a ratio of 0.90. The domain description says zones are assigned by lottery.\",\n      \"term\": \"nodematch(\\\"locker_zone\\\")\",\n      \"confidence\": \"low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\"edges\", \"gwdegree(decay=0.5, fixed=TRUE)\"],\n      \"rationale\": \"This is the most parsimonious model supported by the evidence. It has a baseline density and a degree-distribution effect for the narrow degree range. All the attributes are random or meaningless by the domain description, and they show no homophily, so they are excluded.\"\n    },\n    {\n      \"rank\": 2,\n      \"terms\": [\"edges\", \"gwdegree(decay=0.5, fixed=TRUE)\", \"gwesp(decay=0.5, fixed=TRUE)\"],\n      \"rationale\": \"This adds a clustering term to test whether closure is lower than the degree structure alone would produce. Almost no triangles are observed, so the term is expected to be null or negative, and it can be dropped if it degrades fit or convergence.\"\n    },\n    {\n      \"rank\": 3,\n      \"terms\": [\"edges\"],\n      \"rationale\": \"This Bernoulli baseline serves as a null comparison, since the attribute evidence is nearly at chance.\"\n    }\n  ]\n}",
+ "parsed": {
+  "network_summary": "A connected, sparse undirected lunch network of 120 employees (183 edges, density about 0.026, degrees 1-6, mean 3.05) with almost no triangles and no sign of homophily on the randomly assigned attributes.",
+  "hypotheses": [
+   {
+    "mechanism": "Baseline sparse tie formation: lunch partnerships are rare, with an average of about 3 per person.",
+    "evidence_keys": [
+     "basic.density",
+     "basic.edges",
+     "basic.nodes",
+     "structural.degree.mean"
+    ],
+    "evidence": "Density is 0.0256 with 183 edges among 120 nodes and mean degree 3.05, so a baseline edge term is needed.",
+    "term": "edges",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Degree regulation: lunch group size is constrained, so degrees are more homogeneous than in a random graph (no hubs, no isolates).",
+    "evidence_keys": [
+     "structural.degree.cv",
+     "structural.degree.max",
+     "structural.degree.min",
+     "structural.degree.sd",
+     "basic.isolates"
+    ],
+    "evidence": "Degree CV is 0.35, SD 1.07, min 1 and max 6, with 0 isolates. The distribution is narrow and has no hubs, which suggests a degree-distribution effect.",
+    "term": "gwdegree(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Triadic closure is essentially absent: lunch partners of a person do not tend to lunch with each other, so no clustering term is warranted. A negative or null gwesp effect is possible, which makes this a low-confidence check.",
+    "evidence_keys": [
+     "structural.closure.global_transitivity_undirected_collapse",
+     "structural.closure.triangle_count_undirected_collapse",
+     "structural.closure.average_local_transitivity_undirected_collapse"
+    ],
+    "evidence": "There is 1 triangle, global transitivity is 0.0068 and average local transitivity is 0.0042. These are extremely low, and for a sparse graph with 183 edges they are near or below random expectation.",
+    "term": "gwesp(decay=0.5, fixed=TRUE)",
+    "confidence": "low"
+   },
+   {
+    "mechanism": "Locker-zone homophily is weak or absent. The zones were assigned by lottery, so shared zone should not drive lunch ties. This is a low-confidence check only.",
+    "evidence_keys": [
+     "attributes.node.locker_zone.observed_to_chance_ratio",
+     "attributes.node.locker_zone.within_group_edge_fraction",
+     "attributes.node.locker_zone.expected_chance_within_group_baseline",
+     "domain_description"
+    ],
+    "evidence": "The within-group edge fraction is 0.295 against a chance baseline of 0.328, a ratio of 0.90. The domain description says zones are assigned by lottery.",
+    "term": "nodematch(\"locker_zone\")",
+    "confidence": "low"
+   }
+  ],
+  "specifications": [
+   {
+    "rank": 1,
+    "terms": [
+     "edges",
+     "gwdegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "This is the most parsimonious model supported by the evidence. It has a baseline density and a degree-distribution effect for the narrow degree range. All the attributes are random or meaningless by the domain description, and they show no homophily, so they are excluded."
+   },
+   {
+    "rank": 2,
+    "terms": [
+     "edges",
+     "gwdegree(decay=0.5, fixed=TRUE)",
+     "gwesp(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "This adds a clustering term to test whether closure is lower than the degree structure alone would produce. Almost no triangles are observed, so the term is expected to be null or negative, and it can be dropped if it degrades fit or convergence."
+   },
+   {
+    "rank": 3,
+    "terms": [
+     "edges"
+    ],
+    "rationale": "This Bernoulli baseline serves as a null comparison, since the attribute evidence is nearly at chance."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 2077,
+  "completion_tokens": 1410,
+  "reasoning_tokens": 0,
+  "total_tokens": 3487,
+  "cost_usd": 0.018254
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 9.401633739471436
+  }
+ ],
+ "seconds": 9.40182638168335,
+ "prompt_sha256": "ddbca7b2e859d68789d015789fc11b670ccde2df28a41027f1050622c861725c"
+}

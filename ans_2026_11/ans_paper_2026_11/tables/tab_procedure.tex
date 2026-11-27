@@ -1,0 +1,24 @@
+\begin{table}[t]
+\caption{The Forge search procedure}\label{tab:procedure}
+\small
+\begin{tabular}{rp{0.86\textwidth}}
+\toprule
+\multicolumn{2}{l}{\textbf{Input:} network $(G,x)$; domain description $Q$; term library $U(G,x)$; budget of $B$ fits} \\
+\multicolumn{2}{l}{\textbf{Output:} reported specification $\hat M$, its interpretation $I$ and search history $H$} \\
+\midrule
+1 & \emph{Stage I.} $\mathcal{C}\leftarrow\mathrm{Propose}(Q,\ \text{summaries of }G\text{ and }x,\ U)$: one to three specifications in order of preference \\
+2 & \emph{Stage II.} For each $M\in\mathcal{C}$ with $M\in\Omega(G,x)$: $D_M\leftarrow\mathrm{Eval}(M)$, which counts as one fit \\
+3 & $M_0\leftarrow$ best-ranked usable model among those fitted; if there is none, fit the model with \texttt{edges} only \\
+4 & \emph{Stage III.} While fewer than $B$ fits have been used, with state $S_t=(M_t,D_t,H_t)$: \\
+5 & \quad $(a_1,a_2,a_3)\leftarrow\mathrm{Edit}(Q,G,x,S_t)$: three one-term edits (add, remove or replace) in order of preference \\
+6 & \quad $M'\leftarrow$ $M_t$ changed by the first edit that gives a specification in $\Omega(G,x)$ not fitted before; if no edit does, return the reasons to the language model (the run stops after three such replies in a row) \\
+7 & \quad $D'\leftarrow\mathrm{Eval}(M')$, which counts as one fit \\
+8 & \quad If $M'$ ranks above $M_t$: $(M_{t+1},D_{t+1})\leftarrow(M',D')$; otherwise $(M_{t+1},D_{t+1})\leftarrow(M_t,D_t)$ \\
+9 & \quad $H_{t+1}\leftarrow H_t\cup\{(M',D')\}$ \\
+10 & $\hat M\leftarrow$ best-ranked model among those fitted \\
+11 & \emph{Stage IV.} $I\leftarrow\mathrm{Interpret}(Q,\ \hat M,\ \hat\theta,\ \text{attribute coding},\ \text{adequacy of }\hat M)$: technical interpretation and plain-language summary \\
+12 & Return $\hat M$, $I$ and $H$ \\
+\botrule
+\end{tabular}
+\footnotetext{Propose, Edit and Interpret are calls to the language model. Eval fits a specification and applies the checks of Section~\ref{sec:evaluation}. Models are ranked by the rule of Section~\ref{sec:ranking}.}
+\end{table}

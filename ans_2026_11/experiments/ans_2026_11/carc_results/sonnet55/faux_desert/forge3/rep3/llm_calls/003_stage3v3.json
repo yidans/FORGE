@@ -1,0 +1,64 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "Propose guarded ERGM edits and return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "You are the Stage-III refinement component of FORGE. The aim is a network formation theory for this system, written as an ERGM: a set of mechanisms that reproduces the observed network and is the best-supported such account, with no unsupported mechanisms.\n\nHow models are judged (by statistical tools, never by you):\n1. A model must be estimable, its estimation must converge, and its simulated density must be within 25% of the observed density; otherwise it is discarded.\n2. Adequacy: a simulation-based goodness-of-fit test on the degree, shared-partner and geodesic-distance distributions. The model is adequate when the test does not reject it (GOF p >= 0.05).\n3. An adequate model always beats an inadequate one. Of two inadequate models, the one with the smaller worst standardized residual (max |z|) wins. Of two adequate models, the one with the lower BIC wins.\nThe current model is replaced only by a model that wins under these rules.\n\nDataset: faux_desert\n\nDomain description: Nodes are students in a model-based school friendship network covering grades 7 to 12 and a directed edge i->j records that student i nominates student j as a friend. Grade, race, and sex are observed student attributes.\n\nObserved network evidence:\n{\"basic\": {\"density\": 0.03870569564450714, \"directed\": true, \"edges\": 439, \"isolates\": 7, \"nodes\": 107}, \"structural\": {\"closure\": {\"average_local_transitivity_undirected_collapse\": 0.2297496636281682, \"global_transitivity_undirected_collapse\": 0.26553468208092484, \"triangle_count_undirected_collapse\": 245}, \"components\": {\"count\": 9, \"largest_fraction\": 0.9158878504672897}, \"degree\": {\"cv\": 0.6776510745646147, \"max\": 21, \"mean\": 8.205607476635514, \"median\": 8, \"min\": 0, \"sd\": 5.560538723997492}, \"directed\": {\"indegree\": {\"cv\": 0.6737111811758653, \"max\": 10, \"mean\": 4.102803738317757, \"sd\": 2.7641047526748115}, \"outdegree\": {\"cv\": 0.8124840612215931, \"max\": 11, \"mean\": 4.102803738317757, \"sd\": 3.3334626437035455}, \"reciprocity_edge_fraction\": 0.4145785876993166}}}\n\nAvailable attributes and dyadic covariates:\n{\"excluded_nonstructural_fields\": [], \"node\": {\"grade\": {\"expected_chance_within_group_baseline\": 0.16363956974078644, \"known_count\": 107, \"level_count\": 6, \"levels\": [{\"count\": 22, \"level\": \"7\"}, {\"count\": 21, \"level\": \"10\"}, {\"count\": 19, \"level\": \"12\"}, {\"count\": 16, \"level\": \"9\"}, {\"count\": 15, \"level\": \"8\"}, {\"count\": 14, \"level\": \"11\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 4.468401441363602, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.7312072892938497}, \"race\": {\"expected_chance_within_group_baseline\": 0.7751719273496738, \"known_count\": 107, \"level_count\": 5, \"levels\": [{\"count\": 94, \"level\": \"W\"}, {\"count\": 7, \"level\": \"O\"}, {\"count\": 3, \"level\": \"H\"}, {\"count\": 2, \"level\": \"B\"}, {\"count\": 1, \"level\": \"A\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 1.0784586733435448, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.835990888382688}, \"sex\": {\"expected_chance_within_group_baseline\": 0.4953271028037383, \"known_count\": 107, \"level_count\": 2, \"levels\": [{\"count\": 54, \"level\": \"2\"}, {\"count\": 53, \"level\": \"1\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 1.1496969957450467, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.5694760820045558}}, \"ordinal_attributes\": [\"grade\"], \"usable_edge_covariates\": [], \"usable_node_covariates\": [\"grade\", \"race\", \"sex\"]}\n\nFormation mechanisms hypothesised in Stage I:\n- Reciprocity: students tend to return friendship nominations.: mutual\n- Grade homophily: students nominate peers in their own grade because of shared classes and school structure.: nodematch(\"grade\")\n- Triadic closure: friends of friends become friends, giving local clustering beyond what density implies.: gwesp(decay=0.5, fixed=TRUE)\n- Mild sex homophily: same-sex nominations are slightly more common than chance.: nodematch(\"sex\")\n- Heterogeneous popularity (indegree): some students receive more nominations than others.: gwidegree(decay=0.5, fixed=TRUE)\n- Heterogeneous activity (outdegree): students differ in how many friends they nominate.: gwodegree(decay=0.5, fixed=TRUE)\n- Race homophily is weak and mostly reflects the large White majority, so it is a secondary effect.: nodematch(\"race\")\n- Grade proximity: nominations decay with grade distance, so adjacent grades are more likely to be linked than distant ones.: absdiff(\"grade\")\n\nCURRENT MODEL (6 terms, limit 8): edges + gwesp(decay=0.5, fixed=TRUE) + mutual + nodematch(\"grade\") + nodematch(\"sex\") + absdiff(\"grade\")\nStatus: [ADEQUATE; GOF p=0.23; max|z|=3.12; BIC=2634.5]\n\nFitted coefficients of the current model:\nedges: estimate=-3.7123, se=0.1766, estimate/se=-21.02\ngwesp.OTP.fixed.0.5: estimate=+0.7886, se=0.0589, estimate/se=+13.39\nmutual: estimate=+1.6416, se=0.1907, estimate/se=+8.61\nnodematch.grade: estimate=+0.4160, se=0.1678, estimate/se=+2.48\nnodematch.sex: estimate=+0.1936, se=0.0802, estimate/se=+2.41\nabsdiff.grade: estimate=-0.5961, se=0.1011, estimate/se=-5.90\n\nGoodness-of-fit residuals of the current model, by statistic family (positive z: the observed network has more of this than the model simulates):\n[ideg] largest |z| = 3.04\n  2: observed=6, simulated_mean=18, z=-3.04\n  5: observed=13, simulated_mean=9.71, z=+1.14\n  10: observed=4, simulated_mean=2.28, z=+1.11\n  9: observed=5, simulated_mean=3.05, z=+1.08\n[odeg] largest |z| = 3.12\n  0: observed=20, simulated_mean=8.94, z=+3.12\n  2: observed=7, simulated_mean=18.5, z=-2.65\n  11: observed=5, simulated_mean=1.59, z=+2.17\n  8: observed=8, simulated_mean=4.08, z=+1.95\n[espart] largest |z| = 2.54\n  .OTP1: observed=157, simulated_mean=107, z=+2.54\n  .OTP2: observed=101, simulated_mean=74.6, z=+1.62\n  .OTP0: observed=131, simulated_mean=152, z=-1.42\n  .OTP5: observed=1, simulated_mean=7.03, z=-1.12\n[dist] largest |z| = 2.77\n  6: observed=370, simulated_mean=1.06e+03, z=-2.77\n  5: observed=1217, simulated_mean=1.79e+03, z=-2.52\n  7: observed=93, simulated_mean=490, z=-1.82\n  Inf: observed=3636, simulated_mean=2.31e+03, z=+1.76\n\nEvery model evaluated so far in this search (never propose any of these again):\n#1 [not adequate; GOF p=0.02; max|z|=4.72; BIC=2688.7] edges + gwesp(decay=0.5, fixed=TRUE) + mutual + gwidegree(decay=0.5, fixed=TRUE) + gwodegree(decay=0.5, fixed=TRUE) + nodematch(\"grade\") + nodematch(\"sex\")\n#2 [ADEQUATE; GOF p=0.23; max|z|=3.12; BIC=2634.5] edges + gwesp(decay=0.5, fixed=TRUE) + mutual + nodematch(\"grade\") + nodematch(\"sex\") + absdiff(\"grade\")   <-- CURRENT MODEL\n#3 [ADEQUATE; GOF p=0.78; max|z|=2.03; BIC=2673.4] edges + gwesp(decay=0.25, fixed=TRUE) + mutual + gwodegree(decay=0.5, fixed=TRUE) + nodematch(\"grade\") + nodematch(\"race\") + nodematch(\"sex\")\n#4 [NOT_CONVERGED] edges + gwesp(decay=0.5, fixed=TRUE) + mutual + gwodegree(decay=0.5, fixed=TRUE) + nodematch(\"grade\") + nodematch(\"sex\") + absdiff(\"grade\")\n\nThe current model IS adequate, so the task is now support and parsimony (lower BIC):\n- add a substantively plausible mechanism that the domain description or the attribute and dyadic-covariate evidence points to and that the model does not yet represent; such effects can carry large likelihood gains that the structural goodness-of-fit statistics cannot see; or\n- remove or replace a term whose |estimate/se| is small, since BIC charges for every term that is not pulling its weight.\n\nAlso: learn from the evaluated models above (which terms helped, which made estimation fail); when the model is at the term limit use replace or remove; prefer mechanisms that are substantively plausible for this domain and do not add a term only because it is available.\n\nAdmissible exact terms:\nedges\ngwesp(decay=0.25, fixed=TRUE)\ngwdsp(decay=0.25, fixed=TRUE)\ngwesp(decay=0.5, fixed=TRUE)\ngwdsp(decay=0.5, fixed=TRUE)\nmutual\ngwidegree(decay=0.25, fixed=TRUE)\ngwodegree(decay=0.25, fixed=TRUE)\ngwidegree(decay=0.5, fixed=TRUE)\ngwodegree(decay=0.5, fixed=TRUE)\nttriple\nctriple\nnodematch(\"grade\")\nnodeifactor(\"grade\")\nnodeofactor(\"grade\")\nnodemix(\"grade\")\nnodematch(\"race\")\nnodeifactor(\"race\")\nnodeofactor(\"race\")\nnodematch(\"sex\")\nnodeifactor(\"sex\")\nnodeofactor(\"sex\")\nnodemix(\"sex\")\ngwesp(decay=1, fixed=TRUE)\ngwdsp(decay=1, fixed=TRUE)\ngwidegree(decay=1, fixed=TRUE)\ngwodegree(decay=1, fixed=TRUE)\nisolates\nidegree(0)\nodegree(0)\ntwopath\ndgwesp(decay=0.5, fixed=TRUE, type=\"ITP\")\ndgwesp(decay=0.5, fixed=TRUE, type=\"OSP\")\ndgwesp(decay=0.5, fixed=TRUE, type=\"ISP\")\nnodematch(\"grade\", diff=TRUE)\nnodematch(\"race\", diff=TRUE)\nnodematch(\"sex\", diff=TRUE)\nabsdiff(\"grade\")\n\nPropose three different single edits of the CURRENT MODEL, ordered from most to least promising. Each edit adds one term, removes one term, or replaces one term. Never remove edges. Never include two decay settings from the same geometrically weighted family, or two nodematch variants of the same attribute.\n\nReturn JSON only: {\"diagnosis\":\"one or two sentences on what the current theory fails to explain or which part of it is unsupported\",\"edits\":[{\"edit_type\":\"add|remove|replace\",\"term_removed\":null,\"term_added\":null,\"rationale\":\"brief reason\"}]}"
+  }
+ ],
+ "settings": {
+  "model": "anthropic/claude-sonnet-5.5",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 3003
+ },
+ "parameters_dropped": [],
+ "model_returned": "anthropic/claude-sonnet-5.5",
+ "provider": "Claude Platform on AWS",
+ "response_id": "gen-1794957701-ODD8ezTYwBibwlyhmRiN",
+ "content": "{\"diagnosis\":\"The current model is adequate, but it under-represents outdegree heterogeneity: 20 students nominate nobody versus about 9 simulated, and degree 2 is over-simulated. Nodematch(grade) is also partly redundant with absdiff(grade), and its estimate/se of 2.48 is marginal for the BIC cost.\",\"edits\":[{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"odegree(0)\",\"rationale\":\"Targets the largest residual (outdegree 0, z=+3.12) with a single term. It captures students who nominate no one, such as non-respondents, without the gwodegree term that failed to converge in model #4.\"},{\"edit_type\":\"remove\",\"term_removed\":\"nodematch(\\\"grade\\\")\",\"term_added\":null,\"rationale\":\"Absdiff(grade) already encodes grade-based sorting, and the nodematch(grade) estimate is marginal (estimate/se 2.48). Dropping it saves BIC penalty for a small likelihood loss.\"},{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"gwodegree(decay=1, fixed=TRUE)\",\"rationale\":\"Heterogeneous nomination activity is hypothesised and the outdegree tails are misfit (0 and 11). The decay=1 setting is smoother than the 0.5 version that failed to converge with this model, so it may estimate more stably.\"}]}",
+ "parsed": {
+  "diagnosis": "The current model is adequate, but it under-represents outdegree heterogeneity: 20 students nominate nobody versus about 9 simulated, and degree 2 is over-simulated. Nodematch(grade) is also partly redundant with absdiff(grade), and its estimate/se of 2.48 is marginal for the BIC cost.",
+  "edits": [
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "odegree(0)",
+    "rationale": "Targets the largest residual (outdegree 0, z=+3.12) with a single term. It captures students who nominate no one, such as non-respondents, without the gwodegree term that failed to converge in model #4."
+   },
+   {
+    "edit_type": "remove",
+    "term_removed": "nodematch(\"grade\")",
+    "term_added": null,
+    "rationale": "Absdiff(grade) already encodes grade-based sorting, and the nodematch(grade) estimate is marginal (estimate/se 2.48). Dropping it saves BIC penalty for a small likelihood loss."
+   },
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "gwodegree(decay=1, fixed=TRUE)",
+    "rationale": "Heterogeneous nomination activity is hypothesised and the outdegree tails are misfit (0 and 11). The decay=1 setting is smoother than the 0.5 version that failed to converge with this model, so it may estimate more stably."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 4132,
+  "completion_tokens": 1085,
+  "reasoning_tokens": 616,
+  "total_tokens": 5217,
+  "cost_usd": 0.019114
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 8.949446678161621
+  }
+ ],
+ "seconds": 8.950161457061768,
+ "prompt_sha256": "7a792ec8571b780b23ad82def5dda2420ca100e60c54a384366fe51aa6b37cb5"
+}

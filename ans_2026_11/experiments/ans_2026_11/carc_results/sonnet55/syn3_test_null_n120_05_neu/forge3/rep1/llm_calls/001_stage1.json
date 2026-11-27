@@ -1,0 +1,134 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are FORGE Stage I. Infer plausible network-formation mechanisms from the supplied domain context and observed network evidence, map them to admissible ERGM terms, and construct parsimonious candidate specifications. Return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "Dataset:\nnetwork_50896\n\nDomain description:\nNodes are synthetic actors and an undirected edge represents a binary relation between two actors. Each actor has two categorical labels (group, team) and two numeric attributes (x, score). Only graph-derived evidence and the displayed actor attributes are supplied.\n\nObserved network evidence:\n{\n  \"basic\": {\n    \"density\": 0.033473389355742296,\n    \"directed\": false,\n    \"edges\": 239,\n    \"isolates\": 1,\n    \"nodes\": 120\n  },\n  \"structural\": {\n    \"closure\": {\n      \"average_local_transitivity_undirected_collapse\": 0.04137445887445887,\n      \"global_transitivity_undirected_collapse\": 0.03556034482758621,\n      \"triangle_count_undirected_collapse\": 11\n    },\n    \"components\": {\n      \"count\": 2,\n      \"largest_fraction\": 0.9916666666666667\n    },\n    \"degree\": {\n      \"cv\": 0.47719651437437705,\n      \"max\": 11,\n      \"mean\": 3.983333333333333,\n      \"median\": 4,\n      \"min\": 0,\n      \"sd\": 1.900832782257935\n    }\n  }\n}\n\nAvailable node/edge attributes:\n{\n  \"excluded_nonstructural_fields\": [],\n  \"node\": {\n    \"group\": {\n      \"expected_chance_within_group_baseline\": 0.24369747899159663,\n      \"known_count\": 120,\n      \"level_count\": 4,\n      \"levels\": [\n        {\n          \"count\": 30,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"3\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"4\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 1.0473236185254653,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.25523012552301255\n    },\n    \"score\": {\n      \"known_count\": 120,\n      \"max\": 2.49,\n      \"mean\": -0.11733333333333333,\n      \"median\": -0.155,\n      \"min\": -2.51,\n      \"missing_count\": 0,\n      \"sd\": 1.022185608080522,\n      \"type\": \"numeric\"\n    },\n    \"team\": {\n      \"expected_chance_within_group_baseline\": 0.3277310924369748,\n      \"known_count\": 120,\n      \"level_count\": 3,\n      \"levels\": [\n        {\n          \"count\": 40,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"3\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 1.174552086685978,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.38493723849372385\n    },\n    \"x\": {\n      \"known_count\": 120,\n      \"max\": 3.19,\n      \"mean\": -0.06250000000000003,\n      \"median\": -0.105,\n      \"min\": -2.2,\n      \"missing_count\": 0,\n      \"sd\": 1.0270134968388078,\n      \"type\": \"numeric\"\n    }\n  },\n  \"usable_edge_covariates\": [],\n  \"usable_node_covariates\": [\n    \"group\",\n    \"score\",\n    \"team\",\n    \"x\"\n  ]\n}\n\nAdmissible exact ERGM terms:\n[\n  \"edges\",\n  \"gwesp(decay=0.5, fixed=TRUE)\",\n  \"gwesp(decay=0.25, fixed=TRUE)\",\n  \"gwdsp(decay=0.5, fixed=TRUE)\",\n  \"gwdegree(decay=0.5, fixed=TRUE)\",\n  \"gwdegree(decay=0.25, fixed=TRUE)\",\n  \"nodematch(\\\"group\\\")\",\n  \"absdiff(\\\"score\\\")\",\n  \"nodecov(\\\"score\\\")\",\n  \"nodematch(\\\"team\\\")\",\n  \"absdiff(\\\"x\\\")\",\n  \"nodecov(\\\"x\\\")\"\n]\n\nFirst identify plausible formation mechanisms.\n\nFor every proposed mechanism:\n1. state the mechanism;\n2. cite the exact observed evidence that motivates it;\n3. provide the context-field keys used as evidence;\n4. translate the mechanism into one exact admissible ERGM term.\n\nThen construct 1--3 candidate ERGM specifications.\n\nRules:\n- every specification must include edges;\n- only use exact terms from the admissible universe;\n- do not invent attributes;\n- do not infer a mechanism solely because a corresponding ERGM term is available;\n- prefer mechanisms supported by domain context or observed network evidence;\n- avoid redundant terms;\n- use at most eight terms in a specification;\n- order specifications from most to least preferred.\n\nEvidence-key rules:\n- use dot-separated paths rooted at domain_description, basic, structural, or attributes;\n- every evidence_keys entry must resolve to a real field in the supplied context;\n- cite observed values faithfully; do not fabricate or alter numerical evidence.\n\nReturn exactly one JSON object with this schema (the ellipses describe values and\nare not literal output):\n\n{\n  \"network_summary\": \"one-sentence understanding of the network\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"...\",\n      \"evidence_keys\": [\n        \"...\"\n      ],\n      \"evidence\": \"...\",\n      \"term\": \"...\",\n      \"confidence\": \"high|medium|low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"...\"\n      ],\n      \"rationale\": \"...\"\n    }\n  ]\n}"
+  }
+ ],
+ "settings": {
+  "model": "anthropic/claude-sonnet-5.5",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1001
+ },
+ "parameters_dropped": [],
+ "model_returned": "anthropic/claude-sonnet-5.5",
+ "provider": "Claude Platform on AWS",
+ "response_id": "gen-1794959004-AnjtA77X7BIPOrm6V2bs",
+ "content": "{\n  \"network_summary\": \"A sparse, nearly connected undirected network of 120 actors (239 edges, density about 0.033) with low clustering, fairly homogeneous degrees (mean about 3.98, max 11), and mild homophily on team and, more weakly, on group.\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"Team homophily: actors in the same team are somewhat more likely to be tied than chance.\",\n      \"evidence_keys\": [\n        \"attributes.node.team.within_group_edge_fraction\",\n        \"attributes.node.team.expected_chance_within_group_baseline\",\n        \"attributes.node.team.observed_to_chance_ratio\"\n      ],\n      \"evidence\": \"The within-team edge fraction is 0.385 against a chance baseline of 0.328, a ratio of 1.17.\",\n      \"term\": \"nodematch(\\\"team\\\")\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Group homophily: a weak tendency toward same-group ties.\",\n      \"evidence_keys\": [\n        \"attributes.node.group.within_group_edge_fraction\",\n        \"attributes.node.group.expected_chance_within_group_baseline\",\n        \"attributes.node.group.observed_to_chance_ratio\"\n      ],\n      \"evidence\": \"The within-group edge fraction is 0.255 against a chance baseline of 0.244, a ratio of 1.05. This is close to chance, so the evidence is weak.\",\n      \"term\": \"nodematch(\\\"group\\\")\",\n      \"confidence\": \"low\"\n    },\n    {\n      \"mechanism\": \"Degree regulation: degrees are concentrated around the mean with few hubs and a single isolate, so degree dispersion is lower than in a hub-dominated network.\",\n      \"evidence_keys\": [\n        \"structural.degree.cv\",\n        \"structural.degree.mean\",\n        \"structural.degree.max\",\n        \"structural.degree.sd\"\n      ],\n      \"evidence\": \"Degree CV is 0.477, mean 3.98, SD 1.90, max 11 and median 4, which indicates a narrow degree distribution.\",\n      \"term\": \"gwdegree(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Local triadic closure: edge-wise shared partners may make ties slightly more likely. The observed clustering is low, so this is a weak mechanism and the term mainly checks whether closure exceeds what density alone implies.\",\n      \"evidence_keys\": [\n        \"structural.closure.global_transitivity_undirected_collapse\",\n        \"structural.closure.triangle_count_undirected_collapse\",\n        \"basic.density\"\n      ],\n      \"evidence\": \"Global transitivity is 0.0356 with 11 triangles at density 0.0335. Transitivity is only slightly above density, so closure is modest.\",\n      \"term\": \"gwesp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"low\"\n    },\n    {\n      \"mechanism\": \"Similarity on the numeric attribute x may shape ties. No direct evidence supports this; the term is included only as a cautious check on a displayed attribute.\",\n      \"evidence_keys\": [\n        \"attributes.node.x.sd\",\n        \"attributes.node.x.mean\"\n      ],\n      \"evidence\": \"x has mean -0.0625 and SD 1.03, so it varies enough for similarity effects to be estimable. No edge-level evidence of an effect is supplied.\",\n      \"term\": \"absdiff(\\\"x\\\")\",\n      \"confidence\": \"low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"nodematch(\\\"team\\\")\",\n        \"nodematch(\\\"group\\\")\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\",\n        \"gwesp(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Captures the attribute homophily that is visible in the evidence (team more than group), the narrow degree distribution, and modest closure, while remaining parsimonious.\"\n    },\n    {\n      \"rank\": 2,\n      \"terms\": [\n        \"edges\",\n        \"nodematch(\\\"team\\\")\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"A minimal model with only the best-supported attribute effect and degree-distribution control, as a baseline.\"\n    },\n    {\n      \"rank\": 3,\n      \"terms\": [\n        \"edges\",\n        \"nodematch(\\\"team\\\")\",\n        \"nodematch(\\\"group\\\")\",\n        \"absdiff(\\\"x\\\")\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Adds a numeric-similarity check on x to the homophily and degree structure, and omits closure given the low observed clustering.\"\n    }\n  ]\n}",
+ "parsed": {
+  "network_summary": "A sparse, nearly connected undirected network of 120 actors (239 edges, density about 0.033) with low clustering, fairly homogeneous degrees (mean about 3.98, max 11), and mild homophily on team and, more weakly, on group.",
+  "hypotheses": [
+   {
+    "mechanism": "Team homophily: actors in the same team are somewhat more likely to be tied than chance.",
+    "evidence_keys": [
+     "attributes.node.team.within_group_edge_fraction",
+     "attributes.node.team.expected_chance_within_group_baseline",
+     "attributes.node.team.observed_to_chance_ratio"
+    ],
+    "evidence": "The within-team edge fraction is 0.385 against a chance baseline of 0.328, a ratio of 1.17.",
+    "term": "nodematch(\"team\")",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Group homophily: a weak tendency toward same-group ties.",
+    "evidence_keys": [
+     "attributes.node.group.within_group_edge_fraction",
+     "attributes.node.group.expected_chance_within_group_baseline",
+     "attributes.node.group.observed_to_chance_ratio"
+    ],
+    "evidence": "The within-group edge fraction is 0.255 against a chance baseline of 0.244, a ratio of 1.05. This is close to chance, so the evidence is weak.",
+    "term": "nodematch(\"group\")",
+    "confidence": "low"
+   },
+   {
+    "mechanism": "Degree regulation: degrees are concentrated around the mean with few hubs and a single isolate, so degree dispersion is lower than in a hub-dominated network.",
+    "evidence_keys": [
+     "structural.degree.cv",
+     "structural.degree.mean",
+     "structural.degree.max",
+     "structural.degree.sd"
+    ],
+    "evidence": "Degree CV is 0.477, mean 3.98, SD 1.90, max 11 and median 4, which indicates a narrow degree distribution.",
+    "term": "gwdegree(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Local triadic closure: edge-wise shared partners may make ties slightly more likely. The observed clustering is low, so this is a weak mechanism and the term mainly checks whether closure exceeds what density alone implies.",
+    "evidence_keys": [
+     "structural.closure.global_transitivity_undirected_collapse",
+     "structural.closure.triangle_count_undirected_collapse",
+     "basic.density"
+    ],
+    "evidence": "Global transitivity is 0.0356 with 11 triangles at density 0.0335. Transitivity is only slightly above density, so closure is modest.",
+    "term": "gwesp(decay=0.5, fixed=TRUE)",
+    "confidence": "low"
+   },
+   {
+    "mechanism": "Similarity on the numeric attribute x may shape ties. No direct evidence supports this; the term is included only as a cautious check on a displayed attribute.",
+    "evidence_keys": [
+     "attributes.node.x.sd",
+     "attributes.node.x.mean"
+    ],
+    "evidence": "x has mean -0.0625 and SD 1.03, so it varies enough for similarity effects to be estimable. No edge-level evidence of an effect is supplied.",
+    "term": "absdiff(\"x\")",
+    "confidence": "low"
+   }
+  ],
+  "specifications": [
+   {
+    "rank": 1,
+    "terms": [
+     "edges",
+     "nodematch(\"team\")",
+     "nodematch(\"group\")",
+     "gwdegree(decay=0.5, fixed=TRUE)",
+     "gwesp(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Captures the attribute homophily that is visible in the evidence (team more than group), the narrow degree distribution, and modest closure, while remaining parsimonious."
+   },
+   {
+    "rank": 2,
+    "terms": [
+     "edges",
+     "nodematch(\"team\")",
+     "gwdegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "A minimal model with only the best-supported attribute effect and degree-distribution control, as a baseline."
+   },
+   {
+    "rank": 3,
+    "terms": [
+     "edges",
+     "nodematch(\"team\")",
+     "nodematch(\"group\")",
+     "absdiff(\"x\")",
+     "gwdegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Adds a numeric-similarity check on x to the homophily and degree structure, and omits closure given the low observed clustering."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 1974,
+  "completion_tokens": 1641,
+  "reasoning_tokens": 0,
+  "total_tokens": 3615,
+  "cost_usd": 0.020358
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 10.15112018585205
+  }
+ ],
+ "seconds": 10.152220249176025,
+ "prompt_sha256": "1d422024052bc504d065ff742db56fd7b55d2c5a222f731294af34101ef235db"
+}

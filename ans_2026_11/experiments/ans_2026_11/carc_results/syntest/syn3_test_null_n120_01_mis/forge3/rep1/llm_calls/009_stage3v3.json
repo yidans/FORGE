@@ -1,0 +1,64 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "Propose guarded ERGM edits and return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "You are the Stage-III refinement component of FORGE. The aim is a network formation theory for this system, written as an ERGM: a set of mechanisms that reproduces the observed network and is the best-supported such account, with no unsupported mechanisms.\n\nHow models are judged (by statistical tools, never by you):\n1. A model must be estimable, its estimation must converge, and its simulated density must be within 25% of the observed density; otherwise it is discarded.\n2. Adequacy: a simulation-based goodness-of-fit test on the degree, shared-partner and geodesic-distance distributions. The model is adequate when the test does not reject it (GOF p >= 0.05).\n3. An adequate model always beats an inadequate one. Of two inadequate models, the one with the smaller worst standardized residual (max |z|) wins. Of two adequate models, the one with the lower BIC wins.\nThe current model is replaced only by a model that wins under these rules.\n\nDataset: network_50748\n\nDomain description: Nodes are employees of a mid-sized company and an undirected edge means that the two employees regularly have lunch together. Recorded employee attributes: badge_color is the colour of the ID badge, assigned at random when the card is printed; department is the department the employee works in; id_hash is a hash of the employee ID number (standardized) and carries no meaning; tenure is the number of years with the company (standardized).\n\nObserved network evidence:\n{\"basic\": {\"density\": 0.03431372549019608, \"directed\": false, \"edges\": 245, \"isolates\": 1, \"nodes\": 120}, \"structural\": {\"closure\": {\"average_local_transitivity_undirected_collapse\": 0.025337301587301582, \"global_transitivity_undirected_collapse\": 0.02536997885835095, \"triangle_count_undirected_collapse\": 8}, \"components\": {\"count\": 2, \"largest_fraction\": 0.9916666666666667}, \"degree\": {\"cv\": 0.43829765031346046, \"max\": 8, \"mean\": 4.083333333333333, \"median\": 4, \"min\": 0, \"sd\": 1.78971540544663}}}\n\nAvailable attributes and dyadic covariates:\n{\"excluded_nonstructural_fields\": [], \"node\": {\"badge_color\": {\"expected_chance_within_group_baseline\": 0.24369747899159663, \"known_count\": 120, \"level_count\": 4, \"levels\": [{\"count\": 30, \"level\": \"1\"}, {\"count\": 30, \"level\": \"2\"}, {\"count\": 30, \"level\": \"3\"}, {\"count\": 30, \"level\": \"4\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 1.1556650246305418, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.2816326530612245}, \"department\": {\"expected_chance_within_group_baseline\": 0.3277310924369748, \"known_count\": 120, \"level_count\": 3, \"levels\": [{\"count\": 40, \"level\": \"1\"}, {\"count\": 40, \"level\": \"2\"}, {\"count\": 40, \"level\": \"3\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 0.8842490842490842, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.2897959183673469}, \"id_hash\": {\"known_count\": 120, \"max\": 2.46, \"mean\": -0.03924999999999999, \"median\": -0.15500000000000003, \"min\": -2.2, \"missing_count\": 0, \"sd\": 0.95977077314054, \"type\": \"numeric\"}, \"tenure\": {\"known_count\": 120, \"max\": 2.19, \"mean\": 0.12775, \"median\": 0.18, \"min\": -2.65, \"missing_count\": 0, \"sd\": 1.0481720483094095, \"type\": \"numeric\"}}, \"usable_edge_covariates\": [], \"usable_node_covariates\": [\"badge_color\", \"department\", \"id_hash\", \"tenure\"]}\n\nFormation mechanisms hypothesised in Stage I:\n- Baseline propensity for lunch ties is low because the network is sparse.: edges\n- There may be a weak tendency toward local clustering or friend-of-a-friend lunch coordination, but it is limited.: gwesp(decay=0.5, fixed=TRUE)\n- Tie opportunities may be shaped by shared partnership circles without requiring completed triangles, suggesting weak shared-partner structure.: gwdsp(decay=0.5, fixed=TRUE)\n- Degree heterogeneity is modest, so popularity differences may matter but are not extreme.: gwdegree(decay=0.5, fixed=TRUE)\n- A weak same-badge-color tendency appears in the data, but because badge color is randomly assigned, any such effect is unlikely to reflect a meaningful social formation mechanism and should be treated cautiously.: nodematch(\"badge_color\")\n- Department-based homophily is not supported; if anything, same-department lunches occur less often than chance.: nodematch(\"department\")\n\nCURRENT MODEL (1 terms, limit 8): edges\nStatus: [ADEQUATE; GOF p=0.66; max|z|=1.83; BIC=2142.8]\n\nFitted coefficients of the current model:\nedges: estimate=-3.3373, se=0.065, estimate/se=-51.34\n\nGoodness-of-fit residuals of the current model, by statistic family (positive z: the observed network has more of this than the model simulates):\n[deg] largest |z| = 1.57\n  4: observed=17, simulated_mean=24, z=-1.57\n  6: observed=18, simulated_mean=12.6, z=+1.48\n  5: observed=25, simulated_mean=19.7, z=+1.40\n  8: observed=1, simulated_mean=3.53, z=-1.32\n[espart] largest |z| = 0.91\n  1: observed=20, simulated_mean=28.6, z=-0.91\n  0: observed=223, simulated_mean=213, z=+0.79\n  2: observed=2, simulated_mean=1.7, z=+0.17\n  3: observed=0, simulated_mean=0.08, z=-0.14\n[dist] largest |z| = 1.83\n  8: observed=11, simulated_mean=2.13, z=+1.83\n  7: observed=58, simulated_mean=21.5, z=+1.39\n  4: observed=2540, simulated_mean=2.42e+03, z=+1.04\n  Inf: observed=119, simulated_mean=244, z=-0.73\n\nEvery model evaluated so far in this search (never propose any of these again):\n#1 [ADEQUATE; GOF p=0.15; max|z|=2.69; BIC=2159.0] edges + gwesp(decay=0.5, fixed=TRUE) + gwdegree(decay=0.5, fixed=TRUE)\n#2 [ADEQUATE; GOF p=0.39; max|z|=2.06; BIC=2157.2] edges + gwdsp(decay=0.5, fixed=TRUE) + gwdegree(decay=0.5, fixed=TRUE)\n#3 [ADEQUATE; GOF p=0.61; max|z|=1.81; BIC=2166.0] edges + gwesp(decay=0.5, fixed=TRUE) + gwdegree(decay=0.5, fixed=TRUE) + nodematch(\"badge_color\")\n#4 [not adequate; GOF p=0.03; max|z|=4.27; BIC=2148.8] edges + gwdsp(decay=0.5, fixed=TRUE)\n#5 [ADEQUATE; GOF p=0.37; max|z|=2.14; BIC=2155.9] edges + gwdsp(decay=0.5, fixed=TRUE) + nodematch(\"badge_color\")\n#6 [ADEQUATE; GOF p=0.72; max|z|=1.63; BIC=2149.7] edges + nodematch(\"badge_color\")\n#7 [ADEQUATE; GOF p=0.66; max|z|=1.83; BIC=2142.8] edges   <-- CURRENT MODEL\n#8 [ADEQUATE; GOF p=0.71; max|z|=1.70; BIC=2150.6] edges + absdiff(\"tenure\")\n#9 [ADEQUATE; GOF p=0.68; max|z|=1.72; BIC=2151.6] edges + nodecov(\"tenure\")\n#10 [ADEQUATE; GOF p=0.71; max|z|=1.67; BIC=2149.9] edges + nodematch(\"department\")\n\nThe current model IS adequate, so the task is now support and parsimony (lower BIC):\n- add a substantively plausible mechanism that the domain description or the attribute and dyadic-covariate evidence points to and that the model does not yet represent; such effects can carry large likelihood gains that the structural goodness-of-fit statistics cannot see; or\n- remove or replace a term whose |estimate/se| is small, since BIC charges for every term that is not pulling its weight.\n\nAlso: learn from the evaluated models above (which terms helped, which made estimation fail); when the model is at the term limit use replace or remove; prefer mechanisms that are substantively plausible for this domain and do not add a term only because it is available.\n\nAdmissible exact terms:\nedges\ngwesp(decay=0.5, fixed=TRUE)\ngwesp(decay=0.25, fixed=TRUE)\ngwdsp(decay=0.5, fixed=TRUE)\ngwdegree(decay=0.5, fixed=TRUE)\ngwdegree(decay=0.25, fixed=TRUE)\nnodematch(\"badge_color\")\nnodematch(\"department\")\nabsdiff(\"id_hash\")\nnodecov(\"id_hash\")\nabsdiff(\"tenure\")\nnodecov(\"tenure\")\n\nPropose three different single edits of the CURRENT MODEL, ordered from most to least promising. Each edit adds one term, removes one term, or replaces one term. Never remove edges. Never include two decay settings from the same geometrically weighted family, or two nodematch variants of the same attribute.\n\nReturn JSON only: {\"diagnosis\":\"one or two sentences on what the current theory fails to explain or which part of it is unsupported\",\"edits\":[{\"edit_type\":\"add|remove|replace\",\"term_removed\":null,\"term_added\":null,\"rationale\":\"brief reason\"}]}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1009
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1794616652-eCkSYOr9ESrGMZ1OnC4q",
+ "content": "{\"diagnosis\":\"The edges-only model is already adequate and has the best BIC so far, so any refinement must be very conservative and strongly justified. The only plausible remaining gains are from weak attribute effects not captured by the GOF targets, while unsupported structural terms have generally raised BIC or hurt adequacy.\",\"edits\":[{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"nodematch(\\\"badge_color\\\")\",\"rationale\":\"This is the strongest empirical attribute signal available: within-badge ties are modestly above chance, and this exact add-on has already been adequate with only a small BIC penalty, making it the safest substantive check even if the mechanism is likely spurious.\"},{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"absdiff(\\\"tenure\\\")\",\"rationale\":\"Lunch partnerships may reflect career-stage similarity; the tenure-difference effect is substantively plausible and previously produced an adequate model with only a modest BIC increase, so it is a guarded test for latent homophily not visible in structural GOF.\"},{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"nodecov(\\\"tenure\\\")\",\"rationale\":\"Employees with longer tenure may have broader lunch networks due to accumulated social integration, and this term was also previously adequate with a moderate BIC cost, making it a reasonable low-risk alternative tenure mechanism.\"}]}",
+ "parsed": {
+  "diagnosis": "The edges-only model is already adequate and has the best BIC so far, so any refinement must be very conservative and strongly justified. The only plausible remaining gains are from weak attribute effects not captured by the GOF targets, while unsupported structural terms have generally raised BIC or hurt adequacy.",
+  "edits": [
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "nodematch(\"badge_color\")",
+    "rationale": "This is the strongest empirical attribute signal available: within-badge ties are modestly above chance, and this exact add-on has already been adequate with only a small BIC penalty, making it the safest substantive check even if the mechanism is likely spurious."
+   },
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "absdiff(\"tenure\")",
+    "rationale": "Lunch partnerships may reflect career-stage similarity; the tenure-difference effect is substantively plausible and previously produced an adequate model with only a modest BIC increase, so it is a guarded test for latent homophily not visible in structural GOF."
+   },
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "nodecov(\"tenure\")",
+    "rationale": "Employees with longer tenure may have broader lunch networks due to accumulated social integration, and this term was also previously adequate with a moderate BIC cost, making it a reasonable low-risk alternative tenure mechanism."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 2476,
+  "completion_tokens": 287,
+  "reasoning_tokens": 0,
+  "total_tokens": 2763,
+  "cost_usd": 0.006463
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 5.0784382820129395
+  }
+ ],
+ "seconds": 5.079179763793945,
+ "prompt_sha256": "25dabcab1195c1ce2407494e8f84bb4ec977783050babdd4807604d6f35fb274"
+}

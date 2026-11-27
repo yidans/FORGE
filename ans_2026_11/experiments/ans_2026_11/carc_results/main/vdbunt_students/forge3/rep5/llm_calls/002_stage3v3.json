@@ -1,0 +1,64 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "Propose guarded ERGM edits and return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "You are the Stage-III refinement component of FORGE. The aim is a network formation theory for this system, written as an ERGM: a set of mechanisms that reproduces the observed network and is the best-supported such account, with no unsupported mechanisms.\n\nHow models are judged (by statistical tools, never by you):\n1. A model must be estimable, its estimation must converge, and its simulated density must be within 25% of the observed density; otherwise it is discarded.\n2. Adequacy: a simulation-based goodness-of-fit test on the degree, shared-partner and geodesic-distance distributions. The model is adequate when the test does not reject it (GOF p >= 0.05).\n3. An adequate model always beats an inadequate one. Of two inadequate models, the one with the smaller worst standardized residual (max |z|) wins. Of two adequate models, the one with the lower BIC wins.\nThe current model is replaced only by a model that wins under these rules.\n\nDataset: vdbunt_students\n\nDomain description: Nodes are first-year university students who started the same study together and a directed edge i->j records that, at the last of seven measurement occasions, student i rated the relationship with student j as a friendship or a best friendship. Gender, study program (two-, three-, or four-year), and smoking are observed student attributes.\n\nObserved network evidence:\n{\"basic\": {\"density\": 0.056451612903225805, \"directed\": true, \"edges\": 56, \"isolates\": 1, \"nodes\": 32}, \"structural\": {\"closure\": {\"average_local_transitivity_undirected_collapse\": 0.39218749999999997, \"global_transitivity_undirected_collapse\": 0.3333333333333333, \"triangle_count_undirected_collapse\": 12}, \"components\": {\"count\": 4, \"largest_fraction\": 0.59375}, \"degree\": {\"cv\": 0.6409341438051138, \"max\": 10, \"mean\": 3.5, \"median\": 3, \"min\": 0, \"sd\": 2.243269503317898}, \"directed\": {\"indegree\": {\"cv\": 0.45898247365857076, \"max\": 3, \"mean\": 1.75, \"sd\": 0.8032193289024988}, \"outdegree\": {\"cv\": 1.1148645548414702, \"max\": 8, \"mean\": 1.75, \"sd\": 1.951012970972573}, \"reciprocity_edge_fraction\": 0.5357142857142857}}}\n\nAvailable attributes and dyadic covariates:\n{\"excluded_nonstructural_fields\": [], \"node\": {\"gender\": {\"expected_chance_within_group_baseline\": 0.6129032258064516, \"known_count\": 32, \"level_count\": 2, \"levels\": [{\"count\": 24, \"level\": \"1\"}, {\"count\": 8, \"level\": \"2\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 1.4567669172932332, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.8928571428571429}, \"program\": {\"expected_chance_within_group_baseline\": 0.3629032258064516, \"known_count\": 32, \"level_count\": 3, \"levels\": [{\"count\": 16, \"level\": \"4\"}, {\"count\": 10, \"level\": \"3\"}, {\"count\": 6, \"level\": \"2\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 1.722222222222222, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.625}, \"smoking\": {\"expected_chance_within_group_baseline\": 0.5020161290322581, \"known_count\": 32, \"level_count\": 2, \"levels\": [{\"count\": 19, \"level\": \"2\"}, {\"count\": 13, \"level\": \"1\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 1.6006884681583475, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.8035714285714286}}, \"ordinal_attributes\": [\"program\"], \"usable_edge_covariates\": [], \"usable_node_covariates\": [\"gender\", \"program\", \"smoking\"]}\n\nFormation mechanisms hypothesised in Stage I:\n- Baseline rarity of friendship nominations in a sparse directed network.: edges\n- Reciprocity: students tend to mutually recognize friendships.: mutual\n- Triadic closure: friends of friends tend to become connected.: gwesp(decay=0.5, fixed=TRUE)\n- Gender homophily: students preferentially befriend others of the same gender.: nodematch(\"gender\")\n- Program homophily: students in the same study program preferentially befriend one another.: nodematch(\"program\")\n- Ordinal program similarity: friendship is more likely between students in programs closer in duration.: absdiff(\"program\")\n- Smoking homophily: students preferentially befriend others with the same smoking status.: nodematch(\"smoking\")\n- Heterogeneity in sending activity: some students nominate many more friends than others.: gwodegree(decay=0.5, fixed=TRUE)\n\nCURRENT MODEL (7 terms, limit 8): edges + gwesp(decay=0.5, fixed=TRUE) + mutual + gwodegree(decay=0.5, fixed=TRUE) + nodematch(\"gender\") + nodematch(\"smoking\") + absdiff(\"program\")\nStatus: [not adequate; GOF p=0.05; max|z|=4.71; BIC=366.1]\n\nFitted coefficients of the current model:\nedges: estimate=-4.1386, se=0.5116, estimate/se=-8.09\ngwesp.OTP.fixed.0.5: estimate=+0.3857, se=0.1821, estimate/se=+2.12\nmutual: estimate=+2.8689, se=0.5171, estimate/se=+5.55\ngwodeg.fixed.0.5: estimate=-0.7478, se=0.6024, estimate/se=-1.24\nnodematch.gender: estimate=+0.7191, se=0.3991, estimate/se=+1.80\nnodematch.smoking: estimate=+0.8428, se=0.2798, estimate/se=+3.01\nabsdiff.program: estimate=-0.4445, se=0.1758, estimate/se=-2.53\n\nGoodness-of-fit residuals of the current model, by statistic family (positive z: the observed network has more of this than the model simulates):\n[ideg] largest |z| = 4.71\n  2: observed=16, simulated_mean=5.72, z=+4.71\n  0: observed=2, simulated_mean=9.88, z=-2.10\n  4: observed=0, simulated_mean=1.83, z=-1.17\n  3: observed=5, simulated_mean=3.14, z=+0.94\n[odeg] largest |z| = 1.37\n  8: observed=1, simulated_mean=0.14, z=+1.37\n  1: observed=4, simulated_mean=7.5, z=-1.25\n  2: observed=7, simulated_mean=4.94, z=+1.05\n  5: observed=0, simulated_mean=1.27, z=-0.98\n[espart] largest |z| = 1.43\n  .OTP1: observed=26, simulated_mean=12.3, z=+1.43\n  .OTP3: observed=0, simulated_mean=1.81, z=-0.53\n  .OTP0: observed=26, simulated_mean=29.5, z=-0.51\n  .OTP4: observed=0, simulated_mean=0.37, z=-0.35\n[dist] largest |z| = 0.95\n  4: observed=15, simulated_mean=44.8, z=-0.95\n  5: observed=9, simulated_mean=24.8, z=-0.75\n  3: observed=35, simulated_mean=67, z=-0.74\n  Inf: observed=831, simulated_mean=715, z=+0.71\n\nEvery model evaluated so far in this search (never propose any of these again):\n#1 [DENSITY_REJECT] edges + gwesp(decay=0.5, fixed=TRUE) + mutual + nodematch(\"gender\") + nodematch(\"program\") + nodematch(\"smoking\")\n#2 [not adequate; GOF p=0.05; max|z|=4.71; BIC=366.1] edges + gwesp(decay=0.5, fixed=TRUE) + mutual + gwodegree(decay=0.5, fixed=TRUE) + nodematch(\"gender\") + nodematch(\"smoking\") + absdiff(\"program\")   <-- CURRENT MODEL\n#3 [DENSITY_REJECT] edges + gwesp(decay=0.5, fixed=TRUE) + mutual + gwodegree(decay=0.5, fixed=TRUE) + nodematch(\"gender\") + nodematch(\"program\")\n\nThe current model is NOT adequate, so the task is to explain the structural misfit:\n- find the statistic family with the largest residuals and ask which formation mechanism would generate the structure the model fails to reproduce (for example popularity or activity differences for degree tails, closure or brokerage for shared partners, reach for distances);\n- add a term for that mechanism, or replace a term that represents the wrong version of it;\n- attribute and covariate terms rarely repair a structural misfit on their own.\n\nAlso: learn from the evaluated models above (which terms helped, which made estimation fail); when the model is at the term limit use replace or remove; prefer mechanisms that are substantively plausible for this domain and do not add a term only because it is available.\n\nAdmissible exact terms:\nedges\ngwesp(decay=0.25, fixed=TRUE)\ngwdsp(decay=0.25, fixed=TRUE)\ngwesp(decay=0.5, fixed=TRUE)\ngwdsp(decay=0.5, fixed=TRUE)\nmutual\ngwidegree(decay=0.25, fixed=TRUE)\ngwodegree(decay=0.25, fixed=TRUE)\ngwidegree(decay=0.5, fixed=TRUE)\ngwodegree(decay=0.5, fixed=TRUE)\nttriple\nctriple\nnodematch(\"gender\")\nnodeifactor(\"gender\")\nnodeofactor(\"gender\")\nnodemix(\"gender\")\nnodematch(\"program\")\nnodeifactor(\"program\")\nnodeofactor(\"program\")\nnodemix(\"program\")\nnodematch(\"smoking\")\nnodeifactor(\"smoking\")\nnodeofactor(\"smoking\")\nnodemix(\"smoking\")\ngwesp(decay=1, fixed=TRUE)\ngwdsp(decay=1, fixed=TRUE)\ngwidegree(decay=1, fixed=TRUE)\ngwodegree(decay=1, fixed=TRUE)\nisolates\nidegree(0)\nodegree(0)\ntwopath\ndgwesp(decay=0.5, fixed=TRUE, type=\"ITP\")\ndgwesp(decay=0.5, fixed=TRUE, type=\"OSP\")\ndgwesp(decay=0.5, fixed=TRUE, type=\"ISP\")\nnodematch(\"gender\", diff=TRUE)\nnodematch(\"program\", diff=TRUE)\nnodematch(\"smoking\", diff=TRUE)\nabsdiff(\"program\")\n\nPropose three different single edits of the CURRENT MODEL, ordered from most to least promising. Each edit adds one term, removes one term, or replaces one term. Never remove edges. Never include two decay settings from the same geometrically weighted family, or two nodematch variants of the same attribute.\n\nReturn JSON only: {\"diagnosis\":\"one or two sentences on what the current theory fails to explain or which part of it is unsupported\",\"edits\":[{\"edit_type\":\"add|remove|replace\",\"term_removed\":null,\"term_added\":null,\"rationale\":\"brief reason\"}]}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 5002
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1794955731-kQT4OXoNWLZTX733otxs",
+ "content": "{\"diagnosis\":\"The clearest misfit is in the indegree distribution, especially too few nodes with indegree 2 and too many with indegree 0, so the current theory is missing a receiver-popularity mechanism rather than an attribute effect. The weakest supported current structural term is gwodegree, which targets sender heterogeneity even though outdegree GOF is already acceptable and its coefficient is not well supported.\",\"edits\":[{\"edit_type\":\"replace\",\"term_removed\":\"gwodegree(decay=0.5, fixed=TRUE)\",\"term_added\":\"gwidegree(decay=0.5, fixed=TRUE)\",\"rationale\":\"Most promising direct repair: swap sender heterogeneity for receiver heterogeneity to address the dominant indegree misfit while keeping overall model size unchanged.\"},{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"gwidegree(decay=0.5, fixed=TRUE)\",\"rationale\":\"If estimation remains stable at 8 terms, adding indegree heterogeneity may improve the underfit middle indegree counts without sacrificing the already reasonable outdegree, shared-partner, and distance fit.\"},{\"edit_type\":\"replace\",\"term_removed\":\"gwodegree(decay=0.5, fixed=TRUE)\",\"term_added\":\"gwidegree(decay=0.25, fixed=TRUE)\",\"rationale\":\"A lower-decay indegree term is a guarded alternative if the 0.5 version proves too strong or unstable; it still targets receiver popularity, the main missing mechanism indicated by GOF.\"}]}",
+ "parsed": {
+  "diagnosis": "The clearest misfit is in the indegree distribution, especially too few nodes with indegree 2 and too many with indegree 0, so the current theory is missing a receiver-popularity mechanism rather than an attribute effect. The weakest supported current structural term is gwodegree, which targets sender heterogeneity even though outdegree GOF is already acceptable and its coefficient is not well supported.",
+  "edits": [
+   {
+    "edit_type": "replace",
+    "term_removed": "gwodegree(decay=0.5, fixed=TRUE)",
+    "term_added": "gwidegree(decay=0.5, fixed=TRUE)",
+    "rationale": "Most promising direct repair: swap sender heterogeneity for receiver heterogeneity to address the dominant indegree misfit while keeping overall model size unchanged."
+   },
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "gwidegree(decay=0.5, fixed=TRUE)",
+    "rationale": "If estimation remains stable at 8 terms, adding indegree heterogeneity may improve the underfit middle indegree counts without sacrificing the already reasonable outdegree, shared-partner, and distance fit."
+   },
+   {
+    "edit_type": "replace",
+    "term_removed": "gwodegree(decay=0.5, fixed=TRUE)",
+    "term_added": "gwidegree(decay=0.25, fixed=TRUE)",
+    "rationale": "A lower-decay indegree term is a guarded alternative if the 0.5 version proves too strong or unstable; it still targets receiver popularity, the main missing mechanism indicated by GOF."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 2741,
+  "completion_tokens": 324,
+  "reasoning_tokens": 0,
+  "total_tokens": 3065,
+  "cost_usd": 0.0117125
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 6.41514253616333
+  }
+ ],
+ "seconds": 6.415923595428467,
+ "prompt_sha256": "f9eb327780f2fa1e26f6eaf72749e118e1da8e28efa6aadea1e53f7ddf620d4f"
+}

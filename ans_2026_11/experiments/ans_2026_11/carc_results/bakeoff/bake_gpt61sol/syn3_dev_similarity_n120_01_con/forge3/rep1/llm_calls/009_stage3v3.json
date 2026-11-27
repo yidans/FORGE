@@ -1,0 +1,64 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "Propose guarded ERGM edits and return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "You are the Stage-III refinement component of FORGE. The aim is a network formation theory for this system, written as an ERGM: a set of mechanisms that reproduces the observed network and is the best-supported such account, with no unsupported mechanisms.\n\nHow models are judged (by statistical tools, never by you):\n1. A model must be estimable, its estimation must converge, and its simulated density must be within 25% of the observed density; otherwise it is discarded.\n2. Adequacy: a simulation-based goodness-of-fit test on the degree, shared-partner and geodesic-distance distributions. The model is adequate when the test does not reject it (GOF p >= 0.05).\n3. An adequate model always beats an inadequate one. Of two inadequate models, the one with the smaller worst standardized residual (max |z|) wins. Of two adequate models, the one with the lower BIC wins.\nThe current model is replaced only by a model that wins under these rules.\n\nDataset: network_99248\n\nDomain description: Nodes are employees of a mid-sized company and an undirected edge means that the two employees regularly have lunch together. Recorded employee attributes: badge_color is the colour of the ID badge, assigned at random when the card is printed; locker_zone is the locker area, assigned by lottery; tenure is the number of years with the company (standardized); ticket_number is the number drawn in the annual staff raffle (standardized).\n\nObserved network evidence:\n{\"basic\": {\"density\": 0.039355742296918766, \"directed\": false, \"edges\": 281, \"isolates\": 8, \"nodes\": 120}, \"structural\": {\"closure\": {\"average_local_transitivity_undirected_collapse\": 0.03382936507936508, \"global_transitivity_undirected_collapse\": 0.039473684210526314, \"triangle_count_undirected_collapse\": 18}, \"components\": {\"count\": 9, \"largest_fraction\": 0.9333333333333333}, \"degree\": {\"cv\": 0.5051236419909357, \"max\": 10, \"mean\": 4.683333333333334, \"median\": 5, \"min\": 0, \"sd\": 2.3656623899908826}}}\n\nAvailable attributes and dyadic covariates:\n{\"excluded_nonstructural_fields\": [], \"node\": {\"badge_color\": {\"expected_chance_within_group_baseline\": 0.24369747899159663, \"known_count\": 120, \"level_count\": 4, \"levels\": [{\"count\": 30, \"level\": \"1\"}, {\"count\": 30, \"level\": \"2\"}, {\"count\": 30, \"level\": \"3\"}, {\"count\": 30, \"level\": \"4\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 0.890784145293901, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.21708185053380782}, \"locker_zone\": {\"expected_chance_within_group_baseline\": 0.3277310924369748, \"known_count\": 120, \"level_count\": 3, \"levels\": [{\"count\": 40, \"level\": \"1\"}, {\"count\": 40, \"level\": \"2\"}, {\"count\": 40, \"level\": \"3\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 1.0858654986768865, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.35587188612099646}, \"tenure\": {\"known_count\": 120, \"max\": 2.76, \"mean\": -0.029333333333333315, \"median\": -0.004999999999999999, \"min\": -2.73, \"missing_count\": 0, \"sd\": 0.9719647721019948, \"type\": \"numeric\"}, \"ticket_number\": {\"known_count\": 120, \"max\": 2.68, \"mean\": 0.05450000000000004, \"median\": 0.18, \"min\": -2.4, \"missing_count\": 0, \"sd\": 1.0149627223356987, \"type\": \"numeric\"}}, \"usable_edge_covariates\": [], \"usable_node_covariates\": [\"badge_color\", \"locker_zone\", \"tenure\", \"ticket_number\"]}\n\nFormation mechanisms hypothesised in Stage I:\n- A low baseline propensity for regular lunch companionship limits the number of ties.: edges\n- Uneven participation in workplace lunches produces excess isolation and variation in employees' numbers of lunch companions.: gwdegree(decay=0.5, fixed=TRUE)\n- Sharing a locker area may create incidental encounters that modestly increase the opportunity to become regular lunch companions.: nodematch(\"locker_zone\")\n\nCURRENT MODEL (2 terms, limit 8): edges + absdiff(\"tenure\")\nStatus: [ADEQUATE; GOF p=0.12; max|z|=3.09; BIC=2268.7]\n\nFitted coefficients of the current model:\nedges: estimate=-2.3194, se=0.0942, estimate/se=-24.62\nabsdiff.tenure: estimate=-1.0463, se=0.1116, estimate/se=-9.37\n\nGoodness-of-fit residuals of the current model, by statistic family (positive z: the observed network has more of this than the model simulates):\n[deg] largest |z| = 3.09\n  0: observed=8, simulated_mean=2.6, z=+3.09\n  2: observed=7, simulated_mean=12, z=-1.64\n  4: observed=14, simulated_mean=19.1, z=-1.27\n  1: observed=4, simulated_mean=7.4, z=-1.26\n[espart] largest |z| = 0.77\n  0: observed=232, simulated_mean=222, z=+0.77\n  1: observed=44, simulated_mean=52.4, z=-0.71\n  3: observed=0, simulated_mean=0.57, z=-0.61\n  2: observed=5, simulated_mean=6.3, z=-0.33\n[dist] largest |z| = 2.99\n  Inf: observed=924, simulated_mean=321, z=+2.99\n  4: observed=1723, simulated_mean=2.06e+03, z=-1.90\n  5: observed=257, simulated_mean=494, z=-1.63\n  6: observed=14, simulated_mean=60.1, z=-1.02\n\nEvery model evaluated so far in this search (never propose any of these again):\n#1 [ADEQUATE; GOF p=0.75; max|z|=1.64; BIC=2368.2] edges + gwdegree(decay=0.5, fixed=TRUE)\n#2 [not adequate; GOF p=0.02; max|z|=7.28; BIC=2377.8] edges\n#3 [ADEQUATE; GOF p=0.84; max|z|=1.60; BIC=2376.0] edges + gwdegree(decay=0.5, fixed=TRUE) + nodematch(\"locker_zone\")\n#4 [ADEQUATE; GOF p=0.8; max|z|=1.67; BIC=2272.5] edges + gwdegree(decay=0.5, fixed=TRUE) + absdiff(\"tenure\")\n#5 [ADEQUATE; GOF p=0.12; max|z|=3.09; BIC=2268.7] edges + absdiff(\"tenure\")   <-- CURRENT MODEL\n#6 [ADEQUATE; GOF p=0.58; max|z|=1.97; BIC=2270.3] edges + gwdegree(decay=0.25, fixed=TRUE) + absdiff(\"tenure\")\n#7 [ADEQUATE; GOF p=0.11; max|z|=3.01; BIC=2277.2] edges + absdiff(\"tenure\") + nodecov(\"tenure\")\n#8 [ADEQUATE; GOF p=0.06; max|z|=3.63; BIC=2276.4] edges + nodematch(\"locker_zone\") + absdiff(\"tenure\")\n#9 [not adequate; GOF p=0.04; max|z|=3.85; BIC=2276.8] edges + gwesp(decay=0.5, fixed=TRUE) + absdiff(\"tenure\")\n#10 [ADEQUATE; GOF p=0.09; max|z|=3.24; BIC=2277.5] edges + gwdsp(decay=0.5, fixed=TRUE) + absdiff(\"tenure\")\n\nThe current model IS adequate, so the task is now support and parsimony (lower BIC):\n- add a substantively plausible mechanism that the domain description or the attribute and dyadic-covariate evidence points to and that the model does not yet represent; such effects can carry large likelihood gains that the structural goodness-of-fit statistics cannot see; or\n- remove or replace a term whose |estimate/se| is small, since BIC charges for every term that is not pulling its weight.\n\nAlso: learn from the evaluated models above (which terms helped, which made estimation fail); when the model is at the term limit use replace or remove; prefer mechanisms that are substantively plausible for this domain and do not add a term only because it is available.\n\nAdmissible exact terms:\nedges\ngwesp(decay=0.5, fixed=TRUE)\ngwesp(decay=0.25, fixed=TRUE)\ngwdsp(decay=0.5, fixed=TRUE)\ngwdegree(decay=0.5, fixed=TRUE)\ngwdegree(decay=0.25, fixed=TRUE)\nnodematch(\"badge_color\")\nnodematch(\"locker_zone\")\nabsdiff(\"tenure\")\nnodecov(\"tenure\")\nabsdiff(\"ticket_number\")\nnodecov(\"ticket_number\")\n\nPropose three different single edits of the CURRENT MODEL, ordered from most to least promising. Each edit adds one term, removes one term, or replaces one term. Never remove edges. Never include two decay settings from the same geometrically weighted family, or two nodematch variants of the same attribute.\n\nReturn JSON only: {\"diagnosis\":\"one or two sentences on what the current theory fails to explain or which part of it is unsupported\",\"edits\":[{\"edit_type\":\"add|remove|replace\",\"term_removed\":null,\"term_added\":null,\"rationale\":\"brief reason\"}]}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-6.1-sol",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1009
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-6.1-sol",
+ "provider": "OpenAI",
+ "response_id": "gen-1794533866-Z3jM6hbGjhA8wmJXdyb3",
+ "content": "{\n  \"diagnosis\": \"The current model is adequate and strongly supports tenure similarity; no additional mechanism has clear support. Excess isolates remain a descriptive discrepancy, but previous degree corrections increased BIC, so the remaining untried edits are low-priority exploratory checks rather than justified extensions.\",\n  \"edits\": [\n    {\n      \"edit_type\": \"add\",\n      \"term_removed\": null,\n      \"term_added\": \"gwesp(decay=0.25, fixed=TRUE)\",\n      \"rationale\": \"Lunch companionship could involve triadic reinforcement. This untried decay permits a different closure profile, but shared-partner fit is already good and decay 0.5 failed adequacy; retain only if statistical evaluation establishes adequacy and lower BIC.\"\n    },\n    {\n      \"edit_type\": \"add\",\n      \"term_removed\": null,\n      \"term_added\": \"nodematch(\\\"badge_color\\\")\",\n      \"rationale\": \"The observed within-color tie fraction is below its chance baseline, providing a weak empirical lead for a signed matching effect. Random badge assignment supplies no convincing formation mechanism, so treat this as an exploratory association and require an adequate, lower-BIC result.\"\n    },\n    {\n      \"edit_type\": \"add\",\n      \"term_removed\": null,\n      \"term_added\": \"absdiff(\\\"ticket_number\\\")\",\n      \"rationale\": \"Use only as a negative-control check for spurious numeric similarity, not as a hypothesized lunch mechanism: raffle numbers have no supported substantive role. This is the lowest-priority proposal, and any apparent improvement would require particular caution in interpretation.\"\n    }\n  ]\n}",
+ "parsed": {
+  "diagnosis": "The current model is adequate and strongly supports tenure similarity; no additional mechanism has clear support. Excess isolates remain a descriptive discrepancy, but previous degree corrections increased BIC, so the remaining untried edits are low-priority exploratory checks rather than justified extensions.",
+  "edits": [
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "gwesp(decay=0.25, fixed=TRUE)",
+    "rationale": "Lunch companionship could involve triadic reinforcement. This untried decay permits a different closure profile, but shared-partner fit is already good and decay 0.5 failed adequacy; retain only if statistical evaluation establishes adequacy and lower BIC."
+   },
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "nodematch(\"badge_color\")",
+    "rationale": "The observed within-color tie fraction is below its chance baseline, providing a weak empirical lead for a signed matching effect. Random badge assignment supplies no convincing formation mechanism, so treat this as an exploratory association and require an adequate, lower-BIC result."
+   },
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "absdiff(\"ticket_number\")",
+    "rationale": "Use only as a negative-control check for spurious numeric similarity, not as a hypothesized lunch mechanism: raffle numbers have no supported substantive role. This is the lowest-priority proposal, and any apparent improvement would require particular caution in interpretation."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 2389,
+  "completion_tokens": 590,
+  "reasoning_tokens": 246,
+  "total_tokens": 2979,
+  "cost_usd": 0.011871
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 15.738041400909424
+  }
+ ],
+ "seconds": 15.738990306854248,
+ "prompt_sha256": "d839813d79876dd43917fafbb73d5100896da3097528006d281eb1b90acccb6b"
+}

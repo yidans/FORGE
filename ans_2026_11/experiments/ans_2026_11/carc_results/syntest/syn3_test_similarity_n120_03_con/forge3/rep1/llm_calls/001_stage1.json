@@ -1,0 +1,135 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are FORGE Stage I. Infer plausible network-formation mechanisms from the supplied domain context and observed network evidence, map them to admissible ERGM terms, and construct parsimonious candidate specifications. Return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "Dataset:\nnetwork_69322\n\nDomain description:\nNodes are employees of a mid-sized company and an undirected edge means that the two employees regularly have lunch together. Recorded employee attributes: badge_color is the colour of the ID badge, assigned at random when the card is printed; locker_zone is the locker area, assigned by lottery; tenure is the number of years with the company (standardized); ticket_number is the number drawn in the annual staff raffle (standardized).\n\nObserved network evidence:\n{\n  \"basic\": {\n    \"density\": 0.034873949579831934,\n    \"directed\": false,\n    \"edges\": 249,\n    \"isolates\": 6,\n    \"nodes\": 120\n  },\n  \"structural\": {\n    \"closure\": {\n      \"average_local_transitivity_undirected_collapse\": 0.02473544973544974,\n      \"global_transitivity_undirected_collapse\": 0.027598896044158234,\n      \"triangle_count_undirected_collapse\": 10\n    },\n    \"components\": {\n      \"count\": 7,\n      \"largest_fraction\": 0.95\n    },\n    \"degree\": {\n      \"cv\": 0.5434552136796403,\n      \"max\": 10,\n      \"mean\": 4.15,\n      \"median\": 4,\n      \"min\": 0,\n      \"sd\": 2.2553391367705076\n    }\n  }\n}\n\nAvailable node/edge attributes:\n{\n  \"excluded_nonstructural_fields\": [],\n  \"node\": {\n    \"badge_color\": {\n      \"expected_chance_within_group_baseline\": 0.24369747899159663,\n      \"known_count\": 120,\n      \"level_count\": 4,\n      \"levels\": [\n        {\n          \"count\": 30,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"3\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"4\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 0.9723030051239441,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.23694779116465864\n    },\n    \"locker_zone\": {\n      \"expected_chance_within_group_baseline\": 0.3277310924369748,\n      \"known_count\": 120,\n      \"level_count\": 3,\n      \"levels\": [\n        {\n          \"count\": 40,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"3\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 1.0783647410153434,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.3534136546184739\n    },\n    \"tenure\": {\n      \"known_count\": 120,\n      \"max\": 2.13,\n      \"mean\": -0.28141666666666665,\n      \"median\": -0.24,\n      \"min\": -3.12,\n      \"missing_count\": 0,\n      \"sd\": 1.0271125357352162,\n      \"type\": \"numeric\"\n    },\n    \"ticket_number\": {\n      \"known_count\": 120,\n      \"max\": 2.22,\n      \"mean\": 0.09391666666666669,\n      \"median\": 0.135,\n      \"min\": -1.93,\n      \"missing_count\": 0,\n      \"sd\": 0.9363295906041293,\n      \"type\": \"numeric\"\n    }\n  },\n  \"usable_edge_covariates\": [],\n  \"usable_node_covariates\": [\n    \"badge_color\",\n    \"locker_zone\",\n    \"tenure\",\n    \"ticket_number\"\n  ]\n}\n\nAdmissible exact ERGM terms:\n[\n  \"edges\",\n  \"gwesp(decay=0.5, fixed=TRUE)\",\n  \"gwesp(decay=0.25, fixed=TRUE)\",\n  \"gwdsp(decay=0.5, fixed=TRUE)\",\n  \"gwdegree(decay=0.5, fixed=TRUE)\",\n  \"gwdegree(decay=0.25, fixed=TRUE)\",\n  \"nodematch(\\\"badge_color\\\")\",\n  \"nodematch(\\\"locker_zone\\\")\",\n  \"absdiff(\\\"tenure\\\")\",\n  \"nodecov(\\\"tenure\\\")\",\n  \"absdiff(\\\"ticket_number\\\")\",\n  \"nodecov(\\\"ticket_number\\\")\"\n]\n\nFirst identify plausible formation mechanisms.\n\nFor every proposed mechanism:\n1. state the mechanism;\n2. cite the exact observed evidence that motivates it;\n3. provide the context-field keys used as evidence;\n4. translate the mechanism into one exact admissible ERGM term.\n\nThen construct 1--3 candidate ERGM specifications.\n\nRules:\n- every specification must include edges;\n- only use exact terms from the admissible universe;\n- do not invent attributes;\n- do not infer a mechanism solely because a corresponding ERGM term is available;\n- prefer mechanisms supported by domain context or observed network evidence;\n- avoid redundant terms;\n- use at most eight terms in a specification;\n- order specifications from most to least preferred.\n\nEvidence-key rules:\n- use dot-separated paths rooted at domain_description, basic, structural, or attributes;\n- every evidence_keys entry must resolve to a real field in the supplied context;\n- cite observed values faithfully; do not fabricate or alter numerical evidence.\n\nReturn exactly one JSON object with this schema (the ellipses describe values and\nare not literal output):\n\n{\n  \"network_summary\": \"one-sentence understanding of the network\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"...\",\n      \"evidence_keys\": [\n        \"...\"\n      ],\n      \"evidence\": \"...\",\n      \"term\": \"...\",\n      \"confidence\": \"high|medium|low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"...\"\n      ],\n      \"rationale\": \"...\"\n    }\n  ]\n}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1001
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1794617411-ImDWsGGtJD93bo2wFoWs",
+ "content": "{\n  \"network_summary\": \"This is a sparse undirected employee lunch network with a large main component, modest degree heterogeneity, very low triadic closure, and little evidence that the random badge color or lottery-assigned locker zone strongly structures ties.\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"Baseline propensity for regular lunch ties is low because the observed network is sparse.\",\n      \"evidence_keys\": [\n        \"basic.density\",\n        \"basic.edges\",\n        \"basic.nodes\"\n      ],\n      \"evidence\": \"The network has density 0.034873949579831934 with 249 edges among 120 nodes, indicating that regular lunch ties are relatively rare overall.\",\n      \"term\": \"edges\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"There is mild degree heterogeneity, with some employees having more lunch partners than others, so a degree-shape term is plausible.\",\n      \"evidence_keys\": [\n        \"structural.degree.mean\",\n        \"structural.degree.sd\",\n        \"structural.degree.cv\",\n        \"structural.degree.max\",\n        \"structural.degree.min\"\n      ],\n      \"evidence\": \"Degree has mean 4.15, sd 2.2553391367705076, cv 0.5434552136796403, max 10, and min 0, which suggests some but not extreme variation in sociability.\",\n      \"term\": \"gwdegree(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Triadic closure appears weak but present, so a parsimonious closure term can capture the small amount of lunch-group clustering.\",\n      \"evidence_keys\": [\n        \"structural.closure.triangle_count_undirected_collapse\",\n        \"structural.closure.global_transitivity_undirected_collapse\",\n        \"structural.closure.average_local_transitivity_undirected_collapse\"\n      ],\n      \"evidence\": \"The network contains 10 triangles, global transitivity is 0.027598896044158234, and average local transitivity is 0.02473544973544974, indicating low but nonzero clustering.\",\n      \"term\": \"gwesp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Employees in the same locker zone may have a slightly elevated chance of eating lunch together due to modest co-location effects, even though locker zones were assigned by lottery.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"attributes.node.locker_zone.observed_to_chance_ratio\",\n        \"attributes.node.locker_zone.within_group_edge_fraction\",\n        \"attributes.node.locker_zone.expected_chance_within_group_baseline\"\n      ],\n      \"evidence\": \"Locker zones are described as assigned by lottery, so strong substantive sorting is not expected; however, within-zone edges account for 0.3534136546184739 of ties versus a chance baseline of 0.3277310924369748, for an observed-to-chance ratio of 1.0783647410153434, which is a small positive deviation consistent with possible local opportunity effects.\",\n      \"term\": \"nodematch(\\\"locker_zone\\\")\",\n      \"confidence\": \"low\"\n    },\n    {\n      \"mechanism\": \"Similarity in tenure may matter for lunch companionship because employees at similar career stages may share routines or preferences.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"attributes.node.tenure.type\",\n        \"attributes.node.tenure.sd\"\n      ],\n      \"evidence\": \"Tenure is a substantive employee characteristic recorded as a numeric variable (standardized, sd 1.0271125357352162), and similarity in organizational tenure is a plausible basis for social affinity in lunch choice even though no direct assortativity summary is provided.\",\n      \"term\": \"absdiff(\\\"tenure\\\")\",\n      \"confidence\": \"low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\",\n        \"gwesp(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Most preferred because it matches the clearest observed features: sparse tie formation, modest degree variation, and low but nonzero clustering, while avoiding weakly supported attribute terms tied to mostly random assignments.\"\n    },\n    {\n      \"rank\": 2,\n      \"terms\": [\n        \"edges\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"nodematch(\\\"locker_zone\\\")\"\n      ],\n      \"rationale\": \"Adds a small same-locker-zone effect to the structural core because locker_zone shows a slight above-chance within-group edge fraction, potentially reflecting opportunity-based co-location despite lottery assignment.\"\n    },\n    {\n      \"rank\": 3,\n      \"terms\": [\n        \"edges\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"absdiff(\\\"tenure\\\")\"\n      ],\n      \"rationale\": \"Alternative extension that tests whether similarity in organizational tenure helps explain lunch ties beyond structural effects, using a substantive employee attribute rather than the random-assignment fields.\"\n    }\n  ]\n}",
+ "parsed": {
+  "network_summary": "This is a sparse undirected employee lunch network with a large main component, modest degree heterogeneity, very low triadic closure, and little evidence that the random badge color or lottery-assigned locker zone strongly structures ties.",
+  "hypotheses": [
+   {
+    "mechanism": "Baseline propensity for regular lunch ties is low because the observed network is sparse.",
+    "evidence_keys": [
+     "basic.density",
+     "basic.edges",
+     "basic.nodes"
+    ],
+    "evidence": "The network has density 0.034873949579831934 with 249 edges among 120 nodes, indicating that regular lunch ties are relatively rare overall.",
+    "term": "edges",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "There is mild degree heterogeneity, with some employees having more lunch partners than others, so a degree-shape term is plausible.",
+    "evidence_keys": [
+     "structural.degree.mean",
+     "structural.degree.sd",
+     "structural.degree.cv",
+     "structural.degree.max",
+     "structural.degree.min"
+    ],
+    "evidence": "Degree has mean 4.15, sd 2.2553391367705076, cv 0.5434552136796403, max 10, and min 0, which suggests some but not extreme variation in sociability.",
+    "term": "gwdegree(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Triadic closure appears weak but present, so a parsimonious closure term can capture the small amount of lunch-group clustering.",
+    "evidence_keys": [
+     "structural.closure.triangle_count_undirected_collapse",
+     "structural.closure.global_transitivity_undirected_collapse",
+     "structural.closure.average_local_transitivity_undirected_collapse"
+    ],
+    "evidence": "The network contains 10 triangles, global transitivity is 0.027598896044158234, and average local transitivity is 0.02473544973544974, indicating low but nonzero clustering.",
+    "term": "gwesp(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Employees in the same locker zone may have a slightly elevated chance of eating lunch together due to modest co-location effects, even though locker zones were assigned by lottery.",
+    "evidence_keys": [
+     "domain_description",
+     "attributes.node.locker_zone.observed_to_chance_ratio",
+     "attributes.node.locker_zone.within_group_edge_fraction",
+     "attributes.node.locker_zone.expected_chance_within_group_baseline"
+    ],
+    "evidence": "Locker zones are described as assigned by lottery, so strong substantive sorting is not expected; however, within-zone edges account for 0.3534136546184739 of ties versus a chance baseline of 0.3277310924369748, for an observed-to-chance ratio of 1.0783647410153434, which is a small positive deviation consistent with possible local opportunity effects.",
+    "term": "nodematch(\"locker_zone\")",
+    "confidence": "low"
+   },
+   {
+    "mechanism": "Similarity in tenure may matter for lunch companionship because employees at similar career stages may share routines or preferences.",
+    "evidence_keys": [
+     "domain_description",
+     "attributes.node.tenure.type",
+     "attributes.node.tenure.sd"
+    ],
+    "evidence": "Tenure is a substantive employee characteristic recorded as a numeric variable (standardized, sd 1.0271125357352162), and similarity in organizational tenure is a plausible basis for social affinity in lunch choice even though no direct assortativity summary is provided.",
+    "term": "absdiff(\"tenure\")",
+    "confidence": "low"
+   }
+  ],
+  "specifications": [
+   {
+    "rank": 1,
+    "terms": [
+     "edges",
+     "gwdegree(decay=0.5, fixed=TRUE)",
+     "gwesp(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Most preferred because it matches the clearest observed features: sparse tie formation, modest degree variation, and low but nonzero clustering, while avoiding weakly supported attribute terms tied to mostly random assignments."
+   },
+   {
+    "rank": 2,
+    "terms": [
+     "edges",
+     "gwdegree(decay=0.5, fixed=TRUE)",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "nodematch(\"locker_zone\")"
+    ],
+    "rationale": "Adds a small same-locker-zone effect to the structural core because locker_zone shows a slight above-chance within-group edge fraction, potentially reflecting opportunity-based co-location despite lottery assignment."
+   },
+   {
+    "rank": 3,
+    "terms": [
+     "edges",
+     "gwdegree(decay=0.5, fixed=TRUE)",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "absdiff(\"tenure\")"
+    ],
+    "rationale": "Alternative extension that tests whether similarity in organizational tenure helps explain lunch ties beyond structural effects, using a substantive employee attribute rather than the random-assignment fields."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 1409,
+  "completion_tokens": 1145,
+  "reasoning_tokens": 0,
+  "total_tokens": 2554,
+  "cost_usd": 0.0206975
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 145.25486731529236
+  }
+ ],
+ "seconds": 145.2560794353485,
+ "prompt_sha256": "b2d5961990d83c7a50bfab3481f3c46688dde192236fe4cea69822ca24ff9f1c"
+}

@@ -1,0 +1,64 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "Propose guarded ERGM edits and return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "You are the Stage-III refinement component of FORGE. The aim is a network formation theory for this system, written as an ERGM: a set of mechanisms that reproduces the observed network and is the best-supported such account, with no unsupported mechanisms.\n\nHow models are judged (by statistical tools, never by you):\n1. A model must be estimable, its estimation must converge, and its simulated density must be within 25% of the observed density; otherwise it is discarded.\n2. Adequacy: a simulation-based goodness-of-fit test on the degree, shared-partner and geodesic-distance distributions. The model is adequate when the test does not reject it (GOF p >= 0.05).\n3. An adequate model always beats an inadequate one. Of two inadequate models, the one with the smaller worst standardized residual (max |z|) wins. Of two adequate models, the one with the lower BIC wins.\nThe current model is replaced only by a model that wins under these rules.\n\nDataset: network_84159\n\nDomain description: Nodes are synthetic actors and a directed edge represents a binary relation from one actor to another. Each actor has two categorical labels (group, team) and two numeric attributes (x, score). Only graph-derived evidence and the displayed actor attributes are supplied.\n\nObserved network evidence:\n{\"basic\": {\"density\": 0.017857142857142856, \"directed\": true, \"edges\": 255, \"isolates\": 2, \"nodes\": 120}, \"structural\": {\"closure\": {\"average_local_transitivity_undirected_collapse\": 0.05548941798941799, \"global_transitivity_undirected_collapse\": 0.05825242718446602, \"triangle_count_undirected_collapse\": 18}, \"components\": {\"count\": 3, \"largest_fraction\": 0.9833333333333333}, \"degree\": {\"cv\": 0.4967985085578642, \"max\": 10, \"mean\": 4.25, \"median\": 4, \"min\": 0, \"sd\": 2.111393661370923}, \"directed\": {\"indegree\": {\"cv\": 0.5576841416721323, \"max\": 6, \"mean\": 2.125, \"sd\": 1.1850788010532811}, \"outdegree\": {\"cv\": 0.7155378516500859, \"max\": 7, \"mean\": 2.125, \"sd\": 1.5205179347564324}, \"reciprocity_edge_fraction\": 0.12549019607843137}}}\n\nAvailable attributes and dyadic covariates:\n{\"excluded_nonstructural_fields\": [], \"node\": {\"group\": {\"expected_chance_within_group_baseline\": 0.24369747899159663, \"known_count\": 120, \"level_count\": 4, \"levels\": [{\"count\": 30, \"level\": \"1\"}, {\"count\": 30, \"level\": \"2\"}, {\"count\": 30, \"level\": \"3\"}, {\"count\": 30, \"level\": \"4\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 1.7862068965517242, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.43529411764705883}, \"score\": {\"known_count\": 120, \"max\": 2.34, \"mean\": 0.14675000000000002, \"median\": 0.155, \"min\": -2.48, \"missing_count\": 0, \"sd\": 1.065654935322157, \"type\": \"numeric\"}, \"team\": {\"expected_chance_within_group_baseline\": 0.3277310924369748, \"known_count\": 120, \"level_count\": 3, \"levels\": [{\"count\": 40, \"level\": \"1\"}, {\"count\": 40, \"level\": \"2\"}, {\"count\": 40, \"level\": \"3\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 1.017094017094017, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.3333333333333333}, \"x\": {\"known_count\": 120, \"max\": 1.94, \"mean\": -0.011750000000000005, \"median\": 0.15000000000000002, \"min\": -2.43, \"missing_count\": 0, \"sd\": 1.0188728840152301, \"type\": \"numeric\"}}, \"usable_edge_covariates\": [], \"usable_node_covariates\": [\"group\", \"score\", \"team\", \"x\"]}\n\nFormation mechanisms hypothesised in Stage I:\n- Group homophily: actors preferentially send ties to actors in the same group.: nodematch(\"group\")\n- Reciprocity: some directed ties are returned, though weakly relative to the total number of ties.: mutual\n- Local triadic closure: shared partners increase tie formation, giving some clustering beyond the sparse baseline.: gwesp(decay=0.5, fixed=TRUE)\n- Heterogeneity in out-degree (sociability): some actors send more ties than others.: gwodegree(decay=0.5, fixed=TRUE)\n- Team membership does not drive tie formation, so team matching is excluded from the core specification.: nodematch(\"team\")\n\nCURRENT MODEL (4 terms, limit 8): edges + mutual + gwidegree(decay=0.5, fixed=TRUE) + nodematch(\"group\")\nStatus: [ADEQUATE; GOF p=0.07; max|z|=3.46; BIC=2507.5]\n\nFitted coefficients of the current model:\nedges: estimate=-4.6892, se=0.139, estimate/se=-33.74\nmutual: estimate=+2.0080, se=0.2776, estimate/se=+7.23\ngwideg.fixed.0.5: estimate=+1.1703, se=0.4144, estimate/se=+2.82\nnodematch.group: estimate=+0.8032, se=0.1275, estimate/se=+6.30\n\nGoodness-of-fit residuals of the current model, by statistic family (positive z: the observed network has more of this than the model simulates):\n[ideg] largest |z| = 0.66\n  2: observed=44, simulated_mean=40.6, z=+0.66\n  1: observed=30, simulated_mean=33.1, z=-0.56\n  6: observed=1, simulated_mean=0.7, z=+0.33\n  3: observed=24, simulated_mean=25.3, z=-0.28\n[odeg] largest |z| = 1.50\n  3: observed=16, simulated_mean=22.6, z=-1.50\n  0: observed=18, simulated_mean=13.6, z=+1.29\n  1: observed=25, simulated_mean=31.2, z=-1.25\n  5: observed=7, simulated_mean=4.75, z=+1.13\n[espart] largest |z| = 3.46\n  .OTP1: observed=18, simulated_mean=7.46, z=+3.46\n  .OTP2: observed=1, simulated_mean=0.09, z=+1.58\n  .OTP0: observed=236, simulated_mean=246, z=-0.76\n[dist] largest |z| = 0.59\n  7: observed=1637, simulated_mean=1.53e+03, z=+0.59\n  12: observed=48, simulated_mean=101, z=-0.54\n  13: observed=20, simulated_mean=52.9, z=-0.50\n  14: observed=7, simulated_mean=27.1, z=-0.48\n\nEvery model evaluated so far in this search (never propose any of these again):\n#1 [ADEQUATE; GOF p=0.42; max|z|=2.25; BIC=2512.7] edges + mutual + gwesp(decay=0.5, fixed=TRUE) + nodematch(\"group\")\n#2 [ADEQUATE; GOF p=0.3; max|z|=2.64; BIC=2521.8] edges + mutual + gwesp(decay=0.5, fixed=TRUE) + gwodegree(decay=0.5, fixed=TRUE) + nodematch(\"group\")\n#3 [ADEQUATE; GOF p=0.43; max|z|=2.21; BIC=2508.6] edges + mutual + nodematch(\"group\")\n#4 [ADEQUATE; GOF p=0.07; max|z|=3.46; BIC=2507.5] edges + mutual + gwidegree(decay=0.5, fixed=TRUE) + nodematch(\"group\")   <-- CURRENT MODEL\n\nThe current model IS adequate, so the task is now support and parsimony (lower BIC):\n- add a substantively plausible mechanism that the domain description or the attribute and dyadic-covariate evidence points to and that the model does not yet represent; such effects can carry large likelihood gains that the structural goodness-of-fit statistics cannot see; or\n- remove or replace a term whose |estimate/se| is small, since BIC charges for every term that is not pulling its weight.\n\nAlso: learn from the evaluated models above (which terms helped, which made estimation fail); when the model is at the term limit use replace or remove; prefer mechanisms that are substantively plausible for this domain and do not add a term only because it is available.\n\nAdmissible exact terms:\nedges\nmutual\ngwesp(decay=0.5, fixed=TRUE)\ngwesp(decay=0.25, fixed=TRUE)\ngwdsp(decay=0.5, fixed=TRUE)\ngwidegree(decay=0.5, fixed=TRUE)\ngwodegree(decay=0.5, fixed=TRUE)\nnodematch(\"group\")\nabsdiff(\"score\")\nnodecov(\"score\")\nnodematch(\"team\")\nabsdiff(\"x\")\nnodecov(\"x\")\n\nPropose three different single edits of the CURRENT MODEL, ordered from most to least promising. Each edit adds one term, removes one term, or replaces one term. Never remove edges. Never include two decay settings from the same geometrically weighted family, or two nodematch variants of the same attribute.\n\nReturn JSON only: {\"diagnosis\":\"one or two sentences on what the current theory fails to explain or which part of it is unsupported\",\"edits\":[{\"edit_type\":\"add|remove|replace\",\"term_removed\":null,\"term_added\":null,\"rationale\":\"brief reason\"}]}"
+  }
+ ],
+ "settings": {
+  "model": "anthropic/claude-sonnet-5.5",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1003
+ },
+ "parameters_dropped": [],
+ "model_returned": "anthropic/claude-sonnet-5.5",
+ "provider": "Claude Platform on AWS",
+ "response_id": "gen-1794959172-L98qlU6zoPYH3ACnWH7n",
+ "content": "{\"diagnosis\":\"The current model leaves the edgewise-shared-partner count under-explained (OTP1 observed 18 vs 7.5 simulated, z=+3.46). Its gwidegree term is only weakly supported, since dropping it changed BIC by about 1. No actor-attribute effect beyond group matching (score, x) has been tested, even though the group effect suggests selection on attributes.\",\"edits\":[{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"absdiff(\\\"score\\\")\",\"rationale\":\"Tests homophily or heterophily on the numeric score, a plausible selection mechanism not yet represented. A real effect could give a likelihood gain larger than the BIC penalty for one term.\"},{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"absdiff(\\\"x\\\")\",\"rationale\":\"Tests whether ties form between actors with similar x values, the other unexplored numeric attribute. It adds only one parameter.\"},{\"edit_type\":\"replace\",\"term_removed\":\"gwidegree(decay=0.5, fixed=TRUE)\",\"term_added\":\"gwesp(decay=0.25, fixed=TRUE)\",\"rationale\":\"The weak degree term is swapped for a tighter-decay closure term aimed at the OTP1 misfit. This decay setting has not been tried, and the model stays at four terms.\"}]}",
+ "parsed": {
+  "diagnosis": "The current model leaves the edgewise-shared-partner count under-explained (OTP1 observed 18 vs 7.5 simulated, z=+3.46). Its gwidegree term is only weakly supported, since dropping it changed BIC by about 1. No actor-attribute effect beyond group matching (score, x) has been tested, even though the group effect suggests selection on attributes.",
+  "edits": [
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "absdiff(\"score\")",
+    "rationale": "Tests homophily or heterophily on the numeric score, a plausible selection mechanism not yet represented. A real effect could give a likelihood gain larger than the BIC penalty for one term."
+   },
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "absdiff(\"x\")",
+    "rationale": "Tests whether ties form between actors with similar x values, the other unexplored numeric attribute. It adds only one parameter."
+   },
+   {
+    "edit_type": "replace",
+    "term_removed": "gwidegree(decay=0.5, fixed=TRUE)",
+    "term_added": "gwesp(decay=0.25, fixed=TRUE)",
+    "rationale": "The weak degree term is swapped for a tighter-decay closure term aimed at the OTP1 misfit. This decay setting has not been tried, and the model stays at four terms."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 3305,
+  "completion_tokens": 1082,
+  "reasoning_tokens": 632,
+  "total_tokens": 4387,
+  "cost_usd": 0.01743
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 8.86226511001587
+  }
+ ],
+ "seconds": 8.863284826278687,
+ "prompt_sha256": "8a4b15bb32203740a1c841e1cc579c6e6e34abd292bbc38e6c451fd2b2637f6a"
+}

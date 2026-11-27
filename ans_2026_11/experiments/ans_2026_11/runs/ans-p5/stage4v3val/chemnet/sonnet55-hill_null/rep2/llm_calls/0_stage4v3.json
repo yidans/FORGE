@@ -1,0 +1,120 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are Forge Stage IV, the step that explains a fitted exponential random graph model after model selection. Use only the supplied fitted terms, coefficient estimates and attribute coding. Do not invent mechanisms or terms, do not make causal claims or claims of statistical significance, and do not refer to attributes that are not in the fitted terms. Return one valid JSON object only."
+  },
+  {
+   "role": "user",
+   "content": "Network: chemnet\nDescription of the setting: Nodes are organizations involved in German toxic chemicals policy making in the 1980s and a directed edge i->j records that organization i reports exchanging political or strategic information with organization j. Scientific or technical information sent, scientific or technical information received, and influence reputation nominations among the same organizations are available as dyadic covariates. Organization type (government, interest group, international organization, political party, scientific organization) and the position of each organization on six policy issues (coded -1, 0, or 1) are observed attributes.\nDirected: yes\nModel adequate under the goodness-of-fit check: False\nLargest standardized goodness-of-fit residual: 12.07\n\nFitted terms with their coefficient estimates (use the term strings before the colon exactly as written):\n- edges: edges = -5.8515\n- gwesp(decay=1, fixed=TRUE): gwesp.OTP.fixed.1 = 1.4438\n- gwidegree(decay=1, fixed=TRUE): gwideg.fixed.1 = 1.8813\n- nodematch(\"Newsubstances\", diff=TRUE): nodematch.Newsubstances.-1 = 0.4676; nodematch.Newsubstances.0 = 1.3971; nodematch.Newsubstances.1 = 0.2493 [one coefficient per category: -1, 0, 1]\n- edgecov(\"infrep\"): edgecov.infrep = 1.1338\n\nCoding of the attributes used by these terms:\n- Newsubstances: categorical, 3 categories: \"-1\" (9 actors), \"0\" (3 actors), \"1\" (18 actors)\n- infrep: binary dyadic covariate (i names j as particularly influential); present for 283 pairs\n\nMechanism labels and the term families that belong to each:\n- reciprocity: mutual\n- closure: gwesp, dgwesp, ttriple, ctriple\n- two_path: gwdsp, twopath\n- homophily: nodematch, nodemix, absdiff\n- actor_attribute: nodefactor, nodeifactor, nodeofactor, nodecov, nodeicov, nodeocov\n- degree: gwdegree, gwidegree, gwodegree, degree, idegree, odegree, isolates\n- dyadic_covariate: edgecov\n\nStandard readings by type of term. Every reading is conditional: it compares two otherwise identical situations, with the rest of the network and the other terms held fixed. \"More likely\" always refers to a tie between the actors concerned. Use the row that matches the term and its sign, and put the code in [brackets] into \"reading\".\n\nmutual (directed networks)\n  Counts pairs with a tie in both directions.\n  Positive: a tie from i to j is more likely when j already has a tie to i [reverse_tie_raises]. Negative: less likely [reverse_tie_lowers].\n  This is a statement about the chance of one tie given the opposite tie. It is not a statement about how many reciprocated pairs the network has.\n\nnodematch(\"A\"), default form (one coefficient)\n  Counts ties between two actors with the same value of A, whatever that value is.\n  Positive: a tie is more likely between two actors with the same value of A than between two actors with different values. Negative: less likely.\n  A has more than two categories: [same_category_raises] / [same_category_lowers].\n  A has exactly two categories (for example 0 and 1): pairs in which both actors have the first value and pairs in which both have the second value count equally as matches. The coefficient is not about the category coded 1 alone; say that both kinds of matching pair are covered [same_value_both_categories_raises] / [same_value_both_categories_lowers].\n\nnodematch(\"A\", diff=TRUE) (one coefficient per category)\n  Each coefficient counts ties between two actors who are both in that category.\n  Positive: a tie between two actors of that category is more likely than a tie between actors of different categories. Negative: less likely. Name the categories.\n  All positive [within_category_raises]; all negative [within_category_lowers]; both signs [within_category_mixed].\n\nnodemix(\"A\") (one coefficient per pairing of categories, except the reference pairing)\n  Positive: ties in that pairing are more likely than ties in the reference pairing. Negative: less likely. Name the pairings and the reference.\n  All positive [pairing_raises]; all negative [pairing_lowers]; both signs [pairing_mixed].\n\nnodefactor(\"A\"), nodeifactor(\"A\"), nodeofactor(\"A\") (one coefficient per category, except the reference category)\n  Counts how often an actor of that category is at an end of a tie (nodeifactor: receives a tie; nodeofactor: sends a tie).\n  Positive: actors of that category have more ties (nodeifactor: receive more; nodeofactor: send more) than actors of the reference category. Negative: fewer. It says nothing about whom they are tied to. Name the categories and the reference.\n  nodefactor [category_more_ties] / [category_fewer_ties] / [category_mixed]; nodeifactor [category_receives_more] / [category_receives_fewer] / [category_receives_mixed]; nodeofactor [category_sends_more] / [category_sends_fewer] / [category_sends_mixed].\n\nnodecov(\"A\"), nodeicov(\"A\"), nodeocov(\"A\") (numeric attribute)\n  Counts the sum of A over the two ends of each tie (nodeicov: the receiver's value; nodeocov: the sender's value).\n  Positive: actors with higher A have more ties (nodeicov: receive more; nodeocov: send more). Negative: fewer.\n  nodecov [higher_value_more_ties] / [higher_value_fewer_ties]; nodeicov [higher_value_receives_more] / [higher_value_receives_fewer]; nodeocov [higher_value_sends_more] / [higher_value_sends_fewer].\n\nabsdiff(\"A\") (numeric attribute)\n  Counts the absolute difference in A between the two ends of each tie.\n  Negative: a tie is less likely the more the two actors differ in A, that is, actors with similar values are more likely to be tied [larger_difference_lowers]. Positive: a tie is more likely the more they differ [larger_difference_raises].\n\nedgecov(\"R\") (another relation or pair-level measure R)\n  Positive: a tie is more likely for a pair that has R, or a higher value of R [pair_measure_raises]. Negative: less likely [pair_measure_lowers].\n\ngwesp(...) and dgwesp(..., type=...) (decay fixed)\n  Counts, for each tie, the partners its two ends have in common, each additional shared partner counting less.\n  Positive: a tie is more likely between two actors who have partners in common [shared_partners_raise_tie]. Negative: less likely [shared_partners_lower_tie].\n  In a directed network the shared partner k of a tie from i to j is, for gwesp or type \"OTP\": i->k->j; type \"ITP\": j->k->i; type \"OSP\": i->k and j->k; type \"ISP\": k->i and k->j. Say which one applies.\n\ngwdsp(...) (decay fixed)\n  Counts, for each pair of actors, tied or not, the partners they have in common (directed: k with i->k->j).\n  Positive: pairs tend to have partners in common whether or not they are tied to each other [pairs_share_more_partners]. Negative: pairs tend to have fewer partners in common [pairs_share_fewer_partners]. A negative value next to a positive gwesp or dgwesp means that shared partners are found mainly between actors who are themselves tied.\n\ntwopath\n  Counts paths of two steps (i-k-j; directed: i->k->j).\n  Positive: more two-step paths [more_two_step_paths]. Negative: fewer [fewer_two_step_paths].\n\nttriple, ctriple (directed networks)\n  ttriple counts i->j, j->k, i->k. ctriple counts i->j, j->k, k->i.\n  Positive: more such triples. Negative: fewer. ttriple [more_transitive_triples] / [fewer_transitive_triples]; ctriple [more_cyclic_triples] / [fewer_cyclic_triples].\n\ngwdegree(...), gwidegree(...), gwodegree(...) (decay fixed)\n  Positive: ties are spread more evenly over actors; an additional tie is more likely to go to an actor with few ties than to one with many. Negative: ties are more concentrated on actors that already have many (Hunter 2007; Levy 2016). gwidegree is about ties received, gwodegree about ties sent.\n  gwdegree [ties_more_even] / [ties_more_concentrated]; gwidegree [received_more_even] / [received_more_concentrated]; gwodegree [sent_more_even] / [sent_more_concentrated].\n\nisolates; degree(k), idegree(k), odegree(k)\n  isolates counts actors with no tie at all; degree(k) actors with exactly k ties; idegree(k) actors who receive exactly k; odegree(k) actors who send exactly k.\n  Positive: more such actors than the other terms alone would give. Negative: fewer.\n  isolates [more_isolated_actors] / [fewer_isolated_actors]; degree, idegree, odegree [more_actors_with_k] / [fewer_actors_with_k] / [actors_with_k_mixed].\n\nWhat to return. There are two layers, for two kinds of reader.\n\nLayer (a), for a researcher who will check the reading against the coefficients: \"term_interpretations\" has exactly one entry for every fitted term other than edges, with\n- \"term\": the exact term string;\n- \"mechanism_labels\": the one label of its family;\n- \"direction\": the sign of its coefficient(s): increase = positive, decrease = negative, mixed = both signs. Direction is always the sign, not the direction of the substantive effect;\n- \"reading\": the code of the matching row and sign in the table of standard readings;\n- \"interpretation\": one or two sentences that apply that reading to this network. State the sign, say what is compared with what (name categories and the reference category where the term has them), and keep it conditional on the other terms. Term names may be used here.\nAn estimate with an absolute value above 1,000,000 stands for plus or minus infinity: the feature that the term counts does not occur in the observed network at all (negative) or occurs wherever it can (positive). Say this in the interpretation and read only the sign.\nIn both layers, do not rank the terms and do not call a tendency strong, weak, large or small from the size of its estimate: the estimates of different terms are on different scales. The one exception, in layer (a) only, is two terms of the same type measured in the same unit (for example two yes/no pair measures), whose estimates may be compared with each other.\nIn a directed network, keep in both layers to the direction of the tie as the description of the setting gives it (who names, asks or sends to whom); do not swap the actor who sends a tie and the actor who receives it.\n\"mechanisms\" lists each label that has at least one fitted term, with the exact term strings and the direction (mixed when its terms differ in sign).\n\nLayer (b), for a reader who knows the research setting but not this kind of model: \"plain_summary\" is one paragraph of at most 160 words that says, in the ordinary words of the setting, which actors or pairs are more or less likely to be tied. It covers every fitted term other than edges and follows the standard readings. One or two sentences per fitted term are enough; a model with few terms needs only a few sentences, and nothing is added to make it longer. It makes no statement about size: it says only what is more likely and what is less likely. It does not comment on the overall number of ties, and it does not mention how well the model fits unless the model is not adequate. It contains no term names, no numbers taken from the estimates, and none of these words: ERGM, exponential random graph, GOF, goodness of fit, closure, homophily, coefficient, estimate, parameter, statistic, statistical, significant, odds, log-odds, conditional, dyad, triad, transitive, degree, geometrically weighted, two-path, isolates, decay, covariate, term, node, edge, vertex, and every term name (nodematch, gwesp and so on). Write \"more likely\" or \"tend to\", never a causal wording. Where the meaning of a category code is not given, describe it as having the same or a different value of that attribute in ordinary words.\n\n\"fit_caution\": if the model is not adequate, one plain sentence saying that this account does not reproduce some features of the observed network well and should be read with care, using none of the words listed above; the same sentence must be the last sentence of \"plain_summary\", word for word. If the model is adequate, \"fit_caution\" is \"\".\n\n\"limitations\": specific limitations of this interpretation.\n\nReturn exactly:\n{\"mechanisms\":[{\"label\":\"reciprocity|closure|two_path|homophily|actor_attribute|degree|dyadic_covariate\",\"terms\":[\"exact fitted term\"],\"direction\":\"increase|decrease|mixed\"}],\"term_interpretations\":[{\"term\":\"exact fitted term\",\"mechanism_labels\":[\"label\"],\"direction\":\"increase|decrease|mixed\",\"reading\":\"code from the table\",\"interpretation\":\"one or two sentences\"}],\"plain_summary\":\"one paragraph\",\"fit_caution\":\"\",\"limitations\":[\"specific limitation\"]}"
+  }
+ ],
+ "settings": {
+  "model": "anthropic/claude-sonnet-5.5",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 20691331
+ },
+ "parameters_dropped": [],
+ "model_returned": "anthropic/claude-sonnet-5.5",
+ "provider": "Claude Platform on AWS",
+ "response_id": "gen-1795593498-BZ5ivVTRtV0znqdnR9cR",
+ "content": "{\"mechanisms\":[{\"label\":\"closure\",\"terms\":[\"gwesp(decay=1, fixed=TRUE)\"],\"direction\":\"increase\"},{\"label\":\"degree\",\"terms\":[\"gwidegree(decay=1, fixed=TRUE)\"],\"direction\":\"increase\"},{\"label\":\"homophily\",\"terms\":[\"nodematch(\\\"Newsubstances\\\", diff=TRUE)\"],\"direction\":\"increase\"},{\"label\":\"dyadic_covariate\",\"terms\":[\"edgecov(\\\"infrep\\\")\"],\"direction\":\"increase\"}],\"term_interpretations\":[{\"term\":\"gwesp(decay=1, fixed=TRUE)\",\"mechanism_labels\":[\"closure\"],\"direction\":\"increase\",\"reading\":\"shared_partners_raise_tie\",\"interpretation\":\"The sign is positive: a tie from i to j is more likely when i and j have partners in common, where the shared partner k lies on a path i->k->j (OTP), with additional shared partners counting less. This compares otherwise identical pairs with the other terms held fixed.\"},{\"term\":\"gwidegree(decay=1, fixed=TRUE)\",\"mechanism_labels\":[\"degree\"],\"direction\":\"increase\",\"reading\":\"received_more_even\",\"interpretation\":\"The sign is positive: incoming ties are spread more evenly over organizations, so an additional tie is more likely to go to an organization that receives few ties than to one that already receives many. This holds with the other terms fixed.\"},{\"term\":\"nodematch(\\\"Newsubstances\\\", diff=TRUE)\",\"mechanism_labels\":[\"homophily\"],\"direction\":\"increase\",\"reading\":\"within_category_raises\",\"interpretation\":\"All three coefficients are positive: a tie is more likely between two organizations that both have value -1, both have 0, or both have 1 on Newsubstances than between organizations with different values. This is a comparison with different-value pairs, with the other terms held fixed.\"},{\"term\":\"edgecov(\\\"infrep\\\")\",\"mechanism_labels\":[\"dyadic_covariate\"],\"direction\":\"increase\",\"reading\":\"pair_measure_raises\",\"interpretation\":\"The sign is positive: a tie from i to j is more likely when i has named j as particularly influential in the influence reputation relation than when it has not, with the other terms held fixed.\"}],\"plain_summary\":\"An organization is more likely to report exchanging political or strategic information with another when the two have partners in common, meaning the sender passes information to a third organization that in turn passes it to the receiver. Incoming ties tend to be spread more evenly across organizations, so a new tie is more likely to go to an organization that receives few than to one that already receives many. Ties are more likely between organizations that hold the same position on new substances than between organizations holding different positions, and this applies to each of the three positions. A tie from one organization to another is also more likely when the first has named the second as particularly influential. This account does not reproduce some features of the observed network well and should be read with care.\",\"fit_caution\":\"This account does not reproduce some features of the observed network well and should be read with care.\",\"limitations\":[\"The goodness-of-fit check shows the model is not adequate (largest standardized residual 12.07), so some features of the observed network are not captured and the readings may be incomplete.\",\"The meaning of the Newsubstances codes -1, 0 and 1 is not given, so the same-value readings cannot be tied to substantive policy positions; category 0 has only 3 actors, so its coefficient rests on very few pairs.\",\"The influence reputation covariate is a separate relation among the same organizations; the reading describes association with the information-exchange tie, not a mechanism or a cause.\",\"The estimates describe conditional tendencies on the fitted terms only; no statements about statistical significance or uncertainty are made, and the sizes of estimates of different terms are not comparable.\",\"Organization type and the other five policy issues are not in the fitted terms, so nothing can be said about them.\"]}",
+ "parsed": {
+  "mechanisms": [
+   {
+    "label": "closure",
+    "terms": [
+     "gwesp(decay=1, fixed=TRUE)"
+    ],
+    "direction": "increase"
+   },
+   {
+    "label": "degree",
+    "terms": [
+     "gwidegree(decay=1, fixed=TRUE)"
+    ],
+    "direction": "increase"
+   },
+   {
+    "label": "homophily",
+    "terms": [
+     "nodematch(\"Newsubstances\", diff=TRUE)"
+    ],
+    "direction": "increase"
+   },
+   {
+    "label": "dyadic_covariate",
+    "terms": [
+     "edgecov(\"infrep\")"
+    ],
+    "direction": "increase"
+   }
+  ],
+  "term_interpretations": [
+   {
+    "term": "gwesp(decay=1, fixed=TRUE)",
+    "mechanism_labels": [
+     "closure"
+    ],
+    "direction": "increase",
+    "reading": "shared_partners_raise_tie",
+    "interpretation": "The sign is positive: a tie from i to j is more likely when i and j have partners in common, where the shared partner k lies on a path i->k->j (OTP), with additional shared partners counting less. This compares otherwise identical pairs with the other terms held fixed."
+   },
+   {
+    "term": "gwidegree(decay=1, fixed=TRUE)",
+    "mechanism_labels": [
+     "degree"
+    ],
+    "direction": "increase",
+    "reading": "received_more_even",
+    "interpretation": "The sign is positive: incoming ties are spread more evenly over organizations, so an additional tie is more likely to go to an organization that receives few ties than to one that already receives many. This holds with the other terms fixed."
+   },
+   {
+    "term": "nodematch(\"Newsubstances\", diff=TRUE)",
+    "mechanism_labels": [
+     "homophily"
+    ],
+    "direction": "increase",
+    "reading": "within_category_raises",
+    "interpretation": "All three coefficients are positive: a tie is more likely between two organizations that both have value -1, both have 0, or both have 1 on Newsubstances than between organizations with different values. This is a comparison with different-value pairs, with the other terms held fixed."
+   },
+   {
+    "term": "edgecov(\"infrep\")",
+    "mechanism_labels": [
+     "dyadic_covariate"
+    ],
+    "direction": "increase",
+    "reading": "pair_measure_raises",
+    "interpretation": "The sign is positive: a tie from i to j is more likely when i has named j as particularly influential in the influence reputation relation than when it has not, with the other terms held fixed."
+   }
+  ],
+  "plain_summary": "An organization is more likely to report exchanging political or strategic information with another when the two have partners in common, meaning the sender passes information to a third organization that in turn passes it to the receiver. Incoming ties tend to be spread more evenly across organizations, so a new tie is more likely to go to an organization that receives few than to one that already receives many. Ties are more likely between organizations that hold the same position on new substances than between organizations holding different positions, and this applies to each of the three positions. A tie from one organization to another is also more likely when the first has named the second as particularly influential. This account does not reproduce some features of the observed network well and should be read with care.",
+  "fit_caution": "This account does not reproduce some features of the observed network well and should be read with care.",
+  "limitations": [
+   "The goodness-of-fit check shows the model is not adequate (largest standardized residual 12.07), so some features of the observed network are not captured and the readings may be incomplete.",
+   "The meaning of the Newsubstances codes -1, 0 and 1 is not given, so the same-value readings cannot be tied to substantive policy positions; category 0 has only 3 actors, so its coefficient rests on very few pairs.",
+   "The influence reputation covariate is a separate relation among the same organizations; the reading describes association with the information-exchange tie, not a mechanism or a cause.",
+   "The estimates describe conditional tendencies on the fitted terms only; no statements about statistical significance or uncertainty are made, and the sizes of estimates of different terms are not comparable.",
+   "Organization type and the other five policy issues are not in the fitted terms, so nothing can be said about them."
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 4546,
+  "completion_tokens": 1910,
+  "reasoning_tokens": 640,
+  "total_tokens": 6456,
+  "cost_usd": 0.028192
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 12.73088002204895
+  }
+ ],
+ "seconds": 12.733129978179932,
+ "prompt_sha256": "9778a18cc14a58c87319a36e890deb3478a00b92895b29255acc85f15386a721"
+}

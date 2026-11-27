@@ -1,0 +1,64 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "Propose guarded ERGM edits and return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "You are the Stage-III refinement component of FORGE. The aim is a network formation theory for this system, written as an ERGM: a set of mechanisms that reproduces the observed network and is the best-supported such account, with no unsupported mechanisms.\n\nHow models are judged (by statistical tools, never by you):\n1. A model must be estimable, its estimation must converge, and its simulated density must be within 25% of the observed density; otherwise it is discarded.\n2. Adequacy: a simulation-based goodness-of-fit test on the degree, shared-partner and geodesic-distance distributions. The model is adequate when the test does not reject it (GOF p >= 0.05).\n3. An adequate model always beats an inadequate one. Of two inadequate models, the one with the smaller worst standardized residual (max |z|) wins. Of two adequate models, the one with the lower BIC wins.\nThe current model is replaced only by a model that wins under these rules.\n\nDataset: network_58259\n\nDomain description: Nodes are employees of a mid-sized company and an undirected edge means that the two employees regularly have lunch together. Recorded employee attributes: department is the department the employee works in; id_hash is a hash of the employee ID number (standardized) and carries no meaning; locker_zone is the locker area, assigned by lottery; ticket_number is the number drawn in the annual staff raffle (standardized).\n\nObserved network evidence:\n{\"basic\": {\"density\": 0.04523809523809524, \"directed\": false, \"edges\": 323, \"isolates\": 0, \"nodes\": 120}, \"structural\": {\"closure\": {\"average_local_transitivity_undirected_collapse\": 0.05057502682502683, \"global_transitivity_undirected_collapse\": 0.05510907003444317, \"triangle_count_undirected_collapse\": 32}, \"components\": {\"count\": 1, \"largest_fraction\": 1}, \"degree\": {\"cv\": 0.43493176618807944, \"max\": 13, \"mean\": 5.383333333333334, \"median\": 5, \"min\": 1, \"sd\": 2.341382674645828}}}\n\nAvailable attributes and dyadic covariates:\n{\"excluded_nonstructural_fields\": [], \"node\": {\"department\": {\"expected_chance_within_group_baseline\": 0.24369747899159663, \"known_count\": 120, \"level_count\": 4, \"levels\": [{\"count\": 30, \"level\": \"1\"}, {\"count\": 30, \"level\": \"2\"}, {\"count\": 30, \"level\": \"3\"}, {\"count\": 30, \"level\": \"4\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 1.9818511796733214, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.48297213622291024}, \"id_hash\": {\"known_count\": 120, \"max\": 2.5, \"mean\": -0.14566666666666667, \"median\": -0.08499999999999999, \"min\": -2.56, \"missing_count\": 0, \"sd\": 0.977637121705541, \"type\": \"numeric\"}, \"locker_zone\": {\"expected_chance_within_group_baseline\": 0.3277310924369748, \"known_count\": 120, \"level_count\": 3, \"levels\": [{\"count\": 40, \"level\": \"1\"}, {\"count\": 40, \"level\": \"2\"}, {\"count\": 40, \"level\": \"3\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 1.020242914979757, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.33436532507739936}, \"ticket_number\": {\"known_count\": 120, \"max\": 2.03, \"mean\": -0.22691666666666668, \"median\": -0.195, \"min\": -2.4, \"missing_count\": 0, \"sd\": 1.0205327294216133, \"type\": \"numeric\"}}, \"usable_edge_covariates\": [], \"usable_node_covariates\": [\"department\", \"id_hash\", \"locker_zone\", \"ticket_number\"]}\n\nFormation mechanisms hypothesised in Stage I:\n- Employees preferentially have lunch with coworkers from the same department due to shared work routines, proximity, and organizational affiliation.: nodematch(\"department\")\n- Lunch ties show some tendency toward triadic closure, where employees who share lunch partners are somewhat more likely to also eat together.: gwesp(decay=0.5, fixed=TRUE)\n- Lunch partnerships may also be shaped by shared social opportunity structures beyond closed triangles, producing pairs with common contacts even when not directly embedded in many triangles.: gwdsp(decay=0.5, fixed=TRUE)\n- Some employees are more lunch-active or socially central than others, creating moderate degree heterogeneity in tie propensity.: gwdegree(decay=0.5, fixed=TRUE)\n\nCURRENT MODEL (3 terms, limit 8): edges + gwdegree(decay=0.5, fixed=TRUE) + nodematch(\"department\")\nStatus: [ADEQUATE; GOF p=0.1; max|z|=3.43; BIC=2565.5]\n\nFitted coefficients of the current model:\nedges: estimate=-3.5058, se=0.1019, estimate/se=-34.39\ngwdeg.fixed.0.5: estimate=+0.8932, se=1.1014, estimate/se=+0.81\nnodematch.department: estimate=+1.1275, se=0.1166, estimate/se=+9.67\n\nGoodness-of-fit residuals of the current model, by statistic family (positive z: the observed network has more of this than the model simulates):\n[deg] largest |z| = 2.54\n  13: observed=2, simulated_mean=0.21, z=+2.54\n  5: observed=31, simulated_mean=22.6, z=+1.99\n  12: observed=2, simulated_mean=0.58, z=+1.55\n  2: observed=11, simulated_mean=7.23, z=+1.33\n[espart] largest |z| = 3.43\n  3: observed=5, simulated_mean=0.8, z=+3.43\n  4: observed=1, simulated_mean=0.05, z=+1.74\n  1: observed=57, simulated_mean=65.1, z=-0.61\n  2: observed=10, simulated_mean=8.37, z=+0.38\n[dist] largest |z| = 0.37\n  Inf: observed=0, simulated_mean=17.8, z=-0.37\n  3: observed=3300, simulated_mean=3.34e+03, z=-0.24\n  5: observed=200, simulated_mean=181, z=+0.22\n  2: observed=1452, simulated_mean=1.44e+03, z=+0.12\n\nEvery model evaluated so far in this search (never propose any of these again):\n#1 [ADEQUATE; GOF p=0.11; max|z|=3.38; BIC=2574.4] edges + gwesp(decay=0.5, fixed=TRUE) + gwdegree(decay=0.5, fixed=TRUE) + nodematch(\"department\")\n#2 [ADEQUATE; GOF p=0.1; max|z|=3.43; BIC=2565.5] edges + gwdegree(decay=0.5, fixed=TRUE) + nodematch(\"department\")   <-- CURRENT MODEL\n#3 [ADEQUATE; GOF p=0.06; max|z|=3.87; BIC=2573.2] edges + gwdsp(decay=0.5, fixed=TRUE) + gwdegree(decay=0.5, fixed=TRUE) + nodematch(\"department\")\n\nThe current model IS adequate, so the task is now support and parsimony (lower BIC):\n- add a substantively plausible mechanism that the domain description or the attribute and dyadic-covariate evidence points to and that the model does not yet represent; such effects can carry large likelihood gains that the structural goodness-of-fit statistics cannot see; or\n- remove or replace a term whose |estimate/se| is small, since BIC charges for every term that is not pulling its weight.\n\nAlso: learn from the evaluated models above (which terms helped, which made estimation fail); when the model is at the term limit use replace or remove; prefer mechanisms that are substantively plausible for this domain and do not add a term only because it is available.\n\nAdmissible exact terms:\nedges\ngwesp(decay=0.5, fixed=TRUE)\ngwesp(decay=0.25, fixed=TRUE)\ngwdsp(decay=0.5, fixed=TRUE)\ngwdegree(decay=0.5, fixed=TRUE)\ngwdegree(decay=0.25, fixed=TRUE)\nnodematch(\"department\")\nabsdiff(\"id_hash\")\nnodecov(\"id_hash\")\nnodematch(\"locker_zone\")\nabsdiff(\"ticket_number\")\nnodecov(\"ticket_number\")\n\nPropose three different single edits of the CURRENT MODEL, ordered from most to least promising. Each edit adds one term, removes one term, or replaces one term. Never remove edges. Never include two decay settings from the same geometrically weighted family, or two nodematch variants of the same attribute.\n\nReturn JSON only: {\"diagnosis\":\"one or two sentences on what the current theory fails to explain or which part of it is unsupported\",\"edits\":[{\"edit_type\":\"add|remove|replace\",\"term_removed\":null,\"term_added\":null,\"rationale\":\"brief reason\"}]}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1002
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1794616390-DYrGuxwBCNYRvAeYjrzP",
+ "content": "{\"diagnosis\":\"The current model is already adequate, but gwdegree has very weak support (|estimate/se|=0.81), so parsimony is the main opportunity. The main residual misfit is in edgewise shared partners, suggesting some closure pressure, but prior additions of gwesp or gwdsp worsened BIC, so the safest refinements are to trim unsupported structure or swap in a more substantively grounded attribute effect.\",\"edits\":[{\"edit_type\":\"remove\",\"term_removed\":\"gwdegree(decay=0.5, fixed=TRUE)\",\"term_added\":null,\"rationale\":\"Most promising on BIC grounds because gwdegree is weakly supported and dropping an unnecessary term can improve parsimony while preserving adequacy if department homophily already captures most variation.\"},{\"edit_type\":\"replace\",\"term_removed\":\"gwdegree(decay=0.5, fixed=TRUE)\",\"term_added\":\"nodematch(\\\"locker_zone\\\")\",\"rationale\":\"Tests a plausible shared-opportunity mechanism based on physical locker-area proximity, while replacing a weak term rather than increasing complexity; evidence is near null descriptively, so this is guarded but could capture residual lunch co-location effects.\"},{\"edit_type\":\"replace\",\"term_removed\":\"gwdegree(decay=0.5, fixed=TRUE)\",\"term_added\":\"absdiff(\\\"ticket_number\\\")\",\"rationale\":\"A conservative check for latent cohorting or affinity along the raffle-number ordering while keeping term count constant; this is weaker substantively than locker zone but still preferable to retaining an unsupported degree-heterogeneity term.\"}]}",
+ "parsed": {
+  "diagnosis": "The current model is already adequate, but gwdegree has very weak support (|estimate/se|=0.81), so parsimony is the main opportunity. The main residual misfit is in edgewise shared partners, suggesting some closure pressure, but prior additions of gwesp or gwdsp worsened BIC, so the safest refinements are to trim unsupported structure or swap in a more substantively grounded attribute effect.",
+  "edits": [
+   {
+    "edit_type": "remove",
+    "term_removed": "gwdegree(decay=0.5, fixed=TRUE)",
+    "term_added": null,
+    "rationale": "Most promising on BIC grounds because gwdegree is weakly supported and dropping an unnecessary term can improve parsimony while preserving adequacy if department homophily already captures most variation."
+   },
+   {
+    "edit_type": "replace",
+    "term_removed": "gwdegree(decay=0.5, fixed=TRUE)",
+    "term_added": "nodematch(\"locker_zone\")",
+    "rationale": "Tests a plausible shared-opportunity mechanism based on physical locker-area proximity, while replacing a weak term rather than increasing complexity; evidence is near null descriptively, so this is guarded but could capture residual lunch co-location effects."
+   },
+   {
+    "edit_type": "replace",
+    "term_removed": "gwdegree(decay=0.5, fixed=TRUE)",
+    "term_added": "absdiff(\"ticket_number\")",
+    "rationale": "A conservative check for latent cohorting or affinity along the raffle-number ordering while keeping term count constant; this is weaker substantively than locker zone but still preferable to retaining an unsupported degree-heterogeneity term."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 2211,
+  "completion_tokens": 328,
+  "reasoning_tokens": 0,
+  "total_tokens": 2539,
+  "cost_usd": 0.0104475
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 6.360701084136963
+  }
+ ],
+ "seconds": 6.3614466190338135,
+ "prompt_sha256": "afefa6ca9fb7f5b8cae1fb7816b3b893f03dd2b1a65e95b087c76a0720c5d1e7"
+}

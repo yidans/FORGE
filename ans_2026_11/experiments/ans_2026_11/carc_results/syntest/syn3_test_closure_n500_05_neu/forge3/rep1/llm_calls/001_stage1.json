@@ -1,0 +1,123 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are FORGE Stage I. Infer plausible network-formation mechanisms from the supplied domain context and observed network evidence, map them to admissible ERGM terms, and construct parsimonious candidate specifications. Return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "Dataset:\nnetwork_31996\n\nDomain description:\nNodes are synthetic actors and an undirected edge represents a binary relation between two actors. Each actor has two categorical labels (group, team) and two numeric attributes (x, score). Only graph-derived evidence and the displayed actor attributes are supplied.\n\nObserved network evidence:\n{\n  \"basic\": {\n    \"density\": 0.005402805611222445,\n    \"directed\": false,\n    \"edges\": 674,\n    \"isolates\": 47,\n    \"nodes\": 500\n  },\n  \"structural\": {\n    \"closure\": {\n      \"average_local_transitivity_undirected_collapse\": 0.052108658008658,\n      \"global_transitivity_undirected_collapse\": 0.07879088206144698,\n      \"triangle_count_undirected_collapse\": 53\n    },\n    \"components\": {\n      \"count\": 55,\n      \"largest_fraction\": 0.874\n    },\n    \"degree\": {\n      \"cv\": 0.6945812454292083,\n      \"max\": 11,\n      \"mean\": 2.696,\n      \"median\": 3,\n      \"min\": 0,\n      \"sd\": 1.8725910376771457\n    }\n  }\n}\n\nAvailable node/edge attributes:\n{\n  \"excluded_nonstructural_fields\": [],\n  \"node\": {\n    \"group\": {\n      \"expected_chance_within_group_baseline\": 0.24849699398797595,\n      \"known_count\": 500,\n      \"level_count\": 4,\n      \"levels\": [\n        {\n          \"count\": 125,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 125,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 125,\n          \"level\": \"3\"\n        },\n        {\n          \"count\": 125,\n          \"level\": \"4\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 1.0090336938834115,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.2507418397626113\n    },\n    \"score\": {\n      \"known_count\": 500,\n      \"max\": 2.73,\n      \"mean\": -0.07679999999999998,\n      \"median\": -0.14,\n      \"min\": -2.63,\n      \"missing_count\": 0,\n      \"sd\": 0.9596098489095708,\n      \"type\": \"numeric\"\n    },\n    \"team\": {\n      \"expected_chance_within_group_baseline\": 0.332,\n      \"known_count\": 500,\n      \"level_count\": 3,\n      \"levels\": [\n        {\n          \"count\": 167,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 167,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 166,\n          \"level\": \"3\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 0.9295341603803939,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.3086053412462908\n    },\n    \"x\": {\n      \"known_count\": 500,\n      \"max\": 3.3,\n      \"mean\": -0.045999999999999985,\n      \"median\": -0.07500000000000001,\n      \"min\": -3.12,\n      \"missing_count\": 0,\n      \"sd\": 0.9800122693600282,\n      \"type\": \"numeric\"\n    }\n  },\n  \"usable_edge_covariates\": [],\n  \"usable_node_covariates\": [\n    \"group\",\n    \"score\",\n    \"team\",\n    \"x\"\n  ]\n}\n\nAdmissible exact ERGM terms:\n[\n  \"edges\",\n  \"gwesp(decay=0.5, fixed=TRUE)\",\n  \"gwesp(decay=0.25, fixed=TRUE)\",\n  \"gwdsp(decay=0.5, fixed=TRUE)\",\n  \"gwdegree(decay=0.5, fixed=TRUE)\",\n  \"gwdegree(decay=0.25, fixed=TRUE)\",\n  \"nodematch(\\\"group\\\")\",\n  \"absdiff(\\\"score\\\")\",\n  \"nodecov(\\\"score\\\")\",\n  \"nodematch(\\\"team\\\")\",\n  \"absdiff(\\\"x\\\")\",\n  \"nodecov(\\\"x\\\")\"\n]\n\nFirst identify plausible formation mechanisms.\n\nFor every proposed mechanism:\n1. state the mechanism;\n2. cite the exact observed evidence that motivates it;\n3. provide the context-field keys used as evidence;\n4. translate the mechanism into one exact admissible ERGM term.\n\nThen construct 1--3 candidate ERGM specifications.\n\nRules:\n- every specification must include edges;\n- only use exact terms from the admissible universe;\n- do not invent attributes;\n- do not infer a mechanism solely because a corresponding ERGM term is available;\n- prefer mechanisms supported by domain context or observed network evidence;\n- avoid redundant terms;\n- use at most eight terms in a specification;\n- order specifications from most to least preferred.\n\nEvidence-key rules:\n- use dot-separated paths rooted at domain_description, basic, structural, or attributes;\n- every evidence_keys entry must resolve to a real field in the supplied context;\n- cite observed values faithfully; do not fabricate or alter numerical evidence.\n\nReturn exactly one JSON object with this schema (the ellipses describe values and\nare not literal output):\n\n{\n  \"network_summary\": \"one-sentence understanding of the network\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"...\",\n      \"evidence_keys\": [\n        \"...\"\n      ],\n      \"evidence\": \"...\",\n      \"term\": \"...\",\n      \"confidence\": \"high|medium|low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"...\"\n      ],\n      \"rationale\": \"...\"\n    }\n  ]\n}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1001
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1794643164-69Wf84ayhQHL7NuFiQRb",
+ "content": "{\n  \"network_summary\": \"A very sparse undirected 500-node network with many components and isolates, modest but nonzero triadic closure, and no meaningful evidence of categorical homophily on group or team in the supplied summaries.\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"Baseline sparsity: ties are generally rare across the network.\",\n      \"evidence_keys\": [\n        \"basic.density\",\n        \"basic.edges\",\n        \"basic.nodes\",\n        \"basic.isolates\"\n      ],\n      \"evidence\": \"The network density is 0.005402805611222445 with 674 edges among 500 nodes, and there are 47 isolates, indicating a low baseline propensity to form ties.\",\n      \"term\": \"edges\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Moderate triadic closure: actors are somewhat more likely to connect when they share partners, but closure is not strong.\",\n      \"evidence_keys\": [\n        \"structural.closure.average_local_transitivity_undirected_collapse\",\n        \"structural.closure.global_transitivity_undirected_collapse\",\n        \"structural.closure.triangle_count_undirected_collapse\"\n      ],\n      \"evidence\": \"Closure statistics are above zero but modest: average local transitivity is 0.052108658008658, global transitivity is 0.07879088206144698, and there are 53 triangles, consistent with some triangle formation in an otherwise sparse graph.\",\n      \"term\": \"gwesp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Degree heterogeneity: some actors accumulate more ties than others, suggesting unequal popularity or opportunity.\",\n      \"evidence_keys\": [\n        \"structural.degree.cv\",\n        \"structural.degree.sd\",\n        \"structural.degree.mean\",\n        \"structural.degree.max\",\n        \"structural.degree.min\"\n      ],\n      \"evidence\": \"The degree distribution shows noticeable variation relative to its mean: mean degree is 2.696, sd is 1.8725910376771457, cv is 0.6945812454292083, with degrees ranging from 0 to 11.\",\n      \"term\": \"gwdegree(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Shared-partner structure may include open two-path clustering beyond closed triangles, due to fragmentation and modest closure.\",\n      \"evidence_keys\": [\n        \"structural.components.count\",\n        \"structural.components.largest_fraction\",\n        \"structural.closure.global_transitivity_undirected_collapse\",\n        \"structural.degree.mean\"\n      ],\n      \"evidence\": \"The network has 55 components, the largest contains 0.874 of nodes, mean degree is 2.696, and global transitivity is only 0.07879088206144698, which is compatible with some shared-partner structure not fully closing into triangles.\",\n      \"term\": \"gwdsp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Most preferred parsimonious specification: it captures the clearly supported baseline sparsity, modest triadic closure, and observable degree heterogeneity without adding weakly supported attribute effects.\"\n    },\n    {\n      \"rank\": 2,\n      \"terms\": [\n        \"edges\",\n        \"gwesp(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"A simpler alternative focused on the strongest structural signals: rare ties overall plus nonzero triangle closure in a sparse graph.\"\n    },\n    {\n      \"rank\": 3,\n      \"terms\": [\n        \"edges\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"gwdegree(decay=0.5, fixed=TRUE)\",\n        \"gwdsp(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"A slightly richer structural model that adds shared-partner effects beyond closed triangles; ranked lower because evidence for dyadwise shared partners is indirect and this may be less parsimonious.\"\n    }\n  ]\n}",
+ "parsed": {
+  "network_summary": "A very sparse undirected 500-node network with many components and isolates, modest but nonzero triadic closure, and no meaningful evidence of categorical homophily on group or team in the supplied summaries.",
+  "hypotheses": [
+   {
+    "mechanism": "Baseline sparsity: ties are generally rare across the network.",
+    "evidence_keys": [
+     "basic.density",
+     "basic.edges",
+     "basic.nodes",
+     "basic.isolates"
+    ],
+    "evidence": "The network density is 0.005402805611222445 with 674 edges among 500 nodes, and there are 47 isolates, indicating a low baseline propensity to form ties.",
+    "term": "edges",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Moderate triadic closure: actors are somewhat more likely to connect when they share partners, but closure is not strong.",
+    "evidence_keys": [
+     "structural.closure.average_local_transitivity_undirected_collapse",
+     "structural.closure.global_transitivity_undirected_collapse",
+     "structural.closure.triangle_count_undirected_collapse"
+    ],
+    "evidence": "Closure statistics are above zero but modest: average local transitivity is 0.052108658008658, global transitivity is 0.07879088206144698, and there are 53 triangles, consistent with some triangle formation in an otherwise sparse graph.",
+    "term": "gwesp(decay=0.5, fixed=TRUE)",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Degree heterogeneity: some actors accumulate more ties than others, suggesting unequal popularity or opportunity.",
+    "evidence_keys": [
+     "structural.degree.cv",
+     "structural.degree.sd",
+     "structural.degree.mean",
+     "structural.degree.max",
+     "structural.degree.min"
+    ],
+    "evidence": "The degree distribution shows noticeable variation relative to its mean: mean degree is 2.696, sd is 1.8725910376771457, cv is 0.6945812454292083, with degrees ranging from 0 to 11.",
+    "term": "gwdegree(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Shared-partner structure may include open two-path clustering beyond closed triangles, due to fragmentation and modest closure.",
+    "evidence_keys": [
+     "structural.components.count",
+     "structural.components.largest_fraction",
+     "structural.closure.global_transitivity_undirected_collapse",
+     "structural.degree.mean"
+    ],
+    "evidence": "The network has 55 components, the largest contains 0.874 of nodes, mean degree is 2.696, and global transitivity is only 0.07879088206144698, which is compatible with some shared-partner structure not fully closing into triangles.",
+    "term": "gwdsp(decay=0.5, fixed=TRUE)",
+    "confidence": "low"
+   }
+  ],
+  "specifications": [
+   {
+    "rank": 1,
+    "terms": [
+     "edges",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "gwdegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Most preferred parsimonious specification: it captures the clearly supported baseline sparsity, modest triadic closure, and observable degree heterogeneity without adding weakly supported attribute effects."
+   },
+   {
+    "rank": 2,
+    "terms": [
+     "edges",
+     "gwesp(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "A simpler alternative focused on the strongest structural signals: rare ties overall plus nonzero triangle closure in a sparse graph."
+   },
+   {
+    "rank": 3,
+    "terms": [
+     "edges",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "gwdegree(decay=0.5, fixed=TRUE)",
+     "gwdsp(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "A slightly richer structural model that adds shared-partner effects beyond closed triangles; ranked lower because evidence for dyadwise shared partners is indirect and this may be less parsimonious."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 1358,
+  "completion_tokens": 949,
+  "reasoning_tokens": 0,
+  "total_tokens": 2307,
+  "cost_usd": 0.01763
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 11.59220004081726
+  }
+ ],
+ "seconds": 11.593264818191528,
+ "prompt_sha256": "e493d262bcdf9f491524ad255e7e35cf200ca10d29f4991be8e6ad25eaadf6cc"
+}

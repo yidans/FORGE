@@ -1,0 +1,128 @@
+%% Section 3: the Forge framework (split from Methods, 2026-11-24 night; compressed 2026-11-26 night,
+%% implementation details moved to Supplementary Material S1.3-S1.5).
+\section{The \textsc{Forge} framework}\label{sec:problem}
+
+\textsc{Forge} is designed to help researchers explore possible explanations of network formation by connecting substantive reasoning with statistical evidence. A language model guides the specification and refinement of ERGMs, while fixed statistical criteria determine which models are retained. The selected model is then interpreted in the context of the research setting (Fig.~\ref{fig:workflow}). We consider static networks with binary ties and no self-loops. Networks may be directed or undirected, and node attributes $x$ are treated as fixed.
+
+\subsection{ERGM specification as a constrained search problem}\label{sec:space}
+
+The first step in exploring network formation is to establish which effects can be examined given the available data. In an ERGM, this corresponds to deciding which terms may enter the vector of network statistics $s_M(y,x)$ in Eq.~\eqref{eq:ergm}. The available terms depend on the type of network and the information recorded about its actors and relationships. For example, reciprocity can be examined only in a directed network, and homophily by office only when office membership is observed. We therefore define the \emph{term library} of a network $G$ with attributes $x$ as
+\begin{equation}
+U(G,x)=U_{\mathrm{endo}}(G)\cup U_{\mathrm{attr}}(G,x),
+\label{eq:library}
+\end{equation}
+where $U_{\mathrm{endo}}(G)$ contains structural terms, such as those representing closure, reciprocity and differences in degree, and $U_{\mathrm{attr}}(G,x)$ contains terms based on node attributes and dyadic covariates, such as another observed relationship between the same actors. The term library establishes which effects can be examined using the available data, while a domain description $Q$ provides context for reasoning about which of these effects may be relevant to network formation.
+
+To ensure that all search methods explore the same set of possible effects, we construct the library using fixed rules. Table~\ref{tab:terms} summarizes the available types of effect. Geometrically weighted terms are included at fixed decay values of 0.25, 0.5 and 1 to avoid estimating the decay jointly with the other coefficients \citep{snijders2006new,hunter2006inference}. The raw \texttt{triangle} term and $k$-star counts are excluded because models containing them can be vulnerable to degeneracy \citep{snijders2006new,schweinberger2011instability}. However, triadic closure can still be examined through geometrically weighted shared-partner terms such as \texttt{gwesp}. The resulting libraries for the networks in Table~\ref{tab:networks} contain between 13 and 111 terms. Section~S1.3 of the Supplementary Material provides the complete construction rules and the reasons for these restrictions.
+
+\input{tables/tab_terms}
+
+Establishing which effects can be examined individually does not mean that all of them should be examined together. Some terms address distinct substantive questions, while others represent overlapping statistical information. For example, homophily by office and an office main effect can appear together because they address different questions: whether partners prefer collaborators from the same office, and whether partners in different offices differ in their overall tendency to collaborate. A full mixing term for office membership, however, can represent information already contained in these terms. To avoid such redundancy, we define the \emph{compatible specification space} as
+\begin{equation}
+\Omega(G,x)=\left\{M\subseteq U(G,x):\ 
+\texttt{edges}\in M,\ |M|\le 8,\ 
+C_{\mathrm{comp}}(M;G,x)=1\right\},
+\label{eq:space}
+\end{equation}
+where the compatibility indicator $C_{\mathrm{comp}}$ excludes combinations with redundant statistical information under the adopted term coding. These include two decay values of the same geometrically weighted term, two homophily variants on the same attribute, or a mixing term together with a homophily or main-effect term on that attribute. Section~S1.3 of the Supplementary Material lists all compatibility rules, which are established before the search and apply equally to all methods.
+
+Although these restrictions reduce the number of possible specifications, the search space remains large. With $|U(G,x)|$ terms in the library, there are $2^{|U(G,x)|-1}$ possible subsets containing the edge count before the model size and compatibility restrictions are applied. Exhaustive evaluation can therefore be impractical, particularly when individual models are expensive to estimate. The question is then which specifications are worth evaluating given the available information about the network and a limited fitting budget. \textsc{Forge} uses the language model to guide this choice without changing the set of admissible specifications or the statistical criteria used to evaluate them.
+
+
+\subsection{Statistical evaluation and model selection}\label{sec:evaluation}
+
+A compatible specification is not necessarily a suitable model of the observed network. We evaluate candidate models by asking three questions: can the model be estimated and evaluated reliably (usability), can it reproduce important features of the observed network (adequacy), and how does it compare with other candidates (ranking)? All search methods follow the same statistical criteria.
+
+\subsubsection{Model fitting and usability}
+
+Models containing only dyad-independent terms are fitted by maximum pseudolikelihood, which coincides with maximum likelihood for these models. Models containing dependence terms are fitted by stochastic approximation, which updates parameter estimates using networks simulated from the model. For stochastic approximation, we consider a fit converged when the largest absolute convergence $t$-ratio is at most 0.3. This ratio measures the standardized difference between observed and expected network statistics.
+
+Convergence alone does not ensure that a fitted model generates realistic networks. As an initial check, we simulate 30 networks from the fitted model and require their mean number of ties to be within 25\% of the observed number. For models that pass this density check, we simulate 100 additional networks to assess three aspects of network structure: the number of ties per actor (degree, with incoming and outgoing degree examined separately in directed networks), the number of common partners among connected actors (edgewise shared partners), and the shortest-path distances between actors (geodesic distance).
+
+A model is classified as \emph{usable} if estimation returns its coefficients, the convergence and density checks are satisfied, and the goodness-of-fit statistics are computed within the time limit. Coefficients at minus infinity, which arise when estimates lie on the boundary of the parameter space, are permitted if the other criteria are satisfied. Section~S1.4 of the Supplementary Material describes restarts of non-converged fits and the treatment of boundary estimates.
+
+\subsubsection{Simulation-based assessment of model adequacy}\label{sec:adequacy}
+
+An adequate model should reproduce several aspects of network structure simultaneously. Good agreement in the degree distribution, for example, should not compensate for poor agreement in the distribution of shared partners. We therefore assess a model by its largest standardized discrepancy across the bins of all distributions. For bin $k$, let $o_k$ be the observed count and let $m_k$ and $\sigma_k$ be the mean and standard deviation of the simulated counts, respectively. We define the standardized residual and the overall discrepancy of model $M$ as
+\begin{equation}
+z_k=\frac{o_k-m_k}{\sqrt{\sigma_k^2+\varepsilon^2}},
+\qquad q(M)=\max_k |z_k|,
+\label{eq:q}
+\end{equation}
+where $\varepsilon=0.5$ prevents division by zero and retains bins in which all simulated networks have the same count.
+
+Whether a given discrepancy is unusually large depends on the variation among networks generated by the fitted model. We therefore treat each simulated network $r$ in turn as the observed network and compute its discrepancy $q^{(r)}$ using the remaining simulated networks. The resulting Monte Carlo $p$-value is
+\begin{equation}
+p(M)=\frac{1+\#\{r:q^{(r)}\ge q(M)\}}{R+1},
+\label{eq:p}
+\end{equation}
+where $R$ is the number of simulated networks. A usable model is classified as \emph{adequate} when $p(M)\ge 0.05$, meaning that the observed discrepancy is not unusually large relative to those of networks simulated from the fitted model.
+
+This procedure summarizes the graphical goodness-of-fit assessment of \citet{hunter2008goodness} in a single diagnostic and follows a simulation-based approach similar to that used by \citet{lospinoso2019goodness} for actor-oriented models. Because the parameters are estimated from the observed network, we treat $p(M)$ as a diagnostic of model adequacy.
+
+\subsubsection{Comparison and selection of candidate models}\label{sec:ranking}
+
+Several models may adequately reproduce the observed network while containing different combinations of effects. To determine whether additional effects improve model fit enough to justify their inclusion, we use the Bayesian information criterion (BIC), which balances likelihood-based fit against model complexity:
+\begin{equation}
+\mathrm{BIC}(M)=-2\log L(M)+d\log N,
+\label{eq:bic}
+\end{equation}
+where $L(M)$ is the likelihood at the fitted parameter estimates, $d$ is the number of estimated parameters, and $N$ is the number of dyads, following the default of the \texttt{ergm} package. The log-likelihood is exact for dyad-independent models and estimated by bridge sampling for models with dependence terms \citep{hunter2006inference,hunter2008ergm}. Section~\ref{sec:observed} examines alternative complexity penalties.
+
+We combine usability, adequacy and BIC into the following ranking rule:
+\begin{enumerate}
+\item Adequate models rank above usable models that are not adequate, which in turn rank above models that are not usable.
+\item Among adequate models, a lower BIC is preferred. Adequate models for which BIC cannot be computed rank below those with an available BIC.
+\item Among usable models that are not adequate, a smaller discrepancy $q(M)$ is preferred.
+\end{enumerate}
+
+We distinguish model adequacy from model preference because the structural statistics used in goodness-of-fit assessment may be relatively insensitive to unrelated attribute effects. On a development network generated with homophily on a single attribute, the generating model had $q(M)=1.56$ and BIC 2491. Adding two unrelated attribute terms reduced the discrepancy to 1.49 but increased BIC to 2507. Selecting by discrepancy alone would favor the additional effects, whereas BIC favors the generating specification (Section~S2.3 of the Supplementary Material reports all 12 simulated development networks).
+
+\subsection{Language-model-guided specification and interpretation}\label{sec:forge}
+
+\textsc{Forge} proceeds in four stages (Fig.~\ref{fig:workflow}): proposing candidate specifications (Stage~I), fitting and evaluating these candidates (Stage~II), refining the specification using statistical feedback (Stage~III), and interpreting the selected model (Stage~IV). \textsc{Forge} returns the selected ERGM, its estimates and diagnostics, a human-readable interpretation and the complete search history. The search procedure operates independently of the routines used to fit and evaluate ERGMs, so alternative estimation methods can be used without changing the search itself. All prompts and replies are recorded, and Table~S1 in the Supplementary Material presents the full algorithm.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_forge_workflow.pdf}
+\caption{The four stages of \textsc{Forge}, illustrated using the Zachary karate club network. The language model proposes candidate specifications (Stage~I), statistical tools evaluate and select among them (Stage~II), and the language model suggests revisions based on statistical diagnostics (Stage~III). The selected model is then interpreted in the context of the research setting (Stage~IV). The output panel illustrates the form of the interpretation; Table~\ref{tab:interp} reports actual Stage~IV output.}
+\label{fig:workflow}
+\end{figure}
+
+To reason about possible explanations of network formation, the language model receives both substantive and statistical information about the network. A domain description of two or three sentences explains who the actors are, what their relationships represent and what attributes are available. This is accompanied by summaries of the network, its attributes and dyadic covariates, and the term library $U(G,x)$. Network summaries describe structural features such as differences in degree, clustering and reciprocity. Attribute summaries compare, for example, the observed proportion of within-group ties with the proportion expected if ties were placed without regard to group membership, suggesting whether homophily is worth examining. Table~S2 in the Supplementary Material lists the inputs and outputs of each stage.
+
+\subsubsection{Stage I: candidate specification generation}\label{sec:stage1}
+
+Stage~I identifies possible explanations of network formation from the available information. For each proposed effect, the language model states the evidence motivating it, identifies where that evidence appears in the input, and selects a corresponding term from $U(G,x)$. In the law-firm example (Section~\ref{sec:observed}), 74\% of collaboration ties occur between partners in the same office, compared with 49\% expected if ties were placed without regard to office membership. This difference motivates examining office homophily through \texttt{nodematch}, while high transitivity motivates examining triadic closure through \texttt{gwesp}.
+
+The language model combines these effects into up to three ranked candidate specifications, each containing at most eight terms. Multiple candidates provide alternative starting points while preserving most of the fitting budget for refinement. The language model is instructed to propose effects supported by the available information, not simply because their corresponding terms exist in the library.
+
+\subsubsection{Stage II: statistical screening and selection}\label{sec:stage2}
+
+Stage~II establishes which of the proposed specifications provides the most suitable starting point for refinement. The candidates are fitted in the proposed order and evaluated using the criteria of Section~\ref{sec:evaluation}, without involving the language model. The best-ranked usable candidate becomes the starting model $M_0$. If none of the candidates is usable, \textsc{Forge} starts from the model containing only the edge count (\texttt{edges}).
+
+\subsubsection{Stage III: diagnostic refinement}\label{sec:stage3}
+
+Stage~III uses statistical evidence from previous fits to guide further exploration. At each refinement round $t$, the language model receives the original network context and the current state
+\begin{equation}
+S_t=(M_t,D_t,H_t),
+\end{equation}
+where $M_t$ is the current specification, $D_t$ contains its statistical diagnostics, and $H_t$ records the specifications evaluated so far and their outcomes. The language model proposes three ranked revisions, each adding, removing or replacing a single term. The first revision that yields a compatible and previously unevaluated specification is fitted. The direction of refinement depends on the adequacy of the current model:
+\begin{itemize}
+\item For a model that is not adequate, the language model identifies the largest goodness-of-fit discrepancies and considers structural effects that may account for them, such as differences in activity when the degree distribution is poorly reproduced. Because attribute and covariate terms rarely resolve such discrepancies on their own, the instructions prioritize structural effects at this stage.
+\item For an adequate model, the language model considers adding relevant effects suggested by the domain description or attribute summaries, or removing or replacing terms whose estimates are small relative to their standard errors.
+\end{itemize}
+A revision is retained only if the resulting model ranks higher under the rule of Section~\ref{sec:ranking}, ensuring that the retained model improves monotonically under the search criteria.
+
+The search ends when the fitting budget is exhausted or three consecutive language-model replies contain no valid, previously unevaluated specification. Repeated or incompatible specifications are returned to the language model with the reason for rejection. Ties in the ranking are resolved in favor of the model with fewer terms and then the earlier fit. Section~\ref{sec:observed} illustrates the refinement process using the law-firm example.
+
+\subsubsection{Stage IV: post-fit interpretation}\label{sec:stage4}
+
+Stage~IV connects the statistical results to the substantive questions that motivated model specification. The language model receives the domain description, the selected specification, coefficient estimates, attribute coding (including category sizes and reference categories), and model adequacy. The interpretation has two layers:
+\begin{itemize}
+\item \emph{Technical interpretation.} For each term other than \texttt{edges}, the language model identifies the type of effect, reports the coefficient direction and explains its statistical meaning in one sentence, referring to the corresponding standard reading for verification.
+
+\item \emph{Plain-language summary.} A summary of at most 160 words brings the estimated effects together and explains the findings in the language of the research setting, without using statistical terminology.
+\end{itemize}
+
+Although the statistical meanings of individual effects can be established through fixed rules (Table~\ref{tab:terms}; Table~S15 in the Supplementary Material lists readings that are easy to get wrong), interpreting the model as a whole requires relating these effects to the actors, relationships and research setting. We use a language model to connect these two levels of interpretation. Stage~IV does not modify the selected specification, estimates or diagnostics. If the selected model is not adequate, both layers are instructed to state this limitation. Table~\ref{tab:interp} presents the interpretation of the law-firm model.

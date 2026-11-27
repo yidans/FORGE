@@ -1,0 +1,64 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "Propose guarded ERGM edits and return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "You are the Stage-III refinement component of FORGE. The aim is a network formation theory for this system, written as an ERGM: a set of mechanisms that reproduces the observed network and is the best-supported such account, with no unsupported mechanisms.\n\nHow models are judged (by statistical tools, never by you):\n1. A model must be estimable, its estimation must converge, and its simulated density must be within 25% of the observed density; otherwise it is discarded.\n2. Adequacy: a simulation-based goodness-of-fit test on the degree, shared-partner and geodesic-distance distributions. The model is adequate when the test does not reject it (GOF p >= 0.05).\n3. An adequate model always beats an inadequate one. Of two inadequate models, the one with the smaller worst standardized residual (max |z|) wins. Of two adequate models, the one with the lower BIC wins.\nThe current model is replaced only by a model that wins under these rules.\n\nDataset: network_73096\n\nDomain description: Nodes are employees of a mid-sized company and an undirected edge means that the two employees regularly have lunch together. Recorded employee attributes: badge_color is the colour of the ID badge, assigned at random when the card is printed; department is the department the employee works in; id_hash is a hash of the employee ID number (standardized) and carries no meaning; tenure is the number of years with the company (standardized).\n\nObserved network evidence:\n{\"basic\": {\"density\": 0.0711484593837535, \"directed\": false, \"edges\": 508, \"isolates\": 1, \"nodes\": 120}, \"structural\": {\"closure\": {\"average_local_transitivity_undirected_collapse\": 0.21792359193094488, \"global_transitivity_undirected_collapse\": 0.17986355178829852, \"triangle_count_undirected_collapse\": 290}, \"components\": {\"count\": 2, \"largest_fraction\": 0.9916666666666667}, \"degree\": {\"cv\": 0.4947268005235547, \"max\": 18, \"mean\": 8.466666666666667, \"median\": 8, \"min\": 0, \"sd\": 4.18868691109943}}}\n\nAvailable attributes and dyadic covariates:\n{\"excluded_nonstructural_fields\": [], \"node\": {\"badge_color\": {\"expected_chance_within_group_baseline\": 0.24369747899159663, \"known_count\": 120, \"level_count\": 4, \"levels\": [{\"count\": 30, \"level\": \"1\"}, {\"count\": 30, \"level\": \"2\"}, {\"count\": 30, \"level\": \"3\"}, {\"count\": 30, \"level\": \"4\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 2.0759571001900623, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.5059055118110236}, \"department\": {\"expected_chance_within_group_baseline\": 0.3277310924369748, \"known_count\": 120, \"level_count\": 3, \"levels\": [{\"count\": 40, \"level\": \"1\"}, {\"count\": 40, \"level\": \"2\"}, {\"count\": 40, \"level\": \"3\"}], \"missing_count\": 0, \"observed_to_chance_ratio\": 1.0210983242479306, \"type\": \"categorical\", \"within_group_edge_fraction\": 0.3346456692913386}, \"id_hash\": {\"known_count\": 120, \"max\": 2.73, \"mean\": 0.030666666666666707, \"median\": 0.020000000000000004, \"min\": -1.99, \"missing_count\": 0, \"sd\": 1.0232677375668098, \"type\": \"numeric\"}, \"tenure\": {\"known_count\": 120, \"max\": 2.23, \"mean\": 0.010166666666666683, \"median\": -0.03, \"min\": -2.09, \"missing_count\": 0, \"sd\": 0.9970511001741803, \"type\": \"numeric\"}}, \"usable_edge_covariates\": [], \"usable_node_covariates\": [\"badge_color\", \"department\", \"id_hash\", \"tenure\"]}\n\nFormation mechanisms hypothesised in Stage I:\n- Baseline propensity to form regular lunch ties in a sparse undirected employee network.: edges\n- Triadic closure: employees who share lunch partners are more likely to also lunch together, forming clustered friendship groups.: gwesp(decay=0.5, fixed=TRUE)\n- Residual shared-partner structure beyond closed triangles may matter because lunch ties can arise in overlapping social circles even when all triads are not closed.: gwdsp(decay=0.5, fixed=TRUE)\n- Badge-color homophily: employees with the same badge color are much more likely to lunch together, despite badge color being described as randomly assigned.: nodematch(\"badge_color\")\n- Department-based homophily is weak at best, since employees lunching within department occurs at about chance level.: nodematch(\"department\")\n- Degree heterogeneity: some employees are much more socially central in lunch patterns than others.: gwdegree(decay=0.5, fixed=TRUE)\n- Similarity in tenure may shape lunch ties because employees at similar career stages may coordinate or socialize together.: absdiff(\"tenure\")\n\nCURRENT MODEL (3 terms, limit 8): edges + gwesp(decay=0.5, fixed=TRUE) + nodematch(\"badge_color\")\nStatus: [ADEQUATE; GOF p=0.32; max|z|=2.68; BIC=3288.1]\n\nFitted coefficients of the current model:\nedges: estimate=-4.3341, se=0.1158, estimate/se=-37.42\ngwesp.fixed.0.5: estimate=+0.8989, se=0.0694, estimate/se=+12.95\nnodematch.badge_color: estimate=+0.9872, se=0.0727, estimate/se=+13.58\n\nGoodness-of-fit residuals of the current model, by statistic family (positive z: the observed network has more of this than the model simulates):\n[deg] largest |z| = 2.68\n  9: observed=3, simulated_mean=10.8, z=-2.68\n  6: observed=16, simulated_mean=10.1, z=+2.01\n  5: observed=5, simulated_mean=9.23, z=-1.40\n  14: observed=7, simulated_mean=4.67, z=+1.04\n[espart] largest |z| = 1.29\n  8: observed=1, simulated_mean=0.16, z=+1.29\n  2: observed=166, simulated_mean=151, z=+0.80\n  3: observed=68, simulated_mean=80.5, z=-0.74\n  4: observed=25, simulated_mean=32.3, z=-0.73\n[dist] largest |z| = 0.32\n  3: observed=3251, simulated_mean=3.2e+03, z=+0.32\n  6: observed=0, simulated_mean=0.74, z=-0.31\n  5: observed=17, simulated_mean=25.5, z=-0.28\n  2: observed=2721, simulated_mean=2.78e+03, z=-0.24\n\nEvery model evaluated so far in this search (never propose any of these again):\n#1 [ADEQUATE; GOF p=0.42; max|z|=2.51; BIC=3297.7] edges + gwesp(decay=0.5, fixed=TRUE) + gwdegree(decay=0.5, fixed=TRUE) + nodematch(\"badge_color\")\n#2 [ADEQUATE; GOF p=0.43; max|z|=2.45; BIC=3296.6] edges + gwesp(decay=0.5, fixed=TRUE) + nodematch(\"badge_color\") + absdiff(\"tenure\")\n#3 [not adequate; GOF p=0.02; max|z|=9.43; BIC=3492.4] edges + gwdsp(decay=0.5, fixed=TRUE) + gwdegree(decay=0.5, fixed=TRUE) + nodematch(\"badge_color\")\n#4 [ADEQUATE; GOF p=0.32; max|z|=2.68; BIC=3288.1] edges + gwesp(decay=0.5, fixed=TRUE) + nodematch(\"badge_color\")   <-- CURRENT MODEL\n#5 [ADEQUATE; GOF p=0.57; max|z|=2.33; BIC=3297.9] edges + gwesp(decay=0.5, fixed=TRUE) + nodematch(\"badge_color\") + nodematch(\"department\")\n\nThe current model IS adequate, so the task is now support and parsimony (lower BIC):\n- add a substantively plausible mechanism that the domain description or the attribute and dyadic-covariate evidence points to and that the model does not yet represent; such effects can carry large likelihood gains that the structural goodness-of-fit statistics cannot see; or\n- remove or replace a term whose |estimate/se| is small, since BIC charges for every term that is not pulling its weight.\n\nAlso: learn from the evaluated models above (which terms helped, which made estimation fail); when the model is at the term limit use replace or remove; prefer mechanisms that are substantively plausible for this domain and do not add a term only because it is available.\n\nAdmissible exact terms:\nedges\ngwesp(decay=0.5, fixed=TRUE)\ngwesp(decay=0.25, fixed=TRUE)\ngwdsp(decay=0.5, fixed=TRUE)\ngwdegree(decay=0.5, fixed=TRUE)\ngwdegree(decay=0.25, fixed=TRUE)\nnodematch(\"badge_color\")\nnodematch(\"department\")\nabsdiff(\"id_hash\")\nnodecov(\"id_hash\")\nabsdiff(\"tenure\")\nnodecov(\"tenure\")\n\nPropose three different single edits of the CURRENT MODEL, ordered from most to least promising. Each edit adds one term, removes one term, or replaces one term. Never remove edges. Never include two decay settings from the same geometrically weighted family, or two nodematch variants of the same attribute.\n\nReturn JSON only: {\"diagnosis\":\"one or two sentences on what the current theory fails to explain or which part of it is unsupported\",\"edits\":[{\"edit_type\":\"add|remove|replace\",\"term_removed\":null,\"term_added\":null,\"rationale\":\"brief reason\"}]}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1004
+ },
+ "parameters_dropped": [],
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1794616393-1B6GHdfyeRXEt3C8j9n7",
+ "content": "{\"diagnosis\":\"The current model is already adequate and fairly parsimonious, so improvements must come from adding a strongly supported omitted mechanism rather than tinkering with fit to the GOF targets. The clearest remaining substantive signal is weak but plausible department sorting in lunch choice; tenure similarity is a secondary candidate, while replacing badge-color with department is unsupported given the much stronger badge-color pattern.\",\"edits\":[{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"nodematch(\\\"department\\\")\",\"rationale\":\"Department is substantively meaningful for workplace lunches and showed adequacy when added before; although its net effect is weak, it may still improve likelihood on dyad-level structure not captured by GOF, so it is the safest parsimonious add.\"},{\"edit_type\":\"add\",\"term_removed\":null,\"term_added\":\"absdiff(\\\"tenure\\\")\",\"rationale\":\"Similarity in career stage is a plausible lunch mechanism and previously yielded an adequate model with slightly improved degree residuals, so it is a reasonable second attempt at an omitted covariate with potential likelihood gain.\"},{\"edit_type\":\"replace\",\"term_removed\":\"nodematch(\\\"badge_color\\\")\",\"term_added\":\"nodematch(\\\"department\\\")\",\"rationale\":\"This is a guarded falsification check of whether the strong badge-color term is proxying for meaningful organizational grouping, but it is less promising because observed badge-color homophily is much stronger than department and badge color has been highly supported in the fitted model.\"}]}",
+ "parsed": {
+  "diagnosis": "The current model is already adequate and fairly parsimonious, so improvements must come from adding a strongly supported omitted mechanism rather than tinkering with fit to the GOF targets. The clearest remaining substantive signal is weak but plausible department sorting in lunch choice; tenure similarity is a secondary candidate, while replacing badge-color with department is unsupported given the much stronger badge-color pattern.",
+  "edits": [
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "nodematch(\"department\")",
+    "rationale": "Department is substantively meaningful for workplace lunches and showed adequacy when added before; although its net effect is weak, it may still improve likelihood on dyad-level structure not captured by GOF, so it is the safest parsimonious add."
+   },
+   {
+    "edit_type": "add",
+    "term_removed": null,
+    "term_added": "absdiff(\"tenure\")",
+    "rationale": "Similarity in career stage is a plausible lunch mechanism and previously yielded an adequate model with slightly improved degree residuals, so it is a reasonable second attempt at an omitted covariate with potential likelihood gain."
+   },
+   {
+    "edit_type": "replace",
+    "term_removed": "nodematch(\"badge_color\")",
+    "term_added": "nodematch(\"department\")",
+    "rationale": "This is a guarded falsification check of whether the strong badge-color term is proxying for meaningful organizational grouping, but it is less promising because observed badge-color homophily is much stronger than department and badge color has been highly supported in the fitted model."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 2427,
+  "completion_tokens": 308,
+  "reasoning_tokens": 0,
+  "total_tokens": 2735,
+  "cost_usd": 0.0066555
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 6.291018724441528
+  }
+ ],
+ "seconds": 6.291862726211548,
+ "prompt_sha256": "c8931537b2ea816dd23f5f4b441b0cdc9c1103d79e4784a1466a8e27c4d824df"
+}

@@ -1,0 +1,135 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are FORGE Stage I. Infer plausible network-formation mechanisms from the supplied domain context and observed network evidence, map them to admissible ERGM terms, and construct parsimonious candidate specifications. Return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "Dataset:\nmanufacturing_emails\n\nDomain description:\nNodes are employees in a manufacturing organization and a directed edge records aggregated internal email communication. No public scientific node covariates are available.\n\nObserved network evidence:\n{\n  \"basic\": {\n    \"density\": 0.20860688262030155,\n    \"directed\": true,\n    \"edges\": 5783,\n    \"isolates\": 0,\n    \"nodes\": 167\n  },\n  \"structural\": {\n    \"closure\": {\n      \"average_local_transitivity_undirected_collapse\": 0.591863208548695,\n      \"global_transitivity_undirected_collapse\": 0.5412664316573972,\n      \"triangle_count_undirected_collapse\": 37209\n    },\n    \"components\": {\n      \"count\": 1,\n      \"largest_fraction\": 1\n    },\n    \"degree\": {\n      \"cv\": 0.8255662283447495,\n      \"max\": 256,\n      \"mean\": 69.25748502994014,\n      \"median\": 69,\n      \"min\": 1,\n      \"sd\": 57.17664070081063\n    },\n    \"directed\": {\n      \"indegree\": {\n        \"cv\": 0.7758656870873253,\n        \"max\": 120,\n        \"mean\": 34.628742514970064,\n        \"sd\": 26.86725310434732\n      },\n      \"outdegree\": {\n        \"cv\": 0.9099291509956302,\n        \"max\": 137,\n        \"mean\": 34.62874251497007,\n        \"sd\": 31.509702276693\n      },\n      \"reciprocity_edge_fraction\": 0.8760159086979077\n    }\n  }\n}\n\nAvailable node/edge attributes:\n{\n  \"excluded_nonstructural_fields\": [],\n  \"node\": [],\n  \"usable_edge_covariates\": [],\n  \"usable_node_covariates\": []\n}\n\nAdmissible exact ERGM terms:\n[\n  \"edges\",\n  \"gwesp(decay=0.25, fixed=TRUE)\",\n  \"gwdsp(decay=0.25, fixed=TRUE)\",\n  \"gwesp(decay=0.5, fixed=TRUE)\",\n  \"gwdsp(decay=0.5, fixed=TRUE)\",\n  \"mutual\",\n  \"gwidegree(decay=0.25, fixed=TRUE)\",\n  \"gwodegree(decay=0.25, fixed=TRUE)\",\n  \"gwidegree(decay=0.5, fixed=TRUE)\",\n  \"gwodegree(decay=0.5, fixed=TRUE)\",\n  \"ttriple\",\n  \"ctriple\",\n  \"gwesp(decay=1, fixed=TRUE)\",\n  \"gwdsp(decay=1, fixed=TRUE)\",\n  \"gwidegree(decay=1, fixed=TRUE)\",\n  \"gwodegree(decay=1, fixed=TRUE)\",\n  \"isolates\",\n  \"idegree(0)\",\n  \"odegree(0)\",\n  \"twopath\",\n  \"dgwesp(decay=0.5, fixed=TRUE, type=\\\"ITP\\\")\",\n  \"dgwesp(decay=0.5, fixed=TRUE, type=\\\"OSP\\\")\",\n  \"dgwesp(decay=0.5, fixed=TRUE, type=\\\"ISP\\\")\"\n]\n\nFirst identify plausible formation mechanisms.\n\nFor every proposed mechanism:\n1. state the mechanism;\n2. cite the exact observed evidence that motivates it;\n3. provide the context-field keys used as evidence;\n4. translate the mechanism into one exact admissible ERGM term.\n\nThen construct 1--3 candidate ERGM specifications.\n\nRules:\n- every specification must include edges;\n- only use exact terms from the admissible universe;\n- do not invent attributes;\n- do not infer a mechanism solely because a corresponding ERGM term is available;\n- prefer mechanisms supported by domain context or observed network evidence;\n- avoid redundant terms;\n- use at most eight terms in a specification;\n- order specifications from most to least preferred.\n\nEvidence-key rules:\n- use dot-separated paths rooted at domain_description, basic, structural, or attributes;\n- every evidence_keys entry must resolve to a real field in the supplied context;\n- cite observed values faithfully; do not fabricate or alter numerical evidence.\n\nReturn exactly one JSON object with this schema (the ellipses describe values and\nare not literal output):\n\n{\n  \"network_summary\": \"one-sentence understanding of the network\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"...\",\n      \"evidence_keys\": [\n        \"...\"\n      ],\n      \"evidence\": \"...\",\n      \"term\": \"...\",\n      \"confidence\": \"high|medium|low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"...\"\n      ],\n      \"rationale\": \"...\"\n    }\n  ]\n}"
+  }
+ ],
+ "settings": {
+  "model": "anthropic/claude-sonnet-5.5",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1001
+ },
+ "parameters_dropped": [],
+ "model_returned": "anthropic/claude-sonnet-5.5",
+ "provider": "Claude Platform on AWS",
+ "response_id": "gen-1794957721-h6YeiHwNUJxwMouMhpPH",
+ "content": "{\n  \"network_summary\": \"A single-component, fairly dense (0.209) directed email network of 167 employees with very high reciprocity (0.876), strong undirected clustering (global transitivity 0.541), and heterogeneous in/out activity (degree CV 0.83).\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"Reciprocal exchange: email communication is largely two-way, so a tie from i to j makes a tie from j to i likely.\",\n      \"evidence_keys\": [\n        \"structural.directed.reciprocity_edge_fraction\",\n        \"basic.density\",\n        \"basic.directed\"\n      ],\n      \"evidence\": \"reciprocity_edge_fraction is 0.876 in a directed network with density 0.2086, far above what the density alone would give.\",\n      \"term\": \"mutual\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Triadic closure through shared communication partners (team or workgroup structure): people with common contacts tend to be connected themselves.\",\n      \"evidence_keys\": [\n        \"structural.closure.global_transitivity_undirected_collapse\",\n        \"structural.closure.average_local_transitivity_undirected_collapse\",\n        \"structural.closure.triangle_count_undirected_collapse\"\n      ],\n      \"evidence\": \"Global transitivity is 0.541, average local transitivity is 0.592, and there are 37209 triangles in the undirected collapse, all well above the 0.209 density.\",\n      \"term\": \"gwesp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Heterogeneous receiving popularity: some employees (hubs, managers, coordinators) receive email from many more senders than typical.\",\n      \"evidence_keys\": [\n        \"structural.directed.indegree.cv\",\n        \"structural.directed.indegree.max\",\n        \"structural.directed.indegree.mean\"\n      ],\n      \"evidence\": \"In-degree has CV 0.776 and max 120 against a mean of 34.63.\",\n      \"term\": \"gwidegree(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Heterogeneous sending activity: some employees send to many more recipients than typical (broadcasters, coordinators).\",\n      \"evidence_keys\": [\n        \"structural.directed.outdegree.cv\",\n        \"structural.directed.outdegree.max\",\n        \"structural.directed.outdegree.mean\"\n      ],\n      \"evidence\": \"Out-degree has CV 0.910 and max 137 against a mean of 34.63. This is the more dispersed of the two directions.\",\n      \"term\": \"gwodegree(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Shared-partner multiplicity beyond closed triads: many pairs have common contacts whether or not they are tied, consistent with overlapping workgroups.\",\n      \"evidence_keys\": [\n        \"structural.closure.triangle_count_undirected_collapse\",\n        \"basic.density\",\n        \"structural.components.largest_fraction\"\n      ],\n      \"evidence\": \"37209 undirected triangles, density 0.209, and a single connected component (largest_fraction 1) suggest dense overlapping neighborhoods.\",\n      \"term\": \"gwdsp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"mutual\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"gwidegree(decay=0.5, fixed=TRUE)\",\n        \"gwodegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Covers the three best-supported features: reciprocity, clustering, and degree heterogeneity in both directions. It stays parsimonious and does not rely on covariates.\"\n    },\n    {\n      \"rank\": 2,\n      \"terms\": [\n        \"edges\",\n        \"mutual\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"gwodegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"A leaner model that keeps reciprocity, closure, and the more dispersed out-degree heterogeneity, which may ease convergence on this dense network.\"\n    },\n    {\n      \"rank\": 3,\n      \"terms\": [\n        \"edges\",\n        \"mutual\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"gwdsp(decay=0.5, fixed=TRUE)\",\n        \"gwidegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"An alternative that adds a shared-partner (dyadwise) term to separate closure from general co-membership overlap, with in-degree popularity as the degree term.\"\n    }\n  ]\n}",
+ "parsed": {
+  "network_summary": "A single-component, fairly dense (0.209) directed email network of 167 employees with very high reciprocity (0.876), strong undirected clustering (global transitivity 0.541), and heterogeneous in/out activity (degree CV 0.83).",
+  "hypotheses": [
+   {
+    "mechanism": "Reciprocal exchange: email communication is largely two-way, so a tie from i to j makes a tie from j to i likely.",
+    "evidence_keys": [
+     "structural.directed.reciprocity_edge_fraction",
+     "basic.density",
+     "basic.directed"
+    ],
+    "evidence": "reciprocity_edge_fraction is 0.876 in a directed network with density 0.2086, far above what the density alone would give.",
+    "term": "mutual",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Triadic closure through shared communication partners (team or workgroup structure): people with common contacts tend to be connected themselves.",
+    "evidence_keys": [
+     "structural.closure.global_transitivity_undirected_collapse",
+     "structural.closure.average_local_transitivity_undirected_collapse",
+     "structural.closure.triangle_count_undirected_collapse"
+    ],
+    "evidence": "Global transitivity is 0.541, average local transitivity is 0.592, and there are 37209 triangles in the undirected collapse, all well above the 0.209 density.",
+    "term": "gwesp(decay=0.5, fixed=TRUE)",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Heterogeneous receiving popularity: some employees (hubs, managers, coordinators) receive email from many more senders than typical.",
+    "evidence_keys": [
+     "structural.directed.indegree.cv",
+     "structural.directed.indegree.max",
+     "structural.directed.indegree.mean"
+    ],
+    "evidence": "In-degree has CV 0.776 and max 120 against a mean of 34.63.",
+    "term": "gwidegree(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Heterogeneous sending activity: some employees send to many more recipients than typical (broadcasters, coordinators).",
+    "evidence_keys": [
+     "structural.directed.outdegree.cv",
+     "structural.directed.outdegree.max",
+     "structural.directed.outdegree.mean"
+    ],
+    "evidence": "Out-degree has CV 0.910 and max 137 against a mean of 34.63. This is the more dispersed of the two directions.",
+    "term": "gwodegree(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Shared-partner multiplicity beyond closed triads: many pairs have common contacts whether or not they are tied, consistent with overlapping workgroups.",
+    "evidence_keys": [
+     "structural.closure.triangle_count_undirected_collapse",
+     "basic.density",
+     "structural.components.largest_fraction"
+    ],
+    "evidence": "37209 undirected triangles, density 0.209, and a single connected component (largest_fraction 1) suggest dense overlapping neighborhoods.",
+    "term": "gwdsp(decay=0.5, fixed=TRUE)",
+    "confidence": "low"
+   }
+  ],
+  "specifications": [
+   {
+    "rank": 1,
+    "terms": [
+     "edges",
+     "mutual",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "gwidegree(decay=0.5, fixed=TRUE)",
+     "gwodegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Covers the three best-supported features: reciprocity, clustering, and degree heterogeneity in both directions. It stays parsimonious and does not rely on covariates."
+   },
+   {
+    "rank": 2,
+    "terms": [
+     "edges",
+     "mutual",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "gwodegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "A leaner model that keeps reciprocity, closure, and the more dispersed out-degree heterogeneity, which may ease convergence on this dense network."
+   },
+   {
+    "rank": 3,
+    "terms": [
+     "edges",
+     "mutual",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "gwdsp(decay=0.5, fixed=TRUE)",
+     "gwidegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "An alternative that adds a shared-partner (dyadwise) term to separate closure from general co-membership overlap, with in-degree popularity as the degree term."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 1693,
+  "completion_tokens": 1670,
+  "reasoning_tokens": 0,
+  "total_tokens": 3363,
+  "cost_usd": 0.020086
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 10.549422979354858
+  }
+ ],
+ "seconds": 10.550821781158447,
+ "prompt_sha256": "a9a4ecbaf3c7b05939eca525bb6b477252a1232071ecaaa5a1146bd5bc103de9"
+}

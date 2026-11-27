@@ -1,0 +1,149 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are FORGE Stage I. Infer plausible network-formation mechanisms from the supplied domain context and observed network evidence, map them to admissible ERGM terms, and construct parsimonious candidate specifications. Return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "Dataset:\nnetwork_65548\n\nDomain description:\nNodes are synthetic actors and an undirected edge represents a binary relation between two actors. Each actor has two categorical labels (group, team) and two numeric attributes (x, score). Only graph-derived evidence and the displayed actor attributes are supplied.\n\nObserved network evidence:\n{\n  \"basic\": {\n    \"density\": 0.024369747899159664,\n    \"directed\": false,\n    \"edges\": 174,\n    \"isolates\": 0,\n    \"nodes\": 120\n  },\n  \"structural\": {\n    \"closure\": {\n      \"average_local_transitivity_undirected_collapse\": 0.0186111111111111,\n      \"global_transitivity_undirected_collapse\": 0.015345268542199489,\n      \"triangle_count_undirected_collapse\": 2\n    },\n    \"components\": {\n      \"count\": 1,\n      \"largest_fraction\": 1\n    },\n    \"degree\": {\n      \"cv\": 0.3474257378660482,\n      \"max\": 6,\n      \"mean\": 2.9,\n      \"median\": 3,\n      \"min\": 1,\n      \"sd\": 1.0075346398115397\n    }\n  }\n}\n\nAvailable node/edge attributes:\n{\n  \"excluded_nonstructural_fields\": [],\n  \"node\": {\n    \"group\": {\n      \"expected_chance_within_group_baseline\": 0.24369747899159663,\n      \"known_count\": 120,\n      \"level_count\": 4,\n      \"levels\": [\n        {\n          \"count\": 30,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"3\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"4\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 1.2027348394768131,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.29310344827586204\n    },\n    \"score\": {\n      \"known_count\": 120,\n      \"max\": 2.65,\n      \"mean\": 0.03516666666666669,\n      \"median\": -0.025,\n      \"min\": -2.19,\n      \"missing_count\": 0,\n      \"sd\": 0.9020415531367909,\n      \"type\": \"numeric\"\n    },\n    \"team\": {\n      \"expected_chance_within_group_baseline\": 0.3277310924369748,\n      \"known_count\": 120,\n      \"level_count\": 3,\n      \"levels\": [\n        {\n          \"count\": 40,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"3\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 1.19245505452402,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.39080459770114945\n    },\n    \"x\": {\n      \"known_count\": 120,\n      \"max\": 2.14,\n      \"mean\": -0.045166666666666674,\n      \"median\": -0.13,\n      \"min\": -2.22,\n      \"missing_count\": 0,\n      \"sd\": 0.9495536176694456,\n      \"type\": \"numeric\"\n    }\n  },\n  \"usable_edge_covariates\": [],\n  \"usable_node_covariates\": [\n    \"group\",\n    \"score\",\n    \"team\",\n    \"x\"\n  ]\n}\n\nAdmissible exact ERGM terms:\n[\n  \"edges\",\n  \"gwesp(decay=0.5, fixed=TRUE)\",\n  \"gwesp(decay=0.25, fixed=TRUE)\",\n  \"gwdsp(decay=0.5, fixed=TRUE)\",\n  \"gwdegree(decay=0.5, fixed=TRUE)\",\n  \"gwdegree(decay=0.25, fixed=TRUE)\",\n  \"nodematch(\\\"group\\\")\",\n  \"absdiff(\\\"score\\\")\",\n  \"nodecov(\\\"score\\\")\",\n  \"nodematch(\\\"team\\\")\",\n  \"absdiff(\\\"x\\\")\",\n  \"nodecov(\\\"x\\\")\"\n]\n\nFirst identify plausible formation mechanisms.\n\nFor every proposed mechanism:\n1. state the mechanism;\n2. cite the exact observed evidence that motivates it;\n3. provide the context-field keys used as evidence;\n4. translate the mechanism into one exact admissible ERGM term.\n\nThen construct 1--3 candidate ERGM specifications.\n\nRules:\n- every specification must include edges;\n- only use exact terms from the admissible universe;\n- do not invent attributes;\n- do not infer a mechanism solely because a corresponding ERGM term is available;\n- prefer mechanisms supported by domain context or observed network evidence;\n- avoid redundant terms;\n- use at most eight terms in a specification;\n- order specifications from most to least preferred.\n\nEvidence-key rules:\n- use dot-separated paths rooted at domain_description, basic, structural, or attributes;\n- every evidence_keys entry must resolve to a real field in the supplied context;\n- cite observed values faithfully; do not fabricate or alter numerical evidence.\n\nReturn exactly one JSON object with this schema (the ellipses describe values and\nare not literal output):\n\n{\n  \"network_summary\": \"one-sentence understanding of the network\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"...\",\n      \"evidence_keys\": [\n        \"...\"\n      ],\n      \"evidence\": \"...\",\n      \"term\": \"...\",\n      \"confidence\": \"high|medium|low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"...\"\n      ],\n      \"rationale\": \"...\"\n    }\n  ]\n}"
+  }
+ ],
+ "settings": {
+  "model": "anthropic/claude-sonnet-5.5",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 8192,
+  "seed": 1001
+ },
+ "parameters_dropped": [],
+ "model_returned": "anthropic/claude-sonnet-5.5",
+ "provider": "Claude Platform on AWS",
+ "response_id": "gen-1794959034-iTLrgD1kfTNmXiTKRmOs",
+ "content": "{\n  \"network_summary\": \"A sparse, connected undirected network of 120 actors (174 edges, density about 0.024, mean degree 2.9) with narrow degree dispersion, almost no triadic closure, and mild homophily on group and team.\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"Baseline sparsity: ties are rare and the network is connected without isolates, so a baseline tie propensity is needed.\",\n      \"evidence_keys\": [\"basic.density\", \"basic.edges\", \"basic.isolates\", \"structural.components.count\"],\n      \"evidence\": \"Density is 0.0244 with 174 edges among 120 nodes, 0 isolates, and 1 component.\",\n      \"term\": \"edges\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Degree regularity or constraint: degrees are concentrated around the mean with no hubs and a minimum of 1, so the degree distribution is narrower than in a heavy-tailed process.\",\n      \"evidence_keys\": [\"structural.degree.cv\", \"structural.degree.max\", \"structural.degree.min\", \"structural.degree.mean\", \"structural.degree.sd\"],\n      \"evidence\": \"Degree CV is 0.347, max degree 6, min 1, mean 2.9, SD 1.01, indicating a compressed degree distribution.\",\n      \"term\": \"gwdegree(decay=0.25, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Group homophily: actors are slightly more likely to connect within the same group than chance.\",\n      \"evidence_keys\": [\"attributes.node.group.within_group_edge_fraction\", \"attributes.node.group.expected_chance_within_group_baseline\", \"attributes.node.group.observed_to_chance_ratio\"],\n      \"evidence\": \"Within-group edge fraction is 0.293 versus a chance baseline of 0.244 (ratio 1.20).\",\n      \"term\": \"nodematch(\\\"group\\\")\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Team homophily: actors are somewhat more likely to connect within the same team than chance.\",\n      \"evidence_keys\": [\"attributes.node.team.within_group_edge_fraction\", \"attributes.node.team.expected_chance_within_group_baseline\", \"attributes.node.team.observed_to_chance_ratio\"],\n      \"evidence\": \"Within-team edge fraction is 0.391 versus a chance baseline of 0.328 (ratio 1.19).\",\n      \"term\": \"nodematch(\\\"team\\\")\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Little or no local triadic closure beyond what the sparse structure implies; a closure term tests whether any residual clustering exists.\",\n      \"evidence_keys\": [\"structural.closure.global_transitivity_undirected_collapse\", \"structural.closure.triangle_count_undirected_collapse\", \"structural.closure.average_local_transitivity_undirected_collapse\"],\n      \"evidence\": \"Global transitivity is 0.0153, average local transitivity 0.0186, and there are only 2 triangles.\",\n      \"term\": \"gwesp(decay=0.25, fixed=TRUE)\",\n      \"confidence\": \"low\"\n    },\n    {\n      \"mechanism\": \"Similarity on the numeric attribute x may shape tie formation, though the evidence is only indirect, since x has a substantial spread relative to the sparse ties.\",\n      \"evidence_keys\": [\"attributes.node.x.sd\", \"attributes.node.x.min\", \"attributes.node.x.max\"],\n      \"evidence\": \"x ranges from -2.22 to 2.14 with SD 0.95; no edge-level evidence shows a similarity effect, so this is a speculative check.\",\n      \"term\": \"absdiff(\\\"x\\\")\",\n      \"confidence\": \"low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\"edges\", \"nodematch(\\\"group\\\")\", \"nodematch(\\\"team\\\")\", \"gwdegree(decay=0.25, fixed=TRUE)\"],\n      \"rationale\": \"Parsimonious core model: baseline density, the two modest categorical homophily effects supported by observed-to-chance ratios of about 1.2, and a degree-distribution term for the constrained, hub-free degrees.\"\n    },\n    {\n      \"rank\": 2,\n      \"terms\": [\"edges\", \"nodematch(\\\"group\\\")\", \"nodematch(\\\"team\\\")\", \"gwdegree(decay=0.25, fixed=TRUE)\", \"gwesp(decay=0.25, fixed=TRUE)\"],\n      \"rationale\": \"Adds a closure term to check for residual triadic structure despite the very low observed transitivity.\"\n    },\n    {\n      \"rank\": 3,\n      \"terms\": [\"edges\", \"nodematch(\\\"group\\\")\", \"nodematch(\\\"team\\\")\", \"absdiff(\\\"x\\\")\", \"absdiff(\\\"score\\\")\"],\n      \"rationale\": \"Attribute-only alternative that tests whether similarity on the numeric attributes adds explanatory power beyond categorical homophily, without degree terms.\"\n    }\n  ]\n}",
+ "parsed": {
+  "network_summary": "A sparse, connected undirected network of 120 actors (174 edges, density about 0.024, mean degree 2.9) with narrow degree dispersion, almost no triadic closure, and mild homophily on group and team.",
+  "hypotheses": [
+   {
+    "mechanism": "Baseline sparsity: ties are rare and the network is connected without isolates, so a baseline tie propensity is needed.",
+    "evidence_keys": [
+     "basic.density",
+     "basic.edges",
+     "basic.isolates",
+     "structural.components.count"
+    ],
+    "evidence": "Density is 0.0244 with 174 edges among 120 nodes, 0 isolates, and 1 component.",
+    "term": "edges",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Degree regularity or constraint: degrees are concentrated around the mean with no hubs and a minimum of 1, so the degree distribution is narrower than in a heavy-tailed process.",
+    "evidence_keys": [
+     "structural.degree.cv",
+     "structural.degree.max",
+     "structural.degree.min",
+     "structural.degree.mean",
+     "structural.degree.sd"
+    ],
+    "evidence": "Degree CV is 0.347, max degree 6, min 1, mean 2.9, SD 1.01, indicating a compressed degree distribution.",
+    "term": "gwdegree(decay=0.25, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Group homophily: actors are slightly more likely to connect within the same group than chance.",
+    "evidence_keys": [
+     "attributes.node.group.within_group_edge_fraction",
+     "attributes.node.group.expected_chance_within_group_baseline",
+     "attributes.node.group.observed_to_chance_ratio"
+    ],
+    "evidence": "Within-group edge fraction is 0.293 versus a chance baseline of 0.244 (ratio 1.20).",
+    "term": "nodematch(\"group\")",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Team homophily: actors are somewhat more likely to connect within the same team than chance.",
+    "evidence_keys": [
+     "attributes.node.team.within_group_edge_fraction",
+     "attributes.node.team.expected_chance_within_group_baseline",
+     "attributes.node.team.observed_to_chance_ratio"
+    ],
+    "evidence": "Within-team edge fraction is 0.391 versus a chance baseline of 0.328 (ratio 1.19).",
+    "term": "nodematch(\"team\")",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Little or no local triadic closure beyond what the sparse structure implies; a closure term tests whether any residual clustering exists.",
+    "evidence_keys": [
+     "structural.closure.global_transitivity_undirected_collapse",
+     "structural.closure.triangle_count_undirected_collapse",
+     "structural.closure.average_local_transitivity_undirected_collapse"
+    ],
+    "evidence": "Global transitivity is 0.0153, average local transitivity 0.0186, and there are only 2 triangles.",
+    "term": "gwesp(decay=0.25, fixed=TRUE)",
+    "confidence": "low"
+   },
+   {
+    "mechanism": "Similarity on the numeric attribute x may shape tie formation, though the evidence is only indirect, since x has a substantial spread relative to the sparse ties.",
+    "evidence_keys": [
+     "attributes.node.x.sd",
+     "attributes.node.x.min",
+     "attributes.node.x.max"
+    ],
+    "evidence": "x ranges from -2.22 to 2.14 with SD 0.95; no edge-level evidence shows a similarity effect, so this is a speculative check.",
+    "term": "absdiff(\"x\")",
+    "confidence": "low"
+   }
+  ],
+  "specifications": [
+   {
+    "rank": 1,
+    "terms": [
+     "edges",
+     "nodematch(\"group\")",
+     "nodematch(\"team\")",
+     "gwdegree(decay=0.25, fixed=TRUE)"
+    ],
+    "rationale": "Parsimonious core model: baseline density, the two modest categorical homophily effects supported by observed-to-chance ratios of about 1.2, and a degree-distribution term for the constrained, hub-free degrees."
+   },
+   {
+    "rank": 2,
+    "terms": [
+     "edges",
+     "nodematch(\"group\")",
+     "nodematch(\"team\")",
+     "gwdegree(decay=0.25, fixed=TRUE)",
+     "gwesp(decay=0.25, fixed=TRUE)"
+    ],
+    "rationale": "Adds a closure term to check for residual triadic structure despite the very low observed transitivity."
+   },
+   {
+    "rank": 3,
+    "terms": [
+     "edges",
+     "nodematch(\"group\")",
+     "nodematch(\"team\")",
+     "absdiff(\"x\")",
+     "absdiff(\"score\")"
+    ],
+    "rationale": "Attribute-only alternative that tests whether similarity on the numeric attributes adds explanatory power beyond categorical homophily, without degree terms."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 1965,
+  "completion_tokens": 1726,
+  "reasoning_tokens": 0,
+  "total_tokens": 3691,
+  "cost_usd": 0.02119
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 10.324821710586548
+  }
+ ],
+ "seconds": 10.325603246688843,
+ "prompt_sha256": "3343765330dfbc329b97ec19ff45c1d9d75e006317c52e1b5ea9dfe5549ae07e"
+}

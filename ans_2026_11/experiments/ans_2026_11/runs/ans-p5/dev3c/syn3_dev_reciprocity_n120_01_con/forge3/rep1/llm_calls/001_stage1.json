@@ -1,0 +1,187 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are FORGE Stage I. Infer plausible network-formation mechanisms from the supplied domain context and observed network evidence, map them to admissible ERGM terms, and construct parsimonious candidate specifications. Return valid JSON only."
+  },
+  {
+   "role": "user",
+   "content": "Dataset:\nnetwork_84448\n\nDomain description:\nNodes are employees of a mid-sized company and a directed edge i->j means that employee i regularly asks employee j for work advice. Recorded employee attributes: badge_color is the colour of the ID badge, assigned at random when the card is printed; id_hash is a hash of the employee ID number (standardized) and carries no meaning; locker_zone is the locker area, assigned by lottery; ticket_number is the number drawn in the annual staff raffle (standardized).\n\nObserved network evidence:\n{\n  \"basic\": {\n    \"density\": 0.03277310924369748,\n    \"directed\": true,\n    \"edges\": 468,\n    \"isolates\": 0,\n    \"nodes\": 120\n  },\n  \"structural\": {\n    \"closure\": {\n      \"average_local_transitivity_undirected_collapse\": 0.074003034003034,\n      \"global_transitivity_undirected_collapse\": 0.060894386298763085,\n      \"triangle_count_undirected_collapse\": 64\n    },\n    \"components\": {\n      \"count\": 1,\n      \"largest_fraction\": 1\n    },\n    \"degree\": {\n      \"cv\": 0.39211956794797975,\n      \"max\": 15,\n      \"mean\": 7.8,\n      \"median\": 8,\n      \"min\": 2,\n      \"sd\": 3.058532629994242\n    },\n    \"directed\": {\n      \"indegree\": {\n        \"cv\": 0.4764058982671776,\n        \"max\": 10,\n        \"mean\": 3.9,\n        \"sd\": 1.8579830032419926\n      },\n      \"outdegree\": {\n        \"cv\": 0.5164705269454818,\n        \"max\": 11,\n        \"mean\": 3.8999999999999995,\n        \"sd\": 2.014235055087379\n      },\n      \"reciprocity_edge_fraction\": 0.15384615384615385\n    }\n  }\n}\n\nAvailable node/edge attributes:\n{\n  \"excluded_nonstructural_fields\": [],\n  \"node\": {\n    \"badge_color\": {\n      \"expected_chance_within_group_baseline\": 0.24369747899159663,\n      \"known_count\": 120,\n      \"level_count\": 4,\n      \"levels\": [\n        {\n          \"count\": 30,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"3\"\n        },\n        {\n          \"count\": 30,\n          \"level\": \"4\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 0.8943412908930151,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.21794871794871795\n    },\n    \"id_hash\": {\n      \"known_count\": 120,\n      \"max\": 2.1,\n      \"mean\": -0.018499999999999992,\n      \"median\": -0.1,\n      \"min\": -3.04,\n      \"missing_count\": 0,\n      \"sd\": 1.0326979025751883,\n      \"type\": \"numeric\"\n    },\n    \"locker_zone\": {\n      \"expected_chance_within_group_baseline\": 0.3277310924369748,\n      \"known_count\": 120,\n      \"level_count\": 3,\n      \"levels\": [\n        {\n          \"count\": 40,\n          \"level\": \"1\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"2\"\n        },\n        {\n          \"count\": 40,\n          \"level\": \"3\"\n        }\n      ],\n      \"missing_count\": 0,\n      \"observed_to_chance_ratio\": 0.9127766820074512,\n      \"type\": \"categorical\",\n      \"within_group_edge_fraction\": 0.29914529914529914\n    },\n    \"ticket_number\": {\n      \"known_count\": 120,\n      \"max\": 2.31,\n      \"mean\": -0.005333333333333336,\n      \"median\": 0.07,\n      \"min\": -2.77,\n      \"missing_count\": 0,\n      \"sd\": 0.946911772427561,\n      \"type\": \"numeric\"\n    }\n  },\n  \"usable_edge_covariates\": [],\n  \"usable_node_covariates\": [\n    \"badge_color\",\n    \"id_hash\",\n    \"locker_zone\",\n    \"ticket_number\"\n  ]\n}\n\nAdmissible exact ERGM terms:\n[\n  \"edges\",\n  \"mutual\",\n  \"gwesp(decay=0.5, fixed=TRUE)\",\n  \"gwesp(decay=0.25, fixed=TRUE)\",\n  \"gwdsp(decay=0.5, fixed=TRUE)\",\n  \"gwidegree(decay=0.5, fixed=TRUE)\",\n  \"gwodegree(decay=0.5, fixed=TRUE)\",\n  \"nodematch(\\\"badge_color\\\")\",\n  \"absdiff(\\\"id_hash\\\")\",\n  \"nodecov(\\\"id_hash\\\")\",\n  \"nodematch(\\\"locker_zone\\\")\",\n  \"absdiff(\\\"ticket_number\\\")\",\n  \"nodecov(\\\"ticket_number\\\")\"\n]\n\nFirst identify plausible formation mechanisms.\n\nFor every proposed mechanism:\n1. state the mechanism;\n2. cite the exact observed evidence that motivates it;\n3. provide the context-field keys used as evidence;\n4. translate the mechanism into one exact admissible ERGM term.\n\nThen construct 1--3 candidate ERGM specifications.\n\nRules:\n- every specification must include edges;\n- only use exact terms from the admissible universe;\n- do not invent attributes;\n- do not infer a mechanism solely because a corresponding ERGM term is available;\n- prefer mechanisms supported by domain context or observed network evidence;\n- avoid redundant terms;\n- use at most eight terms in a specification;\n- order specifications from most to least preferred.\n\nEvidence-key rules:\n- use dot-separated paths rooted at domain_description, basic, structural, or attributes;\n- every evidence_keys entry must resolve to a real field in the supplied context;\n- cite observed values faithfully; do not fabricate or alter numerical evidence.\n\nReturn exactly one JSON object with this schema (the ellipses describe values and\nare not literal output):\n\n{\n  \"network_summary\": \"one-sentence understanding of the network\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"...\",\n      \"evidence_keys\": [\n        \"...\"\n      ],\n      \"evidence\": \"...\",\n      \"term\": \"...\",\n      \"confidence\": \"high|medium|low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"...\"\n      ],\n      \"rationale\": \"...\"\n    }\n  ]\n}"
+  }
+ ],
+ "settings": {
+  "model": "openai/gpt-5.4",
+  "temperature": 0,
+  "top_p": 1,
+  "max_tokens": 4096,
+  "seed": 1001
+ },
+ "model_returned": "openai/gpt-5.4",
+ "provider": "OpenAI",
+ "response_id": "gen-1794522269-hicZSB7nIdwwMOa1D1De",
+ "content": "{\n  \"network_summary\": \"A sparse but fully connected directed advice-seeking network among 120 employees shows modest reciprocity, mild clustering/closure, and moderate degree heterogeneity, while the recorded attributes appear administratively random and show no positive homophily signal.\",\n  \"hypotheses\": [\n    {\n      \"mechanism\": \"Baseline sparsity: advice ties are selective rather than ubiquitous.\",\n      \"evidence_keys\": [\n        \"basic.density\",\n        \"basic.edges\",\n        \"basic.nodes\",\n        \"domain_description\"\n      ],\n      \"evidence\": \"The network is a directed employee advice network with 120 nodes and 468 edges, giving low density of 0.03277310924369748, consistent with selective tie formation in regular work-advice seeking.\",\n      \"term\": \"edges\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Reciprocal exchange: employees who seek advice may often return advice to one another.\",\n      \"evidence_keys\": [\n        \"structural.directed.reciprocity_edge_fraction\",\n        \"domain_description\"\n      ],\n      \"evidence\": \"The directed network has reciprocity_edge_fraction of 0.15384615384615385, indicating a meaningful presence of mutual advice relations in a work-advice context.\",\n      \"term\": \"mutual\",\n      \"confidence\": \"high\"\n    },\n    {\n      \"mechanism\": \"Triadic closure: advice ties are somewhat more likely where employees share common advice partners or are embedded in local triangles.\",\n      \"evidence_keys\": [\n        \"structural.closure.average_local_transitivity_undirected_collapse\",\n        \"structural.closure.global_transitivity_undirected_collapse\",\n        \"structural.closure.triangle_count_undirected_collapse\",\n        \"domain_description\"\n      ],\n      \"evidence\": \"Closure is present but not extreme: average_local_transitivity_undirected_collapse is 0.074003034003034, global_transitivity_undirected_collapse is 0.060894386298763085, and triangle_count_undirected_collapse is 64, which is consistent with modest triadic closure in an organizational advice network.\",\n      \"term\": \"gwesp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Shared-partner opportunity structure: employees may form advice ties through overlapping neighborhoods even when closure is not fully realized.\",\n      \"evidence_keys\": [\n        \"structural.closure.average_local_transitivity_undirected_collapse\",\n        \"structural.closure.global_transitivity_undirected_collapse\",\n        \"structural.closure.triangle_count_undirected_collapse\",\n        \"basic.isolates\",\n        \"structural.components.count\"\n      ],\n      \"evidence\": \"The network has no isolates, a single connected component, and some but limited closure (average local transitivity 0.074003034003034; global transitivity 0.060894386298763085; 64 triangles), suggesting overlapping neighborhoods that could support dyadwise shared-partner effects.\",\n      \"term\": \"gwdsp(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Popularity variation: some employees attract substantially more advice requests than others.\",\n      \"evidence_keys\": [\n        \"structural.directed.indegree.mean\",\n        \"structural.directed.indegree.sd\",\n        \"structural.directed.indegree.cv\",\n        \"structural.directed.indegree.max\",\n        \"domain_description\"\n      ],\n      \"evidence\": \"Indegree has mean 3.9, sd 1.8579830032419926, cv 0.4764058982671776, and max 10, indicating noticeable variation in how many coworkers are asked for advice, consistent with differential popularity or expertise.\",\n      \"term\": \"gwidegree(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Activity variation: some employees ask many more coworkers for advice than others.\",\n      \"evidence_keys\": [\n        \"structural.directed.outdegree.mean\",\n        \"structural.directed.outdegree.sd\",\n        \"structural.directed.outdegree.cv\",\n        \"structural.directed.outdegree.max\",\n        \"domain_description\"\n      ],\n      \"evidence\": \"Outdegree has mean 3.8999999999999995, sd 2.014235055087379, cv 0.5164705269454818, and max 11, indicating noticeable variation in advice-seeking activity across employees.\",\n      \"term\": \"gwodegree(decay=0.5, fixed=TRUE)\",\n      \"confidence\": \"medium\"\n    },\n    {\n      \"mechanism\": \"Badge-color homophily is not a plausible positive formation mechanism because badge_color is randomly assigned and observed within-group mixing is below chance.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"attributes.node.badge_color.within_group_edge_fraction\",\n        \"attributes.node.badge_color.expected_chance_within_group_baseline\",\n        \"attributes.node.badge_color.observed_to_chance_ratio\"\n      ],\n      \"evidence\": \"badge_color is described as assigned at random when the card is printed; within-group_edge_fraction is 0.21794871794871795 versus expected chance baseline 0.24369747899159663, with observed_to_chance_ratio 0.8943412908930151, so there is no support for positive homophily.\",\n      \"term\": \"nodematch(\\\"badge_color\\\")\",\n      \"confidence\": \"low\"\n    },\n    {\n      \"mechanism\": \"Locker-zone homophily is not a plausible positive formation mechanism because locker_zone is lottery-assigned and observed within-group mixing is below chance.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"attributes.node.locker_zone.within_group_edge_fraction\",\n        \"attributes.node.locker_zone.expected_chance_within_group_baseline\",\n        \"attributes.node.locker_zone.observed_to_chance_ratio\"\n      ],\n      \"evidence\": \"locker_zone is described as assigned by lottery; within-group_edge_fraction is 0.29914529914529914 versus expected chance baseline 0.3277310924369748, with observed_to_chance_ratio 0.9127766820074512, so there is no support for positive homophily.\",\n      \"term\": \"nodematch(\\\"locker_zone\\\")\",\n      \"confidence\": \"low\"\n    },\n    {\n      \"mechanism\": \"Numeric attributes id_hash and ticket_number lack substantive meaning, so similarity or main effects based on them are not plausible social formation mechanisms.\",\n      \"evidence_keys\": [\n        \"domain_description\",\n        \"attributes.node.id_hash.type\",\n        \"attributes.node.ticket_number.type\"\n      ],\n      \"evidence\": \"id_hash is described as a standardized hash of employee ID carrying no meaning, and ticket_number is a standardized raffle draw number; therefore similarity or covariate effects based on these variables are not substantively motivated.\",\n      \"term\": \"absdiff(\\\"id_hash\\\")\",\n      \"confidence\": \"low\"\n    }\n  ],\n  \"specifications\": [\n    {\n      \"rank\": 1,\n      \"terms\": [\n        \"edges\",\n        \"mutual\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"gwidegree(decay=0.5, fixed=TRUE)\",\n        \"gwodegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Most preferred because it directly reflects the strongest supported mechanisms in this advice network: baseline sparsity, meaningful reciprocity, modest triadic closure, and heterogeneity in both popularity and advice-seeking activity. It avoids unsupported attribute effects from administratively random covariates.\"\n    },\n    {\n      \"rank\": 2,\n      \"terms\": [\n        \"edges\",\n        \"mutual\",\n        \"gwdsp(decay=0.5, fixed=TRUE)\",\n        \"gwidegree(decay=0.5, fixed=TRUE)\",\n        \"gwodegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Alternative structural specification that uses shared-partner dependence instead of edgewise shared-partner closure, appropriate if overlap in local neighborhoods matters more than fully closed triangles. It remains parsimonious and avoids unsupported nodal covariates.\"\n    },\n    {\n      \"rank\": 3,\n      \"terms\": [\n        \"edges\",\n        \"mutual\",\n        \"gwesp(decay=0.5, fixed=TRUE)\",\n        \"gwidegree(decay=0.5, fixed=TRUE)\"\n      ],\n      \"rationale\": \"Lean fallback model retaining the best-supported endogenous mechanisms while reducing complexity. It is useful if a more parsimonious specification is desired or if sender-side activity heterogeneity is less necessary than receiver-side popularity differences.\"\n    }\n  ]\n}",
+ "parsed": {
+  "network_summary": "A sparse but fully connected directed advice-seeking network among 120 employees shows modest reciprocity, mild clustering/closure, and moderate degree heterogeneity, while the recorded attributes appear administratively random and show no positive homophily signal.",
+  "hypotheses": [
+   {
+    "mechanism": "Baseline sparsity: advice ties are selective rather than ubiquitous.",
+    "evidence_keys": [
+     "basic.density",
+     "basic.edges",
+     "basic.nodes",
+     "domain_description"
+    ],
+    "evidence": "The network is a directed employee advice network with 120 nodes and 468 edges, giving low density of 0.03277310924369748, consistent with selective tie formation in regular work-advice seeking.",
+    "term": "edges",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Reciprocal exchange: employees who seek advice may often return advice to one another.",
+    "evidence_keys": [
+     "structural.directed.reciprocity_edge_fraction",
+     "domain_description"
+    ],
+    "evidence": "The directed network has reciprocity_edge_fraction of 0.15384615384615385, indicating a meaningful presence of mutual advice relations in a work-advice context.",
+    "term": "mutual",
+    "confidence": "high"
+   },
+   {
+    "mechanism": "Triadic closure: advice ties are somewhat more likely where employees share common advice partners or are embedded in local triangles.",
+    "evidence_keys": [
+     "structural.closure.average_local_transitivity_undirected_collapse",
+     "structural.closure.global_transitivity_undirected_collapse",
+     "structural.closure.triangle_count_undirected_collapse",
+     "domain_description"
+    ],
+    "evidence": "Closure is present but not extreme: average_local_transitivity_undirected_collapse is 0.074003034003034, global_transitivity_undirected_collapse is 0.060894386298763085, and triangle_count_undirected_collapse is 64, which is consistent with modest triadic closure in an organizational advice network.",
+    "term": "gwesp(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Shared-partner opportunity structure: employees may form advice ties through overlapping neighborhoods even when closure is not fully realized.",
+    "evidence_keys": [
+     "structural.closure.average_local_transitivity_undirected_collapse",
+     "structural.closure.global_transitivity_undirected_collapse",
+     "structural.closure.triangle_count_undirected_collapse",
+     "basic.isolates",
+     "structural.components.count"
+    ],
+    "evidence": "The network has no isolates, a single connected component, and some but limited closure (average local transitivity 0.074003034003034; global transitivity 0.060894386298763085; 64 triangles), suggesting overlapping neighborhoods that could support dyadwise shared-partner effects.",
+    "term": "gwdsp(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Popularity variation: some employees attract substantially more advice requests than others.",
+    "evidence_keys": [
+     "structural.directed.indegree.mean",
+     "structural.directed.indegree.sd",
+     "structural.directed.indegree.cv",
+     "structural.directed.indegree.max",
+     "domain_description"
+    ],
+    "evidence": "Indegree has mean 3.9, sd 1.8579830032419926, cv 0.4764058982671776, and max 10, indicating noticeable variation in how many coworkers are asked for advice, consistent with differential popularity or expertise.",
+    "term": "gwidegree(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Activity variation: some employees ask many more coworkers for advice than others.",
+    "evidence_keys": [
+     "structural.directed.outdegree.mean",
+     "structural.directed.outdegree.sd",
+     "structural.directed.outdegree.cv",
+     "structural.directed.outdegree.max",
+     "domain_description"
+    ],
+    "evidence": "Outdegree has mean 3.8999999999999995, sd 2.014235055087379, cv 0.5164705269454818, and max 11, indicating noticeable variation in advice-seeking activity across employees.",
+    "term": "gwodegree(decay=0.5, fixed=TRUE)",
+    "confidence": "medium"
+   },
+   {
+    "mechanism": "Badge-color homophily is not a plausible positive formation mechanism because badge_color is randomly assigned and observed within-group mixing is below chance.",
+    "evidence_keys": [
+     "domain_description",
+     "attributes.node.badge_color.within_group_edge_fraction",
+     "attributes.node.badge_color.expected_chance_within_group_baseline",
+     "attributes.node.badge_color.observed_to_chance_ratio"
+    ],
+    "evidence": "badge_color is described as assigned at random when the card is printed; within-group_edge_fraction is 0.21794871794871795 versus expected chance baseline 0.24369747899159663, with observed_to_chance_ratio 0.8943412908930151, so there is no support for positive homophily.",
+    "term": "nodematch(\"badge_color\")",
+    "confidence": "low"
+   },
+   {
+    "mechanism": "Locker-zone homophily is not a plausible positive formation mechanism because locker_zone is lottery-assigned and observed within-group mixing is below chance.",
+    "evidence_keys": [
+     "domain_description",
+     "attributes.node.locker_zone.within_group_edge_fraction",
+     "attributes.node.locker_zone.expected_chance_within_group_baseline",
+     "attributes.node.locker_zone.observed_to_chance_ratio"
+    ],
+    "evidence": "locker_zone is described as assigned by lottery; within-group_edge_fraction is 0.29914529914529914 versus expected chance baseline 0.3277310924369748, with observed_to_chance_ratio 0.9127766820074512, so there is no support for positive homophily.",
+    "term": "nodematch(\"locker_zone\")",
+    "confidence": "low"
+   },
+   {
+    "mechanism": "Numeric attributes id_hash and ticket_number lack substantive meaning, so similarity or main effects based on them are not plausible social formation mechanisms.",
+    "evidence_keys": [
+     "domain_description",
+     "attributes.node.id_hash.type",
+     "attributes.node.ticket_number.type"
+    ],
+    "evidence": "id_hash is described as a standardized hash of employee ID carrying no meaning, and ticket_number is a standardized raffle draw number; therefore similarity or covariate effects based on these variables are not substantively motivated.",
+    "term": "absdiff(\"id_hash\")",
+    "confidence": "low"
+   }
+  ],
+  "specifications": [
+   {
+    "rank": 1,
+    "terms": [
+     "edges",
+     "mutual",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "gwidegree(decay=0.5, fixed=TRUE)",
+     "gwodegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Most preferred because it directly reflects the strongest supported mechanisms in this advice network: baseline sparsity, meaningful reciprocity, modest triadic closure, and heterogeneity in both popularity and advice-seeking activity. It avoids unsupported attribute effects from administratively random covariates."
+   },
+   {
+    "rank": 2,
+    "terms": [
+     "edges",
+     "mutual",
+     "gwdsp(decay=0.5, fixed=TRUE)",
+     "gwidegree(decay=0.5, fixed=TRUE)",
+     "gwodegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Alternative structural specification that uses shared-partner dependence instead of edgewise shared-partner closure, appropriate if overlap in local neighborhoods matters more than fully closed triangles. It remains parsimonious and avoids unsupported nodal covariates."
+   },
+   {
+    "rank": 3,
+    "terms": [
+     "edges",
+     "mutual",
+     "gwesp(decay=0.5, fixed=TRUE)",
+     "gwidegree(decay=0.5, fixed=TRUE)"
+    ],
+    "rationale": "Lean fallback model retaining the best-supported endogenous mechanisms while reducing complexity. It is useful if a more parsimonious specification is desired or if sender-side activity heterogeneity is less necessary than receiver-side popularity differences."
+   }
+  ]
+ },
+ "error": null,
+ "usage": {
+  "prompt_tokens": 1555,
+  "completion_tokens": 1888,
+  "reasoning_tokens": 0,
+  "total_tokens": 3443,
+  "cost_usd": 0.0322075
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "status": "OK",
+   "seconds": 22.244460821151733
+  }
+ ],
+ "seconds": 22.245172023773193,
+ "prompt_sha256": "9399dc7910b306e7df40dab96cec60dc77b141689b600228adf3118c9bc255e2"
+}
